@@ -1,0 +1,44 @@
+import { Fragment, type ReactNode, useState } from 'react'
+import { ErrorBanner } from '../../components/Form'
+import { useCollection } from '../../hooks/useCollection'
+import type { ExamPeriod } from '../../types/results'
+import { ExamPeriodSelect } from './ExamPeriodSelect'
+
+interface ExamPeriodPanelProps {
+  academicYearId: number
+  /** Rendered for the chosen period; re-created when the period changes. */
+  children: (period: ExamPeriod) => ReactNode
+}
+
+/** Exam period picker for one academic year. Opens on the newest period. */
+export function ExamPeriodPanel({ academicYearId, children }: ExamPeriodPanelProps) {
+  const periods = useCollection<ExamPeriod>(`/exam-periods?academic_year_id=${academicYearId}`)
+  const [chosenId, setChosenId] = useState<number | null>(null)
+  const period = periods.items.find((p) => p.id === chosenId) ?? periods.items[0] ?? null
+
+  if (periods.loading) {
+    return (
+      <p role="status" className="text-slate-600">
+        Loading…
+      </p>
+    )
+  }
+  if (periods.error) return <ErrorBanner message={periods.error} />
+  if (!period) {
+    return (
+      <p className="rounded-lg border border-slate-200 bg-white p-6 text-slate-600">
+        No exam periods have been set up for this academic year yet. Please contact the school administrator.
+      </p>
+    )
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="max-w-xs">
+        <ExamPeriodSelect periods={periods.items} value={period.id} onChange={setChosenId} />
+      </div>
+      {/* Keyed so nothing typed for one period carries over to another. */}
+      <Fragment key={period.id}>{children(period)}</Fragment>
+    </div>
+  )
+}
