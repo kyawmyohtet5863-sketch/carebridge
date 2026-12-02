@@ -34,6 +34,10 @@ npm run dev            # http://localhost:5173
 | `/` | Everyone | Home (signed-in users go to their role's page) |
 | `/login` | Guests | Sign in |
 | `/admin` | Administrator | Administration home (placeholder) |
+| `/admin/students` | Administrator | Search, page through, and add students |
+| `/admin/students/:id` | Administrator | Section, status, delete, and guardian links for one student |
+| `/admin/teachers` | Administrator | Add, deactivate, and delete teacher accounts |
+| `/admin/guardians` | Administrator | Search, add, deactivate, and delete guardian accounts |
 | `/admin/academic-years` | Administrator | List, add, and delete academic years |
 | `/admin/classes` | Administrator | List, add, and delete classes |
 | `/admin/sections` | Administrator | List, add, and delete sections |

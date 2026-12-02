@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 #[Fillable(['student_number', 'name', 'date_of_birth', 'is_active'])]
 class Student extends Model
@@ -37,6 +38,16 @@ class Student extends Model
     public function enrollments(): HasMany
     {
         return $this->hasMany(Enrollment::class);
+    }
+
+    /**
+     * The enrollment in the most recent academic year.
+     *
+     * @return HasOne<Enrollment, $this>
+     */
+    public function latestEnrollment(): HasOne
+    {
+        return $this->hasOne(Enrollment::class)->latestOfMany('academic_year_id');
     }
 
     /** @return BelongsToMany<Guardian, $this> */
