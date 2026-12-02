@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Fillable(['name', 'starts_on', 'ends_on', 'is_current'])]
 class AcademicYear extends Model
 {
+    protected $attributes = ['is_current' => false];
+
     protected function casts(): array
     {
         return [

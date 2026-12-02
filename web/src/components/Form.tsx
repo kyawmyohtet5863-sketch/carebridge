@@ -1,0 +1,104 @@
+import { type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, useId } from 'react'
+
+const controlClass =
+  'mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 focus:border-teal-600 focus:outline-none aria-invalid:border-red-600'
+
+interface FieldProps {
+  label: string
+  /** Messages from the API's `errors.<field>`. */
+  errors?: string[]
+}
+
+/**
+ * Label, control, and error message. The error sits outside the <label> and is
+ * linked with aria-describedby, so screen readers announce it without it
+ * becoming part of the field's name.
+ */
+function useFieldIds(errors?: string[]) {
+  const id = useId()
+  const errorId = `${id}-error`
+  const invalid = Boolean(errors?.length)
+  return {
+    id,
+    errorId,
+    controlProps: {
+      id,
+      'aria-invalid': invalid || undefined,
+      'aria-describedby': invalid ? errorId : undefined,
+    },
+  }
+}
+
+export function TextField({ label, errors, ...input }: FieldProps & InputHTMLAttributes<HTMLInputElement>) {
+  const { id, errorId, controlProps } = useFieldIds(errors)
+  return (
+    <div>
+      <label htmlFor={id} className="text-sm font-medium text-slate-700">
+        {label}
+      </label>
+      <input {...input} {...controlProps} className={controlClass} />
+      <FieldErrors id={errorId} errors={errors} />
+    </div>
+  )
+}
+
+export function SelectField({
+  label,
+  errors,
+  children,
+  ...select
+}: FieldProps & SelectHTMLAttributes<HTMLSelectElement> & { children: ReactNode }) {
+  const { id, errorId, controlProps } = useFieldIds(errors)
+  return (
+    <div>
+      <label htmlFor={id} className="text-sm font-medium text-slate-700">
+        {label}
+      </label>
+      <select {...select} {...controlProps} className={controlClass}>
+        {children}
+      </select>
+      <FieldErrors id={errorId} errors={errors} />
+    </div>
+  )
+}
+
+function FieldErrors({ id, errors }: { id: string; errors?: string[] }) {
+  if (!errors?.length) return null
+  return (
+    <p id={id} className="mt-1 text-sm text-red-700">
+      {errors[0]}
+    </p>
+  )
+}
+
+export function ErrorBanner({ message }: { message: string | null }) {
+  if (!message) return null
+  return (
+    <p role="alert" className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
+      {message}
+    </p>
+  )
+}
+
+export function PrimaryButton({ children, ...button }: ButtonHTMLAttributes<HTMLButtonElement>) {
+  return (
+    <button
+      {...button}
+      className="rounded-md bg-teal-700 px-4 py-2 font-medium text-white hover:bg-teal-800 disabled:opacity-60"
+    >
+      {children}
+    </button>
+  )
+}
+
+export function DangerButton({ children, ...button }: ButtonHTMLAttributes<HTMLButtonElement>) {
+  return (
+    <button
+      type="button"
+      {...button}
+      className="rounded-md px-2 py-1 text-sm font-medium text-red-700 hover:bg-red-50 disabled:opacity-60"
+    >
+      {children}
+    </button>
+  )
+}

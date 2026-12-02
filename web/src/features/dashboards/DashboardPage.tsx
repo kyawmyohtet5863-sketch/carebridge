@@ -35,7 +35,6 @@ export function AdminDashboardPage() {
       title="Administration"
       upcoming={[
         'Manage user accounts',
-        'Academic years, classes, sections, and subjects',
         'Students, guardians, and guardian links',
         'Teacher assignments',
         'Review and publish monthly reports',

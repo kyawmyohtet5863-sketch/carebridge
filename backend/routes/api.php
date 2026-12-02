@@ -1,6 +1,10 @@
 <?php
 
+use App\Http\Controllers\Api\V1\AcademicYearController;
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\SchoolClassController;
+use App\Http\Controllers\Api\V1\SectionController;
+use App\Http\Controllers\Api\V1\SubjectController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -17,5 +21,13 @@ Route::prefix('v1')->group(function () {
     Route::middleware('auth:sanctum')->group(function () {
         Route::post('auth/logout', [AuthController::class, 'logout']);
         Route::get('me', [AuthController::class, 'me']);
+
+        // Academic structure: administrators only.
+        Route::middleware('role:admin')->group(function () {
+            Route::apiResource('academic-years', AcademicYearController::class);
+            Route::apiResource('classes', SchoolClassController::class);
+            Route::apiResource('sections', SectionController::class);
+            Route::apiResource('subjects', SubjectController::class);
+        });
     });
 });

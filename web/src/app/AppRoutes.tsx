@@ -1,4 +1,8 @@
 import { Route, Routes } from 'react-router'
+import { AcademicYearsPage } from '../features/academic-structure/AcademicYearsPage'
+import { ClassesPage } from '../features/academic-structure/ClassesPage'
+import { SectionsPage } from '../features/academic-structure/SectionsPage'
+import { SubjectsPage } from '../features/academic-structure/SubjectsPage'
 import { LoginPage } from '../features/auth/LoginPage'
 import { RequireAuth } from '../features/auth/RequireAuth'
 import {
@@ -6,6 +10,7 @@ import {
   ParentDashboardPage,
   TeacherDashboardPage,
 } from '../features/dashboards/DashboardPage'
+import { AdminLayout } from '../layouts/AdminLayout'
 import { MainLayout } from '../layouts/MainLayout'
 import { HomePage } from './HomePage'
 import { NotFoundPage } from './NotFoundPage'
@@ -21,10 +26,17 @@ export function AppRoutes() {
           path="admin"
           element={
             <RequireAuth roles={['admin']}>
-              <AdminDashboardPage />
+              <AdminLayout />
             </RequireAuth>
           }
-        />
+        >
+          <Route index element={<AdminDashboardPage />} />
+          <Route path="academic-years" element={<AcademicYearsPage />} />
+          <Route path="classes" element={<ClassesPage />} />
+          <Route path="sections" element={<SectionsPage />} />
+          <Route path="subjects" element={<SubjectsPage />} />
+        </Route>
+
         <Route
           path="teacher"
           element={
