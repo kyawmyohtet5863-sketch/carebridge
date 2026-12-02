@@ -147,9 +147,9 @@ class AcademicStructureTest extends TestCase
         ])->assertUnprocessable()->assertJsonValidationErrors(['name']);
 
         $this->actingAs($this->admin)->postJson('/api/v1/sections', [
-            'class_id' => $grade7->id, 'academic_year_id' => $year->id, 'name' => 'B',
+            'class_id' => $grade7->id, 'academic_year_id' => $year->id, 'name' => 'C',
         ])->assertCreated()
-            ->assertJsonPath('data.name', 'B')
+            ->assertJsonPath('data.name', 'C')
             ->assertJsonPath('data.class.name', 'Grade 7')
             ->assertJsonPath('data.academic_year.name', '2026-2027');
     }

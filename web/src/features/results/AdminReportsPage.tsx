@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { ErrorBanner, SelectField } from '../../components/Form'
 import { useCollection } from '../../hooks/useCollection'
 import type { Section } from '../../types/academic'
+import { useAccess } from '../auth/useAccess'
 import { sectionLabel } from '../academic-structure/sectionLabel'
 import { ExamPeriodPanel } from './ExamPeriodPanel'
 import { ReportListTable } from './ReportListTable'
@@ -10,7 +11,8 @@ import { ReportListTable } from './ReportListTable'
 export function AdminReportsPage() {
   const sections = useCollection<Section>('/sections')
   const [sectionId, setSectionId] = useState('')
-  const section = sections.items.find((s) => String(s.id) === sectionId)
+  const allowed = useAccess().sectionsFor(sections.items, 'reports.review', 'reports.publish', 'assessments.edit')
+  const section = allowed.find((s) => String(s.id) === sectionId)
 
   return (
     <section className="space-y-6">
@@ -26,7 +28,7 @@ export function AdminReportsPage() {
       <div className="max-w-sm">
         <SelectField label="Section" value={sectionId} onChange={(e) => setSectionId(e.target.value)}>
           <option value="">Select…</option>
-          {sections.items.map((s) => (
+          {allowed.map((s) => (
             <option key={s.id} value={s.id}>
               {sectionLabel(s)}
             </option>

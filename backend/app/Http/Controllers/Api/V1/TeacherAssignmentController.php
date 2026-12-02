@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\Capability;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\TeacherAssignmentRequest;
 use App\Http\Resources\TeacherAssignmentResource;
 use App\Models\Teacher;
 use App\Models\TeacherAssignment;
+use App\Services\AccessService;
 use App\Services\AuditLogger;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -23,7 +25,10 @@ class TeacherAssignmentController extends Controller
 {
     public const RELATIONS = ['teacher.user', 'section.schoolClass', 'section.academicYear', 'subject'];
 
-    public function __construct(private readonly AuditLogger $audit) {}
+    public function __construct(
+        private readonly AuditLogger $audit,
+        private readonly AccessService $access,
+    ) {}
 
     /** GET /teacher-assignments?teacher_id=&section_id=&academic_year_id= */
     public function index(Request $request): AnonymousResourceCollection
@@ -34,8 +39,14 @@ class TeacherAssignmentController extends Controller
             'academic_year_id' => ['sometimes', 'integer'],
         ]);
 
+        $allowed = $this->access->sectionsFor($request->user(), Capability::AssignmentsManage);
+        if ($allowed === []) {
+            abort(403, 'You do not have permission to manage teacher assignments.');
+        }
+
         $assignments = self::ordered(TeacherAssignment::query())
             ->with(self::RELATIONS)
+            ->when($allowed !== null, fn ($q) => $q->whereIn('teacher_assignments.section_id', $allowed))
             ->when($request->filled('teacher_id'), fn ($q) => $q->whereHas(
                 'teacher.user',
                 fn ($u) => $u->where('public_id', $request->string('teacher_id')),
@@ -49,6 +60,8 @@ class TeacherAssignmentController extends Controller
 
     public function store(TeacherAssignmentRequest $request): TeacherAssignmentResource
     {
+        $this->access->authorize($request->user(), Capability::AssignmentsManage, $request->integer('section_id'));
+
         $teacher = Teacher::whereHas('user', fn ($q) => $q->where('public_id', $request->string('teacher_id')))->firstOrFail();
 
         $exists = TeacherAssignment::where([
@@ -77,14 +90,18 @@ class TeacherAssignmentController extends Controller
         return new TeacherAssignmentResource($assignment->load(self::RELATIONS));
     }
 
-    public function show(TeacherAssignment $teacherAssignment): TeacherAssignmentResource
+    public function show(Request $request, TeacherAssignment $teacherAssignment): TeacherAssignmentResource
     {
+        $this->access->authorize($request->user(), Capability::AssignmentsManage, $teacherAssignment->section_id);
+
         return new TeacherAssignmentResource($teacherAssignment->load(self::RELATIONS));
     }
 
     /** PATCH: switch the assignment on or off. */
     public function update(TeacherAssignmentRequest $request, TeacherAssignment $teacherAssignment): TeacherAssignmentResource
     {
+        $this->access->authorize($request->user(), Capability::AssignmentsManage, $teacherAssignment->section_id);
+
         DB::transaction(function () use ($request, $teacherAssignment) {
             $teacherAssignment->update(['is_active' => $request->boolean('is_active')]);
             $this->audit->updated('teacher_assignment', $teacherAssignment);
@@ -97,8 +114,10 @@ class TeacherAssignmentController extends Controller
      * Records keep their own recorded_by / entered_by, so removing an
      * assignment never loses who entered existing attendance or results.
      */
-    public function destroy(TeacherAssignment $teacherAssignment): Response
+    public function destroy(Request $request, TeacherAssignment $teacherAssignment): Response
     {
+        $this->access->authorize($request->user(), Capability::AssignmentsManage, $teacherAssignment->section_id);
+
         DB::transaction(function () use ($teacherAssignment) {
             $teacherAssignment->delete();
             $this->audit->deleted('teacher_assignment', $teacherAssignment);

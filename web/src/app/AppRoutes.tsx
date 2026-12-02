@@ -6,7 +6,9 @@ import { SubjectsPage } from '../features/academic-structure/SubjectsPage'
 import { AdminAttendancePage } from '../features/attendance/AdminAttendancePage'
 import { TeacherAttendancePage } from '../features/attendance/TeacherAttendancePage'
 import { LoginPage } from '../features/auth/LoginPage'
+import { RequireAccess } from '../features/auth/RequireAccess'
 import { RequireAuth } from '../features/auth/RequireAuth'
+import { adminRoles } from '../features/auth/roles'
 import { TeacherAssignmentsPage } from '../features/administration/TeacherAssignmentsPage'
 import { AdminDashboardPage } from '../features/dashboards/DashboardPage'
 import { TeacherHomePage } from '../features/dashboards/TeacherHomePage'
@@ -18,6 +20,8 @@ import { GuardiansPage } from '../features/people/GuardiansPage'
 import { StudentDetailPage } from '../features/people/StudentDetailPage'
 import { StudentsPage } from '../features/people/StudentsPage'
 import { TeachersPage } from '../features/people/TeachersPage'
+import { SubAdminDetailPage } from '../features/access/SubAdminDetailPage'
+import { SubAdminsPage } from '../features/access/SubAdminsPage'
 import { AdminReportsPage } from '../features/results/AdminReportsPage'
 import { ExamPeriodsPage } from '../features/results/ExamPeriodsPage'
 import { ReportDetailPage } from '../features/results/ReportDetailPage'
@@ -38,25 +42,132 @@ export function AppRoutes() {
         <Route
           path="admin"
           element={
-            <RequireAuth roles={['admin']}>
+            <RequireAuth roles={adminRoles}>
               <AdminLayout />
             </RequireAuth>
           }
         >
           <Route index element={<AdminDashboardPage />} />
-          <Route path="academic-years" element={<AcademicYearsPage />} />
-          <Route path="classes" element={<ClassesPage />} />
-          <Route path="sections" element={<SectionsPage />} />
-          <Route path="subjects" element={<SubjectsPage />} />
-          <Route path="students" element={<StudentsPage />} />
-          <Route path="students/:studentId" element={<StudentDetailPage />} />
-          <Route path="teachers" element={<TeachersPage />} />
-          <Route path="guardians" element={<GuardiansPage />} />
-          <Route path="assignments" element={<TeacherAssignmentsPage />} />
-          <Route path="attendance" element={<AdminAttendancePage />} />
-          <Route path="exam-periods" element={<ExamPeriodsPage />} />
-          <Route path="reports" element={<AdminReportsPage />} />
-          <Route path="reports/:reportId" element={<ReportDetailPage backTo="/admin/reports" backLabel="Monthly reports" />} />
+          <Route
+            path="academic-years"
+            element={
+              <RequireAccess allow={(a) => a.can('settings.academic')}>
+                <AcademicYearsPage />
+              </RequireAccess>
+            }
+          />
+          <Route
+            path="classes"
+            element={
+              <RequireAccess allow={(a) => a.can('settings.academic')}>
+                <ClassesPage />
+              </RequireAccess>
+            }
+          />
+          <Route
+            path="sections"
+            element={
+              <RequireAccess allow={(a) => a.can('settings.academic')}>
+                <SectionsPage />
+              </RequireAccess>
+            }
+          />
+          <Route
+            path="subjects"
+            element={
+              <RequireAccess allow={(a) => a.can('settings.academic')}>
+                <SubjectsPage />
+              </RequireAccess>
+            }
+          />
+          <Route
+            path="students"
+            element={
+              <RequireAccess allow={(a) => a.canAnywhere('students.manage')}>
+                <StudentsPage />
+              </RequireAccess>
+            }
+          />
+          <Route
+            path="students/:studentId"
+            element={
+              <RequireAccess allow={(a) => a.canAnywhere('students.manage')}>
+                <StudentDetailPage />
+              </RequireAccess>
+            }
+          />
+          <Route
+            path="teachers"
+            element={
+              <RequireAccess allow={(a) => a.isMainAdmin}>
+                <TeachersPage />
+              </RequireAccess>
+            }
+          />
+          <Route
+            path="guardians"
+            element={
+              <RequireAccess allow={(a) => a.isMainAdmin}>
+                <GuardiansPage />
+              </RequireAccess>
+            }
+          />
+          <Route
+            path="assignments"
+            element={
+              <RequireAccess allow={(a) => a.canAnywhere('assignments.manage')}>
+                <TeacherAssignmentsPage />
+              </RequireAccess>
+            }
+          />
+          <Route
+            path="attendance"
+            element={
+              <RequireAccess allow={(a) => a.canAnywhere('attendance.correct')}>
+                <AdminAttendancePage />
+              </RequireAccess>
+            }
+          />
+          <Route
+            path="exam-periods"
+            element={
+              <RequireAccess allow={(a) => a.can('settings.academic')}>
+                <ExamPeriodsPage />
+              </RequireAccess>
+            }
+          />
+          <Route
+            path="reports"
+            element={
+              <RequireAccess allow={(a) => a.canAnywhere('reports.review', 'reports.publish', 'assessments.edit')}>
+                <AdminReportsPage />
+              </RequireAccess>
+            }
+          />
+          <Route
+            path="reports/:reportId"
+            element={
+              <RequireAccess allow={(a) => a.canAnywhere('reports.review', 'reports.publish', 'assessments.edit')}>
+                <ReportDetailPage backTo="/admin/reports" backLabel="Monthly reports" />
+              </RequireAccess>
+            }
+          />
+          <Route
+            path="sub-admins"
+            element={
+              <RequireAccess allow={(a) => a.isMainAdmin}>
+                <SubAdminsPage />
+              </RequireAccess>
+            }
+          />
+          <Route
+            path="sub-admins/:subAdminId"
+            element={
+              <RequireAccess allow={(a) => a.isMainAdmin}>
+                <SubAdminDetailPage />
+              </RequireAccess>
+            }
+          />
         </Route>
 
         <Route

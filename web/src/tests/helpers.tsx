@@ -7,7 +7,31 @@ import type { User } from '../types/user'
 
 export const API = 'http://api.test/api/v1'
 
-export const adminUser: User = { id: 'u-0', name: 'Demo Admin', email: 'admin@example.test', role: 'admin' }
+/** A Main Admin holds every capability for the whole school (as GET /me reports it). */
+export const adminUser: User = {
+  id: 'u-0',
+  name: 'Demo Admin',
+  email: 'admin@example.test',
+  role: 'main_admin',
+  access: {
+    'settings.academic': 'school',
+    'students.manage': 'school',
+    'assignments.manage': 'school',
+    'attendance.correct': 'school',
+    'assessments.edit': 'school',
+    'reports.review': 'school',
+    'reports.publish': 'school',
+  },
+}
+
+/** A Sub-admin with only the given access, e.g. { 'attendance.correct': [1] }. */
+export const subAdminUser = (access: User['access']): User => ({
+  id: 'u-9',
+  name: 'Demo Grade 7 A Office',
+  email: 'office@example.test',
+  role: 'sub_admin',
+  access,
+})
 
 type Handler = (init: RequestInit) => Response | Promise<Response>
 

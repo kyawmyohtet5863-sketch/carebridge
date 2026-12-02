@@ -9,6 +9,7 @@ import { useApiAction } from '../../hooks/useApiAction'
 import { useCollection } from '../../hooks/useCollection'
 import type { Section } from '../../types/academic'
 import type { Student } from '../../types/people'
+import { useAccess } from '../auth/useAccess'
 import { sectionLabel } from '../academic-structure/sectionLabel'
 
 const emptyForm = { student_number: '', name: '', date_of_birth: '', section_id: '' }
@@ -21,6 +22,8 @@ export function StudentsPage() {
 
   const students = useCollection<Student>(`/students?${params}`)
   const sections = useCollection<Section>('/sections')
+  const access = useAccess()
+  const allowedSections = access.sectionsFor(sections.items, 'students.manage')
   const save = useApiAction()
   const [form, setForm] = useState(emptyForm)
 
@@ -71,8 +74,10 @@ export function StudentsPage() {
           onChange={(e) => setForm({ ...form, section_id: e.target.value })}
           errors={save.fieldErrors.section_id}
         >
-          <option value="">Not enrolled</option>
-          {sections.items.map((s) => (
+          {/* Only a school-wide grant may add a student without a section. */}
+          {access.can('students.manage') && <option value="">Not enrolled</option>}
+          {!access.can('students.manage') && <option value="">Select…</option>}
+          {allowedSections.map((s) => (
             <option key={s.id} value={s.id}>
               {sectionLabel(s)}
             </option>

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\Capability;
 use App\Enums\UserRole;
 use App\Models\AssessmentResult;
 use App\Models\ExamPeriod;
@@ -17,7 +18,7 @@ use Illuminate\Validation\ValidationException;
 
 /**
  * Marks and subject comments:
- * - Administrators may enter them for any section and subject.
+ * - Administrators with `assessments.edit` for the section (a Main Admin: any).
  * - Teachers only for a section and subject they have an active assignment for.
  * - The exam period must belong to the section's academic year.
  * - Marks are between 0 and the exam period's maximum.
@@ -29,12 +30,13 @@ class ResultsService
     public function __construct(
         private readonly AuditLogger $audit,
         private readonly AttendanceService $attendance,
+        private readonly AccessService $access,
     ) {}
 
     public function canEnter(User $user, Section $section, Subject $subject): bool
     {
         return match ($user->role) {
-            UserRole::Admin => true,
+            UserRole::MainAdmin, UserRole::SubAdmin => $this->access->can($user, Capability::AssessmentsEdit, $section->id),
             UserRole::Teacher => (bool) $user->teacher?->isAssignedTo($section->id, $subject->id),
             default => false,
         };

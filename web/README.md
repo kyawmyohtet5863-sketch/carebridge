@@ -43,6 +43,8 @@ npm run dev            # http://localhost:5173
 | `/admin/reports` | Administrator | Each section's monthly report progress for an exam period |
 | `/admin/reports/:id` | Administrator | Review a report; publish it or return it with a reason |
 | `/admin/exam-periods` | Administrator | List, add, and delete exam periods |
+| `/admin/sub-admins` | Main Admin | Sub-admin accounts and their current access |
+| `/admin/sub-admins/:id` | Main Admin | Give access (with a preview of the result) or remove it, always with a reason |
 | `/admin/academic-years` | Administrator | List, add, and delete academic years |
 | `/admin/classes` | Administrator | List, add, and delete classes |
 | `/admin/sections` | Administrator | List, add, and delete sections |
@@ -57,7 +59,7 @@ npm run dev            # http://localhost:5173
 | `/parent/children/:id/reports/:reportId` | Parent / guardian | A published report, printable |
 | `/parent/children/:id/attendance` | Parent / guardian | Attendance for one month at a time |
 
-Route guards only control which screens appear. The Laravel API checks every request, so they are not a security boundary.
+In the Administration panel, menus, pages, and section pickers follow the `access` returned by `GET /me` (`useAccess`, `RequireAccess`): a Sub-admin only sees what was granted. Route guards only control which screens appear. The Laravel API checks every request, so they are not a security boundary.
 
 Still to add: server-state management, form validation, and browser end-to-end tests.
 
