@@ -13,7 +13,10 @@ const groups = [
   },
   {
     heading: 'Records',
-    links: [{ to: '/admin/attendance', label: 'Attendance' }],
+    links: [
+      { to: '/admin/attendance', label: 'Attendance' },
+      { to: '/admin/reports', label: 'Monthly reports' },
+    ],
   },
   {
     heading: 'School structure',
@@ -22,6 +25,7 @@ const groups = [
       { to: '/admin/classes', label: 'Classes' },
       { to: '/admin/sections', label: 'Sections' },
       { to: '/admin/subjects', label: 'Subjects' },
+      { to: '/admin/exam-periods', label: 'Exam periods' },
     ],
   },
 ]

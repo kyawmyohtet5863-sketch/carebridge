@@ -14,6 +14,11 @@ import { GuardiansPage } from '../features/people/GuardiansPage'
 import { StudentDetailPage } from '../features/people/StudentDetailPage'
 import { StudentsPage } from '../features/people/StudentsPage'
 import { TeachersPage } from '../features/people/TeachersPage'
+import { AdminReportsPage } from '../features/results/AdminReportsPage'
+import { ExamPeriodsPage } from '../features/results/ExamPeriodsPage'
+import { ReportDetailPage } from '../features/results/ReportDetailPage'
+import { TeacherMarksPage } from '../features/results/TeacherMarksPage'
+import { TeacherReportsPage } from '../features/results/TeacherReportsPage'
 import { AdminLayout } from '../layouts/AdminLayout'
 import { MainLayout } from '../layouts/MainLayout'
 import { HomePage } from './HomePage'
@@ -45,6 +50,9 @@ export function AppRoutes() {
           <Route path="guardians" element={<GuardiansPage />} />
           <Route path="assignments" element={<TeacherAssignmentsPage />} />
           <Route path="attendance" element={<AdminAttendancePage />} />
+          <Route path="exam-periods" element={<ExamPeriodsPage />} />
+          <Route path="reports" element={<AdminReportsPage />} />
+          <Route path="reports/:reportId" element={<ReportDetailPage backTo="/admin/reports" backLabel="Monthly reports" />} />
         </Route>
 
         <Route
@@ -57,6 +65,9 @@ export function AppRoutes() {
         >
           <Route index element={<TeacherHomePage />} />
           <Route path="attendance/:sectionId" element={<TeacherAttendancePage />} />
+          <Route path="results/:sectionId/:subjectId" element={<TeacherMarksPage />} />
+          <Route path="sections/:sectionId/reports" element={<TeacherReportsPage />} />
+          <Route path="reports/:reportId" element={<ReportDetailPage backTo="/teacher" backLabel="My classes" />} />
         </Route>
         <Route
           path="parent"

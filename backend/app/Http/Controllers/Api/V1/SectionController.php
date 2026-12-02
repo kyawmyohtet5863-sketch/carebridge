@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\SectionRequest;
 use App\Http\Resources\SectionResource;
+use App\Models\AttendanceRecord;
+use App\Models\MonthlyReport;
 use App\Models\Section;
 use App\Services\AuditLogger;
 use Illuminate\Http\Request;
@@ -66,8 +68,13 @@ class SectionController extends Controller
 
     public function destroy(Section $section): Response
     {
-        if ($section->enrollments()->exists() || $section->teacherAssignments()->exists()) {
-            abort(409, 'This section has enrolled students or teacher assignments and cannot be deleted.');
+        $inUse = $section->enrollments()->exists()
+            || $section->teacherAssignments()->exists()
+            || AttendanceRecord::where('section_id', $section->id)->exists()
+            || MonthlyReport::where('section_id', $section->id)->exists();
+
+        if ($inUse) {
+            abort(409, 'This section has students, teacher assignments, attendance, or reports and cannot be deleted.');
         }
 
         DB::transaction(function () use ($section) {

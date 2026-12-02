@@ -7,7 +7,10 @@ namespace App\Enums;
  *
  *   draft -> submitted -> published -> archived
  *               |
- *               +-> returned -> draft
+ *               +-> returned -> (corrected) -> submitted
+ *
+ * A returned report stays "returned" while the teacher corrects it, so the
+ * reason remains visible, and is then submitted again.
  */
 enum ReportStatus: string
 {
@@ -23,7 +26,7 @@ enum ReportStatus: string
         return match ($this) {
             self::Draft => [self::Submitted],
             self::Submitted => [self::Published, self::Returned],
-            self::Returned => [self::Draft],
+            self::Returned => [self::Draft, self::Submitted],
             self::Published => [self::Archived],
             self::Archived => [],
         };

@@ -41,19 +41,33 @@ export function TeacherHomePage() {
                   {a.student_count} {a.student_count === 1 ? 'student' : 'students'}
                 </p>
               )}
-              <Link
-                to={`/teacher/attendance/${a.section.id}`}
-                aria-label={`Take attendance for ${a.section.class.name} ${a.section.name} (${a.subject.name})`}
-                className="mt-4 inline-block rounded-md bg-teal-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-teal-800"
-              >
-                Take attendance
-              </Link>
+              <div className="mt-4 flex flex-wrap gap-2">
+                <Link
+                  to={`/teacher/attendance/${a.section.id}`}
+                  aria-label={`Take attendance for ${a.section.class.name} ${a.section.name} (${a.subject.name})`}
+                  className="rounded-md bg-teal-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-teal-800"
+                >
+                  Take attendance
+                </Link>
+                <Link
+                  to={`/teacher/results/${a.section.id}/${a.subject.id}`}
+                  aria-label={`Enter marks for ${a.section.class.name} ${a.section.name} (${a.subject.name})`}
+                  className="rounded-md border border-teal-700 px-3 py-1.5 text-sm font-medium text-teal-800 hover:bg-teal-50"
+                >
+                  Enter marks
+                </Link>
+                <Link
+                  to={`/teacher/sections/${a.section.id}/reports`}
+                  aria-label={`Monthly reports for ${a.section.class.name} ${a.section.name}`}
+                  className="rounded-md px-3 py-1.5 text-sm font-medium text-teal-800 hover:bg-teal-50"
+                >
+                  Reports
+                </Link>
+              </div>
             </li>
           ))}
         </ul>
       )}
-
-      <p className="text-sm text-slate-500">Results entry is coming next.</p>
     </section>
   )
 }

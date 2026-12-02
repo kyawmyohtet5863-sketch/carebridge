@@ -40,12 +40,18 @@ npm run dev            # http://localhost:5173
 | `/admin/guardians` | Administrator | Search, add, deactivate, and delete guardian accounts |
 | `/admin/assignments` | Administrator | Assign teachers to subjects in sections; deactivate or remove |
 | `/admin/attendance` | Administrator | View and correct any section's attendance for any date |
+| `/admin/reports` | Administrator | Each section's monthly report progress for an exam period |
+| `/admin/reports/:id` | Administrator | Review a report; publish it or return it with a reason |
+| `/admin/exam-periods` | Administrator | List, add, and delete exam periods |
 | `/admin/academic-years` | Administrator | List, add, and delete academic years |
 | `/admin/classes` | Administrator | List, add, and delete classes |
 | `/admin/sections` | Administrator | List, add, and delete sections |
 | `/admin/subjects` | Administrator | List, add, and delete subjects |
 | `/teacher` | Teacher | My classes: assigned sections and subjects with student counts |
 | `/teacher/attendance/:sectionId` | Teacher | Daily class register: mark, correct, and save attendance |
+| `/teacher/results/:sectionId/:subjectId` | Teacher | Enter marks and subject comments for an exam period |
+| `/teacher/sections/:sectionId/reports` | Teacher | Monthly report progress for every student in the section |
+| `/teacher/reports/:id` | Teacher | A report: general comment and submit for approval |
 | `/parent` | Parent / guardian | My children (placeholder) |
 
 Route guards only control which screens appear. The Laravel API checks every request, so they are not a security boundary.
