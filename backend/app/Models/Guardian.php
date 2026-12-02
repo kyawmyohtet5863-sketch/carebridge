@@ -10,6 +10,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 #[Fillable(['user_id', 'phone'])]
 class Guardian extends Model
 {
+    /** URLs identify a guardian by their account's public UUID, never the integer id. */
+    public function resolveRouteBinding($value, $field = null): ?self
+    {
+        return $this->whereHas('user', fn ($q) => $q->where('public_id', $value))->first();
+    }
+
     /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {

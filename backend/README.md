@@ -44,7 +44,23 @@ Demo accounts (local only, password `password`): `admin@carebridge.test`, `math.
 | GET, POST | `/api/v1/subjects` | Administrator |
 | GET, PUT, DELETE | `/api/v1/subjects/{id}` | Administrator |
 
+| GET, POST | `/api/v1/students?q=&section_id=&is_active=&page=&per_page=` | Administrator |
+| GET, PATCH, DELETE | `/api/v1/students/{uuid}` | Administrator |
+| POST | `/api/v1/students/{uuid}/guardians` | Administrator |
+| DELETE | `/api/v1/students/{uuid}/guardians/{guardian-uuid}` | Administrator |
+| GET, POST | `/api/v1/teachers?q=` | Administrator |
+| GET, PATCH, DELETE | `/api/v1/teachers/{uuid}` | Administrator |
+| GET, POST | `/api/v1/guardians?q=&page=&per_page=` | Administrator |
+| GET, PATCH, DELETE | `/api/v1/guardians/{uuid}` | Administrator |
+
 Rules:
+
+- Students, teachers, and guardians are addressed by UUID. Teacher and guardian ids are their account's `public_id`.
+- Students and guardians are paginated (`data`, `links`, `meta`); 25 per page by default, up to 100.
+- `section_id` on a student enrolls them in that section for the section's academic year (one enrollment per student per year).
+- Students, and teachers, with academic history cannot be deleted (`409`); deactivate them with `is_active: false`.
+- Deactivating an account or resetting its password deletes its tokens. Tokens of inactive users are also rejected on every request ([AppServiceProvider](app/Providers/AppServiceProvider.php)).
+- Account emails are stored in lower case. Passwords need at least 8 characters.
 
 - `role:<roles>` middleware ([EnsureUserHasRole](app/Http/Middleware/EnsureUserHasRole.php)) returns `403` for other roles.
 - Deleting a record that is still in use (for example a subject with teacher assignments) returns `409 Conflict` with an explanation.

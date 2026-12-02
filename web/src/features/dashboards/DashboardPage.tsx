@@ -34,8 +34,6 @@ export function AdminDashboardPage() {
     <DashboardPage
       title="Administration"
       upcoming={[
-        'Manage user accounts',
-        'Students, guardians, and guardian links',
         'Teacher assignments',
         'Review and publish monthly reports',
       ]}

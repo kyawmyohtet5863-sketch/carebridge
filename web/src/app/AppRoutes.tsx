@@ -10,6 +10,10 @@ import {
   ParentDashboardPage,
   TeacherDashboardPage,
 } from '../features/dashboards/DashboardPage'
+import { GuardiansPage } from '../features/people/GuardiansPage'
+import { StudentDetailPage } from '../features/people/StudentDetailPage'
+import { StudentsPage } from '../features/people/StudentsPage'
+import { TeachersPage } from '../features/people/TeachersPage'
 import { AdminLayout } from '../layouts/AdminLayout'
 import { MainLayout } from '../layouts/MainLayout'
 import { HomePage } from './HomePage'
@@ -35,6 +39,10 @@ export function AppRoutes() {
           <Route path="classes" element={<ClassesPage />} />
           <Route path="sections" element={<SectionsPage />} />
           <Route path="subjects" element={<SubjectsPage />} />
+          <Route path="students" element={<StudentsPage />} />
+          <Route path="students/:studentId" element={<StudentDetailPage />} />
+          <Route path="teachers" element={<TeachersPage />} />
+          <Route path="guardians" element={<GuardiansPage />} />
         </Route>
 
         <Route
