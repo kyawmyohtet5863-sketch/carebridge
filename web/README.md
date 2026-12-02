@@ -52,7 +52,10 @@ npm run dev            # http://localhost:5173
 | `/teacher/results/:sectionId/:subjectId` | Teacher | Enter marks and subject comments for an exam period |
 | `/teacher/sections/:sectionId/reports` | Teacher | Monthly report progress for every student in the section |
 | `/teacher/reports/:id` | Teacher | A report: general comment and submit for approval |
-| `/parent` | Parent / guardian | My children (placeholder) |
+| `/parent` | Parent / guardian | My children: linked children with their class and report count |
+| `/parent/children/:id/reports` | Parent / guardian | Published reports, newest first |
+| `/parent/children/:id/reports/:reportId` | Parent / guardian | A published report, printable |
+| `/parent/children/:id/attendance` | Parent / guardian | Attendance for one month at a time |
 
 Route guards only control which screens appear. The Laravel API checks every request, so they are not a security boundary.
 

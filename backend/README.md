@@ -66,6 +66,10 @@ Demo accounts (local only, password `password`): `admin@carebridge.test`, `math.
 | PUT | `/api/v1/monthly-reports/{uuid}/comment` | Administrator, or teacher assigned to the report's section |
 | POST | `/api/v1/monthly-reports/{uuid}/submit` | Administrator, or teacher assigned to the report's section |
 | POST | `/api/v1/monthly-reports/{uuid}/return`, `.../publish` | Administrator |
+| GET | `/api/v1/my/children` | Guardian (own linked children) |
+| GET | `/api/v1/my/children/{uuid}/reports` | Guardian (published reports only) |
+| GET | `/api/v1/my/children/{uuid}/reports/{report-uuid}` | Guardian (the latest published snapshot) |
+| GET | `/api/v1/my/children/{uuid}/attendance?month=YYYY-MM` | Guardian (day-by-day status, no teacher remarks) |
 
 Rules:
 
@@ -97,7 +101,14 @@ Results and report rules ([ResultsService](app/Services/ResultsService.php), [Re
 - Administrators publish a submitted report, or return it with a reason. A returned report is corrected and submitted again.
 - Publishing increases `revision` and stores a snapshot in `report_publications` (marks, comments, attendance for the period dates).
 - Workflow steps are audited as `monthly_report.submitted`, `.returned`, and `.published`.
-- Not built yet: guardians reading published reports, and correcting a published report (archive and republish).
+- Not built yet: correcting a published report (archive and republish).
+
+Parent portal rules ([ParentPortalController](app/Http/Controllers/Api/V1/ParentPortalController.php)):
+
+- The guardian always comes from the token. Only children linked in `guardian_students` are visible; any other child, and any unpublished report, is a `404`, so the response does not reveal that it exists.
+- Unlinking a guardian removes access on the next request.
+- Guardians read the published snapshot (`report_publications`), never the live marks.
+- Attendance shows status per day for one month (default: the current month in `SCHOOL_TIMEZONE`). Teachers' remarks are not shown.
 
 - `role:<roles>` middleware ([EnsureUserHasRole](app/Http/Middleware/EnsureUserHasRole.php)) returns `403` for other roles.
 - Deleting a record that is still in use (for example a subject with teacher assignments) returns `409 Conflict` with an explanation.

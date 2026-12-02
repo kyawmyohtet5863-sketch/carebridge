@@ -12,8 +12,8 @@ export function MainLayout() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <header className="border-b border-slate-200 bg-white">
+    <div className="min-h-screen bg-slate-50 print:bg-white">
+      <header className="border-b border-slate-200 bg-white print:hidden">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
           <Link to={user ? homePathFor[user.role] : '/'} className="text-lg font-semibold text-teal-800">
             CareBridge

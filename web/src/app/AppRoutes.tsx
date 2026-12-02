@@ -8,8 +8,12 @@ import { TeacherAttendancePage } from '../features/attendance/TeacherAttendanceP
 import { LoginPage } from '../features/auth/LoginPage'
 import { RequireAuth } from '../features/auth/RequireAuth'
 import { TeacherAssignmentsPage } from '../features/administration/TeacherAssignmentsPage'
-import { AdminDashboardPage, ParentDashboardPage } from '../features/dashboards/DashboardPage'
+import { AdminDashboardPage } from '../features/dashboards/DashboardPage'
 import { TeacherHomePage } from '../features/dashboards/TeacherHomePage'
+import { ChildAttendancePage } from '../features/parent-reports/ChildAttendancePage'
+import { ChildReportsPage } from '../features/parent-reports/ChildReportsPage'
+import { ParentHomePage } from '../features/parent-reports/ParentHomePage'
+import { PublishedReportPage } from '../features/parent-reports/PublishedReportPage'
 import { GuardiansPage } from '../features/people/GuardiansPage'
 import { StudentDetailPage } from '../features/people/StudentDetailPage'
 import { StudentsPage } from '../features/people/StudentsPage'
@@ -73,10 +77,15 @@ export function AppRoutes() {
           path="parent"
           element={
             <RequireAuth roles={['guardian']}>
-              <ParentDashboardPage />
+              <Outlet />
             </RequireAuth>
           }
-        />
+        >
+          <Route index element={<ParentHomePage />} />
+          <Route path="children/:studentId/reports" element={<ChildReportsPage />} />
+          <Route path="children/:studentId/reports/:reportId" element={<PublishedReportPage />} />
+          <Route path="children/:studentId/attendance" element={<ChildAttendancePage />} />
+        </Route>
 
         <Route path="*" element={<NotFoundPage />} />
       </Route>
