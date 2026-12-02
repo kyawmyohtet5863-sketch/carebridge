@@ -43,7 +43,8 @@ Demo accounts (local only, password `password`): `admin@carebridge.test`, `math.
 | GET, PUT, DELETE | `/api/v1/sections/{id}` | Administrator |
 | GET, POST | `/api/v1/subjects` | Administrator |
 | GET, PUT, DELETE | `/api/v1/subjects/{id}` | Administrator |
-
+| GET | `/api/v1/exam-periods?academic_year_id=`, `/api/v1/exam-periods/{id}` | Administrator or teacher |
+| POST, PUT, DELETE | `/api/v1/exam-periods`, `/api/v1/exam-periods/{id}` | Administrator |
 | GET, POST | `/api/v1/students?q=&section_id=&is_active=&page=&per_page=` | Administrator |
 | GET, PATCH, DELETE | `/api/v1/students/{uuid}` | Administrator |
 | POST | `/api/v1/students/{uuid}/guardians` | Administrator |
@@ -58,6 +59,13 @@ Demo accounts (local only, password `password`): `admin@carebridge.test`, `math.
 | GET | `/api/v1/attendance?section_id=&date=` | Administrator, or teacher assigned to the section |
 | POST | `/api/v1/attendance/bulk` | Administrator, or teacher assigned to the section |
 | GET | `/api/v1/attendance/summary?section_id=&from=&to=` | Administrator, or teacher assigned to the section |
+| GET | `/api/v1/results?section_id=&subject_id=&exam_period_id=` | Administrator, or teacher assigned to the section and subject |
+| POST | `/api/v1/results/bulk` | Administrator, or teacher assigned to the section and subject |
+| GET | `/api/v1/monthly-reports?section_id=&exam_period_id=` | Administrator, or teacher assigned to the section |
+| GET | `/api/v1/monthly-reports/{uuid}` | Administrator, or teacher assigned to the report's section |
+| PUT | `/api/v1/monthly-reports/{uuid}/comment` | Administrator, or teacher assigned to the report's section |
+| POST | `/api/v1/monthly-reports/{uuid}/submit` | Administrator, or teacher assigned to the report's section |
+| POST | `/api/v1/monthly-reports/{uuid}/return`, `.../publish` | Administrator |
 
 Rules:
 
@@ -67,6 +75,7 @@ Rules:
 - Students, and teachers, with academic history cannot be deleted (`409`); deactivate them with `is_active: false`.
 - Deactivating an account or resetting its password deletes its tokens. Tokens of inactive users are also rejected on every request ([AppServiceProvider](app/Providers/AppServiceProvider.php)).
 - Account emails are stored in lower case. Passwords need at least 8 characters.
+- A malformed UUID in a URL returns `404` (route patterns in [AppServiceProvider](app/Providers/AppServiceProvider.php)).
 
 Attendance rules ([AttendanceService](app/Services/AttendanceService.php)):
 
@@ -76,6 +85,19 @@ Attendance rules ([AttendanceService](app/Services/AttendanceService.php)):
 - Teachers may record or correct only the last `ATTENDANCE_CORRECTION_DAYS` days (default 7); administrators may correct any date in the year.
 - "Today" is calculated in `SCHOOL_TIMEZONE` (default `UTC`). **Set it to the school's timezone**, for example `Asia/Yangon`.
 - Every created or changed record is audited; resaving an unchanged register writes nothing.
+
+Results and report rules ([ResultsService](app/Services/ResultsService.php), [ReportService](app/Services/ReportService.php)):
+
+- Teachers enter marks and subject comments only for a section and subject they are assigned to; administrators for any.
+- Marks are between 0 and the exam period's maximum, with at most two decimals. A bulk save is all or nothing. A null mark or blank comment removes it.
+- The exam period must belong to the section's academic year. Its maximum mark (and year) cannot change once marks exist.
+- A student's report is created as `draft` when the first mark or comment is saved for them.
+- Any teacher of the section may submit a report, but only once every subject taught in the section (active assignments) has a mark.
+- Submitted and published reports lock that student's marks and comments for the period, for administrators too.
+- Administrators publish a submitted report, or return it with a reason. A returned report is corrected and submitted again.
+- Publishing increases `revision` and stores a snapshot in `report_publications` (marks, comments, attendance for the period dates).
+- Workflow steps are audited as `monthly_report.submitted`, `.returned`, and `.published`.
+- Not built yet: guardians reading published reports, and correcting a published report (archive and republish).
 
 - `role:<roles>` middleware ([EnsureUserHasRole](app/Http/Middleware/EnsureUserHasRole.php)) returns `403` for other roles.
 - Deleting a record that is still in use (for example a subject with teacher assignments) returns `409 Conflict` with an explanation.

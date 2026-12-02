@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\User;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Sanctum\Sanctum;
 
@@ -29,5 +30,12 @@ class AppServiceProvider extends ServiceProvider
                 && $token->tokenable instanceof User
                 && $token->tokenable->is_active,
         );
+
+        // Records addressed by UUID: anything else is a 404, never a database
+        // error (PostgreSQL rejects malformed values for uuid columns).
+        Route::pattern('student', '[0-9a-fA-F-]{36}');
+        Route::pattern('teacher', '[0-9a-fA-F-]{36}');
+        Route::pattern('guardian', '[0-9a-fA-F-]{36}');
+        Route::pattern('report', '[0-9a-fA-F-]{36}');
     }
 }

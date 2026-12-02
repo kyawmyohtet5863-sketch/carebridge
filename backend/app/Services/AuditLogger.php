@@ -37,8 +37,11 @@ class AuditLogger
         $this->record("{$type}.created", $subject, null, $this->clean($subject->getAttributes()));
     }
 
-    /** Call after save(); records only the fields that actually changed. */
-    public function updated(string $type, Model $subject): void
+    /**
+     * Call after save(); records only the fields that actually changed.
+     * `$action` names workflow steps, for example "monthly_report.published".
+     */
+    public function updated(string $type, Model $subject, string $action = 'updated'): void
     {
         $changes = $this->clean($subject->getChanges());
         if ($changes === []) {
@@ -46,7 +49,7 @@ class AuditLogger
         }
 
         $old = array_intersect_key($subject->getPrevious(), $changes);
-        $this->record("{$type}.updated", $subject, $old, $changes);
+        $this->record("{$type}.{$action}", $subject, $old, $changes);
     }
 
     public function deleted(string $type, Model $subject): void

@@ -69,6 +69,24 @@ class MonthlyReport extends Model
         return $this->belongsTo(ExamPeriod::class);
     }
 
+    /** @return BelongsTo<User, $this> */
+    public function submitter(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'submitted_by');
+    }
+
+    /** @return BelongsTo<User, $this> */
+    public function returner(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'returned_by');
+    }
+
+    /** @return BelongsTo<User, $this> */
+    public function publisher(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'published_by');
+    }
+
     /** @return HasMany<ReportComment, $this> */
     public function comments(): HasMany
     {

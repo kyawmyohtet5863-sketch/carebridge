@@ -89,6 +89,7 @@ class SchemaTest extends TestCase
         $this->assertTrue(ReportStatus::Submitted->canTransitionTo(ReportStatus::Published));
         $this->assertTrue(ReportStatus::Submitted->canTransitionTo(ReportStatus::Returned));
         $this->assertTrue(ReportStatus::Returned->canTransitionTo(ReportStatus::Draft));
+        $this->assertTrue(ReportStatus::Returned->canTransitionTo(ReportStatus::Submitted));
         $this->assertTrue(ReportStatus::Published->canTransitionTo(ReportStatus::Archived));
 
         $this->assertFalse(ReportStatus::Draft->canTransitionTo(ReportStatus::Published));

@@ -30,4 +30,10 @@ class ExamPeriod extends Model
     {
         return $this->hasMany(AssessmentResult::class);
     }
+
+    /** @return HasMany<MonthlyReport, $this> */
+    public function monthlyReports(): HasMany
+    {
+        return $this->hasMany(MonthlyReport::class);
+    }
 }
