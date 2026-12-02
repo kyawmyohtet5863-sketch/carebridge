@@ -1,6 +1,14 @@
-import { Link } from 'react-router'
+import { Link, Navigate } from 'react-router'
+import { useAuth } from '../features/auth/AuthContext'
+import { homePathFor } from '../features/auth/roles'
 
 export function HomePage() {
+  const { status, user } = useAuth()
+
+  if (status === 'authenticated' && user) {
+    return <Navigate to={homePathFor[user.role]} replace />
+  }
+
   return (
     <section className="mx-auto max-w-2xl py-16 text-center">
       <h1 className="text-3xl font-bold text-slate-900">CareBridge</h1>

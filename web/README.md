@@ -15,13 +15,30 @@ npm run dev            # http://localhost:5173
 | `npm run dev` | Start the development server |
 | `npm run build` | Type-check and build for production |
 | `npm run lint` | Run the linter |
+| `npm test` | Run component tests (Vitest and React Testing Library) |
 
-## Current base
+> **Windows:** run `npm test` from a path with an uppercase drive letter (`D:\...`, not `d:\...`). With a lowercase drive letter, Vitest loads itself twice and every test file fails with "failed to find the current suite".
+
+## Current features
 
 - React, TypeScript, Vite, Tailwind CSS, React Router
-- `src/api/client.ts`: typed fetch wrapper with the `{ message, errors }` error envelope
-- Routes: `/` (home), `/login` (form wired to `POST /auth/login`), and a 404 page
+- `src/api/client.ts`: typed fetch wrapper with the `{ message, errors }` error envelope; any 401 on an authenticated request signs the user out
+- Authentication (`src/features/auth/`):
+  - Sign in with `POST /auth/login`; the token is kept in `localStorage`
+  - On reload, the session is restored with `GET /me`; the role always comes from the server
+  - `RequireAuth` route guard: guests go to `/login`, and users who open another role's page go to their own home page
+  - Sign out revokes the token with `POST /auth/logout`
 
-Still to add: server-state management, form validation, route guards by role, component tests, and browser end-to-end tests.
+| Path | Who | Page |
+| --- | --- | --- |
+| `/` | Everyone | Home (signed-in users go to their role's page) |
+| `/login` | Guests | Sign in |
+| `/admin` | Administrator | Administration home (placeholder) |
+| `/teacher` | Teacher | My classes (placeholder) |
+| `/parent` | Parent / guardian | My children (placeholder) |
+
+Route guards only control which screens appear. The Laravel API checks every request, so they are not a security boundary.
+
+Still to add: server-state management, form validation, and browser end-to-end tests.
 
 Follow the feature structure in [PROJECT_STRUCTURE.md](../PROJECT_STRUCTURE.md). The application must consume the Laravel API and must not connect directly to PostgreSQL.

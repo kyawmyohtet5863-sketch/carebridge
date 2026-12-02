@@ -20,7 +20,17 @@ export class ApiError extends Error {
 interface RequestOptions {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
   body?: unknown
-  token?: string
+  token?: string | null
+}
+
+let unauthorizedHandler: (() => void) | null = null
+
+/**
+ * Called whenever an authenticated request comes back 401 (token expired or revoked),
+ * so the app can clear the session and send the user to the login page.
+ */
+export function setUnauthorizedHandler(handler: (() => void) | null) {
+  unauthorizedHandler = handler
 }
 
 export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
@@ -34,9 +44,12 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
     body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
   })
 
-  const payload = await response.json().catch(() => null)
+  // 204 No Content (e.g. logout) has no body.
+  const payload = response.status === 204 ? null : await response.json().catch(() => null)
 
   if (!response.ok) {
+    if (response.status === 401 && options.token) unauthorizedHandler?.()
+
     throw new ApiError(
       response.status,
       payload?.message ?? `Request failed with status ${response.status}`,
