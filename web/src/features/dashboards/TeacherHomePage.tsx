@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import { ErrorBanner } from '../../components/Form'
 import { useCollection } from '../../hooks/useCollection'
 import type { TeacherAssignment } from '../../types/assignments'
@@ -40,12 +41,19 @@ export function TeacherHomePage() {
                   {a.student_count} {a.student_count === 1 ? 'student' : 'students'}
                 </p>
               )}
+              <Link
+                to={`/teacher/attendance/${a.section.id}`}
+                aria-label={`Take attendance for ${a.section.class.name} ${a.section.name} (${a.subject.name})`}
+                className="mt-4 inline-block rounded-md bg-teal-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-teal-800"
+              >
+                Take attendance
+              </Link>
             </li>
           ))}
         </ul>
       )}
 
-      <p className="text-sm text-slate-500">Attendance and results entry are coming next.</p>
+      <p className="text-sm text-slate-500">Results entry is coming next.</p>
     </section>
   )
 }

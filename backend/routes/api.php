@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\V1\AcademicYearController;
+use App\Http\Controllers\Api\V1\AttendanceController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\GuardianController;
 use App\Http\Controllers\Api\V1\MyAssignmentsController;
@@ -45,6 +46,14 @@ Route::prefix('v1')->group(function () {
 
             // Who teaches which subject in which section
             Route::apiResource('teacher-assignments', TeacherAssignmentController::class);
+        });
+
+        // Attendance: administrators, and teachers for the sections they teach
+        // (checked per section in AttendanceService).
+        Route::middleware('role:admin,teacher')->group(function () {
+            Route::get('attendance', [AttendanceController::class, 'index']);
+            Route::post('attendance/bulk', [AttendanceController::class, 'bulk']);
+            Route::get('attendance/summary', [AttendanceController::class, 'summary']);
         });
 
         // Teachers: their own work. The teacher always comes from the token.

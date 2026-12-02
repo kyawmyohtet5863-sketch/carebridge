@@ -1,0 +1,28 @@
+import { Link, useParams } from 'react-router'
+import { ErrorBanner } from '../../components/Form'
+import { useCollection } from '../../hooks/useCollection'
+import type { TeacherAssignment } from '../../types/assignments'
+import { sectionLabel } from '../academic-structure/sectionLabel'
+import { AttendanceSheet } from './AttendanceSheet'
+
+/** /teacher/attendance/:sectionId */
+export function TeacherAttendancePage() {
+  const { sectionId } = useParams()
+  const id = Number(sectionId)
+  const assignments = useCollection<TeacherAssignment>('/my/assignments')
+  const section = assignments.items.find((a) => a.section.id === id)?.section
+
+  return (
+    <section className="space-y-6 py-8">
+      <div>
+        <Link to="/teacher" className="text-sm text-teal-700 hover:underline">
+          ← My classes
+        </Link>
+        <h1 className="mt-2 text-2xl font-semibold text-slate-900">
+          Attendance{section ? ` · ${sectionLabel(section)}` : ''}
+        </h1>
+      </div>
+      {Number.isInteger(id) ? <AttendanceSheet sectionId={id} /> : <ErrorBanner message="Section not found." />}
+    </section>
+  )
+}

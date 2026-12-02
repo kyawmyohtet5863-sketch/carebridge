@@ -55,6 +55,9 @@ Demo accounts (local only, password `password`): `admin@carebridge.test`, `math.
 | GET, POST | `/api/v1/teacher-assignments?teacher_id=&section_id=&academic_year_id=` | Administrator |
 | GET, PATCH, DELETE | `/api/v1/teacher-assignments/{id}` | Administrator (PATCH only changes `is_active`) |
 | GET | `/api/v1/my/assignments` | Teacher (own active assignments, with student counts) |
+| GET | `/api/v1/attendance?section_id=&date=` | Administrator, or teacher assigned to the section |
+| POST | `/api/v1/attendance/bulk` | Administrator, or teacher assigned to the section |
+| GET | `/api/v1/attendance/summary?section_id=&from=&to=` | Administrator, or teacher assigned to the section |
 
 Rules:
 
@@ -64,6 +67,15 @@ Rules:
 - Students, and teachers, with academic history cannot be deleted (`409`); deactivate them with `is_active: false`.
 - Deactivating an account or resetting its password deletes its tokens. Tokens of inactive users are also rejected on every request ([AppServiceProvider](app/Providers/AppServiceProvider.php)).
 - Account emails are stored in lower case. Passwords need at least 8 characters.
+
+Attendance rules ([AttendanceService](app/Services/AttendanceService.php)):
+
+- A teacher with any active assignment in a section may take its attendance; administrators may take any section's.
+- A bulk save is all or nothing: one student who is not enrolled in the section rejects the whole register.
+- Dates must be inside the section's academic year and not in the future.
+- Teachers may record or correct only the last `ATTENDANCE_CORRECTION_DAYS` days (default 7); administrators may correct any date in the year.
+- "Today" is calculated in `SCHOOL_TIMEZONE` (default `UTC`). **Set it to the school's timezone**, for example `Asia/Yangon`.
+- Every created or changed record is audited; resaving an unchanged register writes nothing.
 
 - `role:<roles>` middleware ([EnsureUserHasRole](app/Http/Middleware/EnsureUserHasRole.php)) returns `403` for other roles.
 - Deleting a record that is still in use (for example a subject with teacher assignments) returns `409 Conflict` with an explanation.
