@@ -1,24 +1,36 @@
 import { type FormEvent, useState } from 'react'
+import { Navigate, useLocation, useNavigate } from 'react-router'
 import { ApiError } from '../../api/client'
-import { login } from './authApi'
+import { useAuth } from './AuthContext'
+import { homePathFor } from './roles'
 
 export function LoginPage() {
+  const { status, user, signIn } = useAuth()
+  const navigate = useNavigate()
+  const location = useLocation()
+  const from = (location.state as { from?: string } | null)?.from
+
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
-  const [loading, setLoading] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
+
+  // Already signed in (e.g. opened /login in a new tab).
+  if (status === 'authenticated' && user && !submitting) {
+    return <Navigate to={homePathFor[user.role]} replace />
+  }
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
     setError(null)
-    setLoading(true)
+    setSubmitting(true)
     try {
-      await login(email, password)
-      // TODO: store the session and redirect by role once the backend exists.
+      const signedIn = await signIn(email, password)
+      // Return to the page the user originally asked for, otherwise their home page.
+      navigate(from ?? homePathFor[signedIn.role], { replace: true })
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Could not reach the server.')
-    } finally {
-      setLoading(false)
+      setError(err instanceof ApiError ? err.message : 'Could not reach the server. Please try again.')
+      setSubmitting(false)
     }
   }
 
@@ -55,10 +67,10 @@ export function LoginPage() {
         )}
         <button
           type="submit"
-          disabled={loading}
+          disabled={submitting}
           className="w-full rounded-md bg-teal-700 px-4 py-2.5 font-medium text-white hover:bg-teal-800 disabled:opacity-60"
         >
-          {loading ? 'Signing in…' : 'Sign in'}
+          {submitting ? 'Signing in…' : 'Sign in'}
         </button>
       </form>
     </section>

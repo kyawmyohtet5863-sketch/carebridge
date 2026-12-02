@@ -8,6 +8,14 @@ export interface LoginResponse {
 export function login(email: string, password: string) {
   return apiRequest<LoginResponse>('/auth/login', {
     method: 'POST',
-    body: { email, password },
+    body: { email, password, device_name: 'web' },
   })
+}
+
+export function fetchCurrentUser(token: string) {
+  return apiRequest<{ data: User }>('/me', { token })
+}
+
+export function logout(token: string) {
+  return apiRequest<null>('/auth/logout', { method: 'POST', token })
 }
