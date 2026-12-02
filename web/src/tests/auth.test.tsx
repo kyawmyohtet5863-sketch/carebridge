@@ -25,6 +25,7 @@ describe('authentication', () => {
   it('signs a teacher in, stores the token, and opens the teacher home page', async () => {
     const fetchMock = mockApi({
       'POST /auth/login': () => json(200, { data: { token: 'token-123', user: teacher } }),
+      'GET /my/assignments': () => json(200, { data: [] }),
     })
     renderAt('/login')
 
@@ -78,6 +79,7 @@ describe('authentication', () => {
     localStorage.setItem('carebridge.token', 'stored-token')
     const fetchMock = mockApi({
       'GET /me': () => json(200, { data: teacher }),
+      'GET /my/assignments': () => json(200, { data: [] }),
       'POST /auth/logout': noContent,
     })
     renderAt('/teacher')

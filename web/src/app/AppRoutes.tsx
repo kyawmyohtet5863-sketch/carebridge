@@ -5,11 +5,9 @@ import { SectionsPage } from '../features/academic-structure/SectionsPage'
 import { SubjectsPage } from '../features/academic-structure/SubjectsPage'
 import { LoginPage } from '../features/auth/LoginPage'
 import { RequireAuth } from '../features/auth/RequireAuth'
-import {
-  AdminDashboardPage,
-  ParentDashboardPage,
-  TeacherDashboardPage,
-} from '../features/dashboards/DashboardPage'
+import { TeacherAssignmentsPage } from '../features/administration/TeacherAssignmentsPage'
+import { AdminDashboardPage, ParentDashboardPage } from '../features/dashboards/DashboardPage'
+import { TeacherHomePage } from '../features/dashboards/TeacherHomePage'
 import { GuardiansPage } from '../features/people/GuardiansPage'
 import { StudentDetailPage } from '../features/people/StudentDetailPage'
 import { StudentsPage } from '../features/people/StudentsPage'
@@ -43,13 +41,14 @@ export function AppRoutes() {
           <Route path="students/:studentId" element={<StudentDetailPage />} />
           <Route path="teachers" element={<TeachersPage />} />
           <Route path="guardians" element={<GuardiansPage />} />
+          <Route path="assignments" element={<TeacherAssignmentsPage />} />
         </Route>
 
         <Route
           path="teacher"
           element={
             <RequireAuth roles={['teacher']}>
-              <TeacherDashboardPage />
+              <TeacherHomePage />
             </RequireAuth>
           }
         />

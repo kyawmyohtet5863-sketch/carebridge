@@ -8,6 +8,7 @@ const groups = [
       { to: '/admin/students', label: 'Students' },
       { to: '/admin/teachers', label: 'Teachers' },
       { to: '/admin/guardians', label: 'Parents and guardians' },
+      { to: '/admin/assignments', label: 'Teacher assignments' },
     ],
   },
   {
