@@ -20,6 +20,8 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, HasUuids, Notifiable;
 
+    protected $attributes = ['is_active' => true];
+
     /** Generate a UUID for public_id only; the primary key stays an integer. */
     public function uniqueIds(): array
     {

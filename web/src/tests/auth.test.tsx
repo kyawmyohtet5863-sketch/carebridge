@@ -1,42 +1,11 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router'
-import { describe, expect, it, vi } from 'vitest'
-import { AppRoutes } from '../app/AppRoutes'
-import { AuthProvider } from '../features/auth/AuthProvider'
+import { describe, expect, it } from 'vitest'
 import type { User } from '../types/user'
-
-const API = 'http://api.test/api/v1'
+import { API, json, mockApi, noContent, renderAt } from './helpers'
 
 const teacher: User = { id: 'u-1', name: 'Demo Teacher', email: 'teacher@example.test', role: 'teacher' }
 const guardian: User = { id: 'u-2', name: 'Demo Guardian', email: 'guardian@example.test', role: 'guardian' }
-
-type Handler = (init: RequestInit) => Response
-
-/** Replace fetch with fake API responses, keyed by "METHOD /path". */
-function mockApi(handlers: Record<string, Handler>) {
-  const fetchMock = vi.fn(async (url: string, init: RequestInit = {}) => {
-    const key = `${init.method ?? 'GET'} ${url.replace(API, '')}`
-    const handler = handlers[key]
-    if (!handler) throw new Error(`Unexpected request: ${key}`)
-    return handler(init)
-  })
-  vi.stubGlobal('fetch', fetchMock)
-  return fetchMock
-}
-
-const json = (status: number, body: unknown) =>
-  new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
-
-function renderAt(path: string) {
-  return render(
-    <MemoryRouter initialEntries={[path]}>
-      <AuthProvider>
-        <AppRoutes />
-      </AuthProvider>
-    </MemoryRouter>,
-  )
-}
 
 async function fillLogin(email: string, password: string) {
   const user = userEvent.setup()
@@ -109,7 +78,7 @@ describe('authentication', () => {
     localStorage.setItem('carebridge.token', 'stored-token')
     const fetchMock = mockApi({
       'GET /me': () => json(200, { data: teacher }),
-      'POST /auth/logout': () => new Response(null, { status: 204 }),
+      'POST /auth/logout': noContent,
     })
     renderAt('/teacher')
 

@@ -1,0 +1,55 @@
+import type { ReactNode } from 'react'
+
+export interface Column<T> {
+  header: string
+  cell: (row: T) => ReactNode
+}
+
+interface DataTableProps<T> {
+  rows: T[]
+  columns: Column<T>[]
+  rowKey: (row: T) => string | number
+  loading?: boolean
+  emptyMessage: string
+}
+
+export function DataTable<T>({ rows, columns, rowKey, loading, emptyMessage }: DataTableProps<T>) {
+  if (loading) {
+    return (
+      <p role="status" className="py-6 text-slate-600">
+        Loading…
+      </p>
+    )
+  }
+
+  if (rows.length === 0) {
+    return <p className="py-6 text-slate-600">{emptyMessage}</p>
+  }
+
+  return (
+    <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+      <table className="w-full text-left text-sm">
+        <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
+          <tr>
+            {columns.map((column) => (
+              <th key={column.header} scope="col" className="px-4 py-2 font-medium">
+                {column.header}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-slate-100">
+          {rows.map((row) => (
+            <tr key={rowKey(row)}>
+              {columns.map((column) => (
+                <td key={column.header} className="px-4 py-2 text-slate-800">
+                  {column.cell(row)}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}

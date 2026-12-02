@@ -13,6 +13,8 @@ class Student extends Model
 {
     use HasUuids;
 
+    protected $attributes = ['is_active' => true];
+
     public function uniqueIds(): array
     {
         return ['public_id'];
