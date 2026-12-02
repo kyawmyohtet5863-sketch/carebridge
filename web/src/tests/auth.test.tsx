@@ -55,7 +55,10 @@ describe('authentication', () => {
 
   it('restores the session from a stored token and keeps each role on its own pages', async () => {
     localStorage.setItem('carebridge.token', 'stored-token')
-    const fetchMock = mockApi({ 'GET /me': () => json(200, { data: guardian }) })
+    const fetchMock = mockApi({
+      'GET /me': () => json(200, { data: guardian }),
+      'GET /my/children': () => json(200, { data: [] }),
+    })
 
     renderAt('/admin')
 

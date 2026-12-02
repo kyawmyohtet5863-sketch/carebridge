@@ -1,0 +1,54 @@
+import type { Section } from './academic'
+import type { AttendanceStatus } from './attendance'
+import type { AttendanceCounts } from './results'
+
+/** GET /my/children */
+export interface Child {
+  id: string
+  student_number: string
+  name: string
+  relationship: string | null
+  is_active: boolean
+  section: Section | null
+  published_reports_count: number
+}
+
+export interface ChildSummary {
+  id: string
+  student_number: string
+  name: string
+}
+
+/** GET /my/children/{id}/reports */
+export interface ChildReports {
+  student: ChildSummary
+  reports: {
+    id: string
+    exam_period: { name: string; starts_on: string; ends_on: string }
+    revision: number
+    published_at: string | null
+  }[]
+}
+
+/** GET /my/children/{id}/reports/{reportId}: the published snapshot. */
+export interface PublishedReport {
+  id: string
+  revision: number
+  published_at: string
+  published_by: string
+  student: ChildSummary
+  section: { class: string; name: string; academic_year: string }
+  exam_period: { name: string; starts_on: string; ends_on: string }
+  subjects: { code: string; name: string; mark: number | null; max_mark: number; comment: string | null }[]
+  general_comment: string | null
+  attendance: AttendanceCounts
+  revisions: { revision: number; published_at: string }[]
+}
+
+/** GET /my/children/{id}/attendance?month=YYYY-MM */
+export interface ChildAttendance {
+  student: ChildSummary
+  month: string
+  totals: AttendanceCounts
+  days: { date: string; status: AttendanceStatus }[]
+}

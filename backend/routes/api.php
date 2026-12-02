@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\V1\ExamPeriodController;
 use App\Http\Controllers\Api\V1\GuardianController;
 use App\Http\Controllers\Api\V1\MonthlyReportController;
 use App\Http\Controllers\Api\V1\MyAssignmentsController;
+use App\Http\Controllers\Api\V1\ParentPortalController;
 use App\Http\Controllers\Api\V1\ResultsController;
 use App\Http\Controllers\Api\V1\SchoolClassController;
 use App\Http\Controllers\Api\V1\SectionController;
@@ -83,6 +84,15 @@ Route::prefix('v1')->group(function () {
         // Teachers: their own work. The teacher always comes from the token.
         Route::middleware('role:teacher')->prefix('my')->group(function () {
             Route::get('assignments', MyAssignmentsController::class);
+        });
+
+        // Parents and guardians: read-only, their own linked children only,
+        // published reports only (checked in ParentPortalController).
+        Route::middleware('role:guardian')->prefix('my')->group(function () {
+            Route::get('children', [ParentPortalController::class, 'children']);
+            Route::get('children/{student}/reports', [ParentPortalController::class, 'reports']);
+            Route::get('children/{student}/reports/{report}', [ParentPortalController::class, 'report']);
+            Route::get('children/{student}/attendance', [ParentPortalController::class, 'attendance']);
         });
     });
 });

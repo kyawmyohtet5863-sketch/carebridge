@@ -33,17 +33,7 @@ export function AdminDashboardPage() {
   return (
     <DashboardPage
       title="Administration"
-      upcoming={['Review and publish monthly reports']}
-    />
-  )
-}
-
-
-export function ParentDashboardPage() {
-  return (
-    <DashboardPage
-      title="My children"
-      upcoming={['Attendance summaries', 'Published monthly results', 'Teacher comments', 'Report history']}
+      upcoming={['Reports awaiting approval across all sections', 'Audit log viewer']}
     />
   )
 }
