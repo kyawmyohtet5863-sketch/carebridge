@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\Capability;
 use App\Enums\UserRole;
 use App\Models\AttendanceRecord;
 use App\Models\Section;
@@ -14,7 +15,8 @@ use Illuminate\Validation\ValidationException;
 
 /**
  * Attendance rules in one place:
- * - Administrators may record attendance for any section.
+ * - Administrators may record and correct attendance for sections where they
+ *   hold `attendance.correct` (a Main Admin: every section), for any date in the year.
  * - Teachers may record attendance for sections where they have an active
  *   assignment (any subject), and only for recent dates.
  * - Dates must be inside the section's academic year and not in the future.
@@ -22,7 +24,10 @@ use Illuminate\Validation\ValidationException;
  */
 class AttendanceService
 {
-    public function __construct(private readonly AuditLogger $audit) {}
+    public function __construct(
+        private readonly AuditLogger $audit,
+        private readonly AccessService $access,
+    ) {}
 
     /** "Today" in the school's timezone, not the server's. */
     public function today(): CarbonImmutable
@@ -33,7 +38,7 @@ class AttendanceService
     public function canRecord(User $user, Section $section): bool
     {
         return match ($user->role) {
-            UserRole::Admin => true,
+            UserRole::MainAdmin, UserRole::SubAdmin => $this->access->can($user, Capability::AttendanceCorrect, $section->id),
             UserRole::Teacher => (bool) $user->teacher?->teachesSection($section->id),
             default => false,
         };
@@ -70,8 +75,9 @@ class AttendanceService
             return "The date must be within the {$year->name} academic year.";
         }
 
+        // Administrators only get here with `attendance.correct`, which allows any date in the year.
         $days = config('school.attendance_correction_days');
-        if ($user->role !== UserRole::Admin && $day < $today->subDays($days)->toDateString()) {
+        if (! $user->role->isAdministrator() && $day < $today->subDays($days)->toDateString()) {
             return "Teachers can only record attendance for the last {$days} days. Ask an administrator to correct older records.";
         }
 

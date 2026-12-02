@@ -3,12 +3,10 @@
 namespace Tests\Feature\Api\V1;
 
 use App\Enums\UserRole;
-use App\Models\AcademicYear;
 use App\Models\AttendanceRecord;
 use App\Models\AuditLog;
 use App\Models\Enrollment;
 use App\Models\Guardian;
-use App\Models\SchoolClass;
 use App\Models\Section;
 use App\Models\Student;
 use App\Models\Teacher;
@@ -94,11 +92,7 @@ class PeopleTest extends TestCase
     public function test_moving_a_student_within_a_year_updates_the_single_enrollment(): void
     {
         $student = Student::where('student_number', 'S-0001')->first(); // Grade 7 A
-        $section7B = Section::create([
-            'class_id' => SchoolClass::where('grade_level', 7)->value('id'),
-            'academic_year_id' => AcademicYear::value('id'),
-            'name' => 'B',
-        ]);
+        $section7B = Section::where('name', 'B')->firstOrFail(); // in the demo data
 
         $this->actingAs($this->admin)->patchJson("/api/v1/students/{$student->public_id}", ['section_id' => $section7B->id])
             ->assertOk()->assertJsonPath('data.section.name', 'B');
@@ -122,8 +116,8 @@ class PeopleTest extends TestCase
         $this->actingAs($this->admin)->getJson('/api/v1/students?per_page=2')
             ->assertOk()
             ->assertJsonCount(2, 'data')
-            ->assertJsonPath('meta.total', 3)
-            ->assertJsonPath('meta.last_page', 2);
+            ->assertJsonPath('meta.total', 5)
+            ->assertJsonPath('meta.last_page', 3);
 
         $this->actingAs($this->admin)->getJson('/api/v1/students?q=three')
             ->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.student_number', 'S-0003');

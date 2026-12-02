@@ -12,23 +12,26 @@ use Illuminate\Http\Request;
  */
 class AuditLogger
 {
-    public function __construct(private readonly Request $request) {}
-
     /**
      * @param  array<string, mixed>|null  $old
      * @param  array<string, mixed>|null  $new
      */
     public function record(string $action, Model $subject, ?array $old = null, ?array $new = null): void
     {
+        // Look up the current request each time: Laravel reuses controller (and
+        // injected service) instances, so a request captured in the
+        // constructor could belong to an earlier request.
+        $request = app(Request::class);
+
         AuditLog::create([
-            'user_id' => $this->request->user()?->id,
+            'user_id' => $request->user()?->id,
             'action' => $action,
             'auditable_type' => $subject->getMorphClass(),
             'auditable_id' => $subject->getKey(),
             'old_values' => $old,
             'new_values' => $new,
-            'ip_address' => $this->request->ip(),
-            'user_agent' => substr((string) $this->request->userAgent(), 0, 255),
+            'ip_address' => $request->ip(),
+            'user_agent' => substr((string) $request->userAgent(), 0, 255),
         ]);
     }
 

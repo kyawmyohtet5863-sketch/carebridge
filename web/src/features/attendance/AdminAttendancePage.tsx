@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { SelectField } from '../../components/Form'
 import { useCollection } from '../../hooks/useCollection'
 import type { Section } from '../../types/academic'
+import { useAccess } from '../auth/useAccess'
 import { sectionLabel } from '../academic-structure/sectionLabel'
 import { AttendanceSheet } from './AttendanceSheet'
 
@@ -9,6 +10,7 @@ import { AttendanceSheet } from './AttendanceSheet'
 export function AdminAttendancePage() {
   const sections = useCollection<Section>('/sections')
   const [sectionId, setSectionId] = useState('')
+  const allowed = useAccess().sectionsFor(sections.items, 'attendance.correct')
 
   return (
     <section className="space-y-6">
@@ -22,7 +24,7 @@ export function AdminAttendancePage() {
       <div className="max-w-sm">
         <SelectField label="Section" value={sectionId} onChange={(e) => setSectionId(e.target.value)}>
           <option value="">Select…</option>
-          {sections.items.map((s) => (
+          {allowed.map((s) => (
             <option key={s.id} value={s.id}>
               {sectionLabel(s)}
             </option>

@@ -13,6 +13,7 @@ use App\Http\Controllers\Api\V1\SchoolClassController;
 use App\Http\Controllers\Api\V1\SectionController;
 use App\Http\Controllers\Api\V1\StudentController;
 use App\Http\Controllers\Api\V1\StudentGuardianController;
+use App\Http\Controllers\Api\V1\SubAdminController;
 use App\Http\Controllers\Api\V1\SubjectController;
 use App\Http\Controllers\Api\V1\TeacherAssignmentController;
 use App\Http\Controllers\Api\V1\TeacherController;
@@ -33,42 +34,65 @@ Route::prefix('v1')->group(function () {
         Route::post('auth/logout', [AuthController::class, 'logout']);
         Route::get('me', [AuthController::class, 'me']);
 
-        // Administration: administrators only.
-        Route::middleware('role:admin')->group(function () {
-            // Academic structure
-            Route::apiResource('academic-years', AcademicYearController::class);
-            Route::apiResource('classes', SchoolClassController::class);
-            Route::apiResource('sections', SectionController::class);
-            Route::apiResource('subjects', SubjectController::class);
-            Route::apiResource('exam-periods', ExamPeriodController::class)->only(['store', 'update', 'destroy']);
+        // Administration panel: Main Admin and Sub-admins. A Main Admin may do
+        // everything; a Sub-admin only what has been granted to them, checked
+        // by `capability:` here (school-wide actions) or per section in the
+        // controllers and services (see AccessService).
+        Route::middleware('role:main_admin,sub_admin')->group(function () {
+            // School structure: anyone in the panel may read it; changing it needs settings.academic.
+            Route::apiResource('academic-years', AcademicYearController::class)->only(['index', 'show']);
+            Route::apiResource('classes', SchoolClassController::class)->only(['index', 'show']);
+            Route::apiResource('sections', SectionController::class)->only(['index', 'show']);
+            Route::apiResource('subjects', SubjectController::class)->only(['index', 'show']);
+            Route::middleware('capability:settings.academic')->group(function () {
+                Route::apiResource('academic-years', AcademicYearController::class)->only(['store', 'update', 'destroy']);
+                Route::apiResource('classes', SchoolClassController::class)->only(['store', 'update', 'destroy']);
+                Route::apiResource('sections', SectionController::class)->only(['store', 'update', 'destroy']);
+                Route::apiResource('subjects', SubjectController::class)->only(['store', 'update', 'destroy']);
+                Route::apiResource('exam-periods', ExamPeriodController::class)->only(['store', 'update', 'destroy']);
+            });
 
-            // People and the guardian-student links that control what guardians can see
+            // Students (students.manage, per section)
             Route::apiResource('students', StudentController::class);
-            Route::apiResource('teachers', TeacherController::class);
-            Route::apiResource('guardians', GuardianController::class);
-            Route::post('students/{student}/guardians', [StudentGuardianController::class, 'store']);
-            Route::delete('students/{student}/guardians/{guardian}', [StudentGuardianController::class, 'destroy']);
 
-            // Who teaches which subject in which section
+            // Who teaches which subject in which section (assignments.manage, per section)
             Route::apiResource('teacher-assignments', TeacherAssignmentController::class);
+            Route::get('teachers', [TeacherController::class, 'index']);
 
-            // Report approval
+            // Report approval (reports.review / reports.publish, per section)
             Route::post('monthly-reports/{report}/return', [MonthlyReportController::class, 'return']);
             Route::post('monthly-reports/{report}/publish', [MonthlyReportController::class, 'publish']);
         });
 
-        // Attendance: administrators, and teachers for the sections they teach
-        // (checked per section in AttendanceService).
-        Route::middleware('role:admin,teacher')->group(function () {
+        // Main Admin only: accounts, the guardian-student links that control
+        // what families can see, and who may do what.
+        Route::middleware('role:main_admin')->group(function () {
+            Route::apiResource('teachers', TeacherController::class)->except(['index']);
+            Route::apiResource('guardians', GuardianController::class);
+            Route::post('students/{student}/guardians', [StudentGuardianController::class, 'store']);
+            Route::delete('students/{student}/guardians/{guardian}', [StudentGuardianController::class, 'destroy']);
+
+            Route::get('access/capabilities', [SubAdminController::class, 'capabilities']);
+            Route::get('sub-admins', [SubAdminController::class, 'index']);
+            Route::post('sub-admins', [SubAdminController::class, 'store']);
+            Route::patch('sub-admins/{sub_admin}', [SubAdminController::class, 'update']);
+            Route::get('sub-admins/{sub_admin}/grants', [SubAdminController::class, 'grants']);
+            Route::post('sub-admins/{sub_admin}/grants', [SubAdminController::class, 'grant']);
+            Route::post('access-grants/{access_grant}/revoke', [SubAdminController::class, 'revoke']);
+        });
+
+        // Attendance: teachers for the sections they teach, administrators
+        // with attendance.correct (checked per section in AttendanceService).
+        Route::middleware('role:main_admin,sub_admin,teacher')->group(function () {
             Route::get('attendance', [AttendanceController::class, 'index']);
             Route::post('attendance/bulk', [AttendanceController::class, 'bulk']);
             Route::get('attendance/summary', [AttendanceController::class, 'summary']);
         });
 
-        // Marks, comments, and report submission: administrators, and teachers
-        // for the sections and subjects they teach (checked in ResultsService
-        // and ReportService).
-        Route::middleware('role:admin,teacher')->group(function () {
+        // Marks, comments, and report submission: teachers for the sections and
+        // subjects they teach, administrators with the matching capability
+        // (checked in ResultsService and ReportService).
+        Route::middleware('role:main_admin,sub_admin,teacher')->group(function () {
             Route::get('exam-periods', [ExamPeriodController::class, 'index']);
             Route::get('exam-periods/{exam_period}', [ExamPeriodController::class, 'show']);
 
