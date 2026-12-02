@@ -1,0 +1,83 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\ReportStatus;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+/**
+ * Workflow fields (status, submitted_*, returned_*, published_*, revision) are
+ * deliberately not fillable: they must only change through the publishing service.
+ */
+#[Fillable(['student_id', 'section_id', 'exam_period_id'])]
+class MonthlyReport extends Model
+{
+    use HasUuids;
+
+    protected $attributes = [
+        'status' => 'draft',
+        'revision' => 0,
+    ];
+
+    public function uniqueIds(): array
+    {
+        return ['public_id'];
+    }
+
+    public function getRouteKeyName(): string
+    {
+        return 'public_id';
+    }
+
+    protected function casts(): array
+    {
+        return [
+            'status' => ReportStatus::class,
+            'revision' => 'integer',
+            'submitted_at' => 'datetime',
+            'returned_at' => 'datetime',
+            'published_at' => 'datetime',
+        ];
+    }
+
+    /** Only reports a guardian is allowed to see. */
+    public function scopeVisibleToGuardians(Builder $query): void
+    {
+        $query->whereIn('status', ReportStatus::guardianVisibleValues());
+    }
+
+    /** @return BelongsTo<Student, $this> */
+    public function student(): BelongsTo
+    {
+        return $this->belongsTo(Student::class);
+    }
+
+    /** @return BelongsTo<Section, $this> */
+    public function section(): BelongsTo
+    {
+        return $this->belongsTo(Section::class);
+    }
+
+    /** @return BelongsTo<ExamPeriod, $this> */
+    public function examPeriod(): BelongsTo
+    {
+        return $this->belongsTo(ExamPeriod::class);
+    }
+
+    /** @return HasMany<ReportComment, $this> */
+    public function comments(): HasMany
+    {
+        return $this->hasMany(ReportComment::class);
+    }
+
+    /** @return HasMany<ReportPublication, $this> */
+    public function publications(): HasMany
+    {
+        return $this->hasMany(ReportPublication::class);
+    }
+}
