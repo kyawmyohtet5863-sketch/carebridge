@@ -12,6 +12,10 @@ const groups = [
     ],
   },
   {
+    heading: 'Records',
+    links: [{ to: '/admin/attendance', label: 'Attendance' }],
+  },
+  {
     heading: 'School structure',
     links: [
       { to: '/admin/academic-years', label: 'Academic years' },
