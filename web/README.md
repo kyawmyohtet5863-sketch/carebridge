@@ -38,11 +38,12 @@ npm run dev            # http://localhost:5173
 | `/admin/students/:id` | Administrator | Section, status, delete, and guardian links for one student |
 | `/admin/teachers` | Administrator | Add, deactivate, and delete teacher accounts |
 | `/admin/guardians` | Administrator | Search, add, deactivate, and delete guardian accounts |
+| `/admin/assignments` | Administrator | Assign teachers to subjects in sections; deactivate or remove |
 | `/admin/academic-years` | Administrator | List, add, and delete academic years |
 | `/admin/classes` | Administrator | List, add, and delete classes |
 | `/admin/sections` | Administrator | List, add, and delete sections |
 | `/admin/subjects` | Administrator | List, add, and delete subjects |
-| `/teacher` | Teacher | My classes (placeholder) |
+| `/teacher` | Teacher | My classes: assigned sections and subjects with student counts |
 | `/parent` | Parent / guardian | My children (placeholder) |
 
 Route guards only control which screens appear. The Laravel API checks every request, so they are not a security boundary.

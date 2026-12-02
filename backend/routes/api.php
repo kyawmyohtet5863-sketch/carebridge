@@ -3,11 +3,13 @@
 use App\Http\Controllers\Api\V1\AcademicYearController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\GuardianController;
+use App\Http\Controllers\Api\V1\MyAssignmentsController;
 use App\Http\Controllers\Api\V1\SchoolClassController;
 use App\Http\Controllers\Api\V1\SectionController;
 use App\Http\Controllers\Api\V1\StudentController;
 use App\Http\Controllers\Api\V1\StudentGuardianController;
 use App\Http\Controllers\Api\V1\SubjectController;
+use App\Http\Controllers\Api\V1\TeacherAssignmentController;
 use App\Http\Controllers\Api\V1\TeacherController;
 use Illuminate\Support\Facades\Route;
 
@@ -40,6 +42,14 @@ Route::prefix('v1')->group(function () {
             Route::apiResource('guardians', GuardianController::class);
             Route::post('students/{student}/guardians', [StudentGuardianController::class, 'store']);
             Route::delete('students/{student}/guardians/{guardian}', [StudentGuardianController::class, 'destroy']);
+
+            // Who teaches which subject in which section
+            Route::apiResource('teacher-assignments', TeacherAssignmentController::class);
+        });
+
+        // Teachers: their own work. The teacher always comes from the token.
+        Route::middleware('role:teacher')->prefix('my')->group(function () {
+            Route::get('assignments', MyAssignmentsController::class);
         });
     });
 });

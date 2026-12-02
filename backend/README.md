@@ -52,6 +52,9 @@ Demo accounts (local only, password `password`): `admin@carebridge.test`, `math.
 | GET, PATCH, DELETE | `/api/v1/teachers/{uuid}` | Administrator |
 | GET, POST | `/api/v1/guardians?q=&page=&per_page=` | Administrator |
 | GET, PATCH, DELETE | `/api/v1/guardians/{uuid}` | Administrator |
+| GET, POST | `/api/v1/teacher-assignments?teacher_id=&section_id=&academic_year_id=` | Administrator |
+| GET, PATCH, DELETE | `/api/v1/teacher-assignments/{id}` | Administrator (PATCH only changes `is_active`) |
+| GET | `/api/v1/my/assignments` | Teacher (own active assignments, with student counts) |
 
 Rules:
 
