@@ -3,6 +3,9 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it } from 'vitest'
 import { en, type MessageKey } from '../i18n/en'
 import { my } from '../i18n/my'
+import type { AcademicYear, Section } from '../types/academic'
+import type { SubAdmin } from '../types/access'
+import type { TeacherAssignment } from '../types/assignments'
 import type { User } from '../types/user'
 import { adminUser, json, mockApi, renderAt, schoolDefault, signInAs, subAdminUser } from './helpers'
 
@@ -169,5 +172,81 @@ describe('school language setting', () => {
     const nav = screen.getByRole('navigation', { name: 'Administration' })
     expect(within(nav).queryByRole('link', { name: 'Language' })).not.toBeInTheDocument()
     expect(fetchMock.mock.calls.some(([url]) => String(url).endsWith('/school'))).toBe(false)
+  })
+})
+
+describe('Administration and teacher pages in Myanmar', () => {
+  const year: AcademicYear = { id: 1, name: '2026-2027', starts_on: '2026-06-01', ends_on: '2027-03-31', is_current: true }
+  const section7A: Section = { id: 1, name: 'A', class: { id: 7, name: 'Grade 7', grade_level: 7 }, academic_year: year }
+  const teacher: User = { id: 't-1', name: 'Demo Teacher', email: 't@example.test', role: 'teacher', locale: 'my' }
+
+  it("shows a teacher's classes in Myanmar, keeping names as the school wrote them", async () => {
+    const assignment: TeacherAssignment = {
+      id: 10,
+      is_active: true,
+      section: section7A,
+      subject: { id: 1, code: 'MATH', name: 'Mathematics' },
+      student_count: 3,
+    }
+    mockApi({ ...signInAs(teacher), 'GET /my/assignments': () => json(200, { data: [assignment] }) })
+    renderAt('/teacher')
+
+    expect(await screen.findByRole('heading', { name: 'ကျွန်ုပ်၏ အတန်းများ' })).toBeInTheDocument()
+    expect(await screen.findByText('ကျောင်းသား 3 ဦး')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Grade 7 A (Mathematics) အတွက် ကျောင်းတက်ရောက်မှု မှတ်ရန်' })).toHaveAttribute(
+      'href',
+      '/teacher/attendance/1',
+    )
+    // Class, section and subject names are data, not interface text.
+    expect(screen.getByText('Mathematics')).toBeInTheDocument()
+  })
+
+  it('labels access by its code, and falls back to the server label for a code it does not know', async () => {
+    localStorage.setItem('carebridge.locale', 'my')
+    const grant = (id: number, capability: string, capability_label: string) => ({
+      id,
+      capability,
+      capability_label,
+      section: null,
+      reason: 'Office work',
+      expires_at: null,
+      granted_by: 'Demo Admin',
+      granted_at: '2026-12-01T09:00:00+00:00',
+      revoked_at: null,
+      revoked_by: null,
+      revoke_reason: null,
+      active: true,
+    })
+    const office = {
+      id: 'sa-1',
+      name: 'Demo Office',
+      email: 'office@example.test',
+      is_active: true,
+      grants: [grant(1, 'reports.publish', 'Publish reports'), grant(2, 'future.capability', 'Something new')],
+    } as unknown as SubAdmin
+    mockApi({ ...signInAs(adminUser), 'GET /sub-admins': () => json(200, { data: [office] }) })
+    renderAt('/admin/sub-admins')
+
+    expect(await screen.findByText('အစီရင်ခံစာများ ထုတ်ပြန်ရန်')).toBeInTheDocument()
+    expect(screen.queryByText('Publish reports')).not.toBeInTheDocument()
+    expect(screen.getByText('Something new')).toBeInTheDocument()
+    expect(screen.getAllByText('· ကျောင်းတစ်ခုလုံး')).toHaveLength(2)
+  })
+
+  it('switches an admin form to Myanmar without losing what was typed', async () => {
+    mockApi({
+      ...signInAs(adminUser),
+      'GET /subjects': () => json(200, { data: [] }),
+      'PATCH /me': () => json(200, { data: { ...adminUser, locale: 'my' } }),
+    })
+    renderAt('/admin/subjects')
+    const user = userEvent.setup()
+
+    await user.type(await screen.findByLabelText('Code'), 'HIST')
+    await user.click(screen.getByRole('button', { name: 'မြန်မာ' }))
+
+    expect(screen.getByRole('heading', { name: 'ဘာသာရပ်များ' })).toBeInTheDocument()
+    expect(screen.getByLabelText('ကုဒ်')).toHaveValue('HIST')
+    expect(screen.getByText('ဘာသာရပ် မရှိသေးပါ။')).toBeInTheDocument()
   })
 })

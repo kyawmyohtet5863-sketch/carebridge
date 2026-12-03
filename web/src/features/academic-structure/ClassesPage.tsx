@@ -3,11 +3,13 @@ import { DataTable } from '../../components/DataTable'
 import { DangerButton, ErrorBanner, PrimaryButton, TextField } from '../../components/Form'
 import { useApiAction } from '../../hooks/useApiAction'
 import { useCollection } from '../../hooks/useCollection'
+import { useI18n } from '../../i18n/I18nContext'
 import type { SchoolClass } from '../../types/academic'
 
 const emptyForm = { name: '', grade_level: '' }
 
 export function ClassesPage() {
+  const { t } = useI18n()
   const classes = useCollection<SchoolClass>('/classes')
   const save = useApiAction()
   const remove = useApiAction()
@@ -22,25 +24,25 @@ export function ClassesPage() {
   }
 
   async function handleDelete(schoolClass: SchoolClass) {
-    if (!window.confirm(`Delete ${schoolClass.name}?`)) return
+    if (!window.confirm(t('common.deleteConfirm', { name: schoolClass.name }))) return
     if (await remove.run('DELETE', `/classes/${schoolClass.id}`)) await classes.reload()
   }
 
   return (
     <section className="space-y-6">
-      <h1 className="text-2xl font-semibold text-slate-900">Classes</h1>
+      <h1 className="text-2xl font-semibold text-slate-900">{t('nav.classes')}</h1>
 
       <form onSubmit={handleSubmit} className="grid gap-4 rounded-lg border border-slate-200 bg-white p-4 sm:grid-cols-3">
         <TextField
-          label="Name"
-          placeholder="Grade 9"
+          label={t('common.name')}
+          placeholder={t('classes.nameHint')}
           required
           value={form.name}
           onChange={(e) => setForm({ ...form, name: e.target.value })}
           errors={save.fieldErrors.name}
         />
         <TextField
-          label="Grade level"
+          label={t('classes.gradeLevel')}
           type="number"
           min={1}
           max={12}
@@ -51,7 +53,7 @@ export function ClassesPage() {
         />
         <div className="flex items-end">
           <PrimaryButton type="submit" disabled={save.submitting}>
-            Add class
+            {t('classes.add')}
           </PrimaryButton>
         </div>
         <div className="sm:col-span-3">
@@ -64,15 +66,19 @@ export function ClassesPage() {
         rows={classes.items}
         loading={classes.loading}
         rowKey={(c) => c.id}
-        emptyMessage="No classes yet."
+        emptyMessage={t('classes.empty')}
         columns={[
-          { header: 'Grade level', cell: (c) => c.grade_level },
-          { header: 'Name', cell: (c) => c.name },
+          { header: t('classes.gradeLevel'), cell: (c) => c.grade_level },
+          { header: t('common.name'), cell: (c) => c.name },
           {
-            header: 'Actions',
+            header: t('common.actions'),
             cell: (c) => (
-              <DangerButton onClick={() => handleDelete(c)} disabled={remove.submitting} aria-label={`Delete ${c.name}`}>
-                Delete
+              <DangerButton
+                onClick={() => handleDelete(c)}
+                disabled={remove.submitting}
+                aria-label={t('common.deleteAria', { name: c.name })}
+              >
+                {t('common.delete')}
               </DangerButton>
             ),
           },

@@ -3,11 +3,13 @@ import { DataTable } from '../../components/DataTable'
 import { DangerButton, ErrorBanner, PrimaryButton, SelectField, TextField } from '../../components/Form'
 import { useApiAction } from '../../hooks/useApiAction'
 import { useCollection } from '../../hooks/useCollection'
+import { useI18n } from '../../i18n/I18nContext'
 import type { AcademicYear, SchoolClass, Section } from '../../types/academic'
 
 const emptyForm = { class_id: '', academic_year_id: '', name: '' }
 
 export function SectionsPage() {
+  const { t } = useI18n()
   const sections = useCollection<Section>('/sections')
   const classes = useCollection<SchoolClass>('/classes')
   const years = useCollection<AcademicYear>('/academic-years')
@@ -30,23 +32,23 @@ export function SectionsPage() {
 
   async function handleDelete(section: Section) {
     const label = `${section.class.name} ${section.name} (${section.academic_year.name})`
-    if (!window.confirm(`Delete section ${label}?`)) return
+    if (!window.confirm(t('sections.deleteConfirm', { name: label }))) return
     if (await remove.run('DELETE', `/sections/${section.id}`)) await sections.reload()
   }
 
   return (
     <section className="space-y-6">
-      <h1 className="text-2xl font-semibold text-slate-900">Sections</h1>
+      <h1 className="text-2xl font-semibold text-slate-900">{t('nav.sections')}</h1>
 
       <form onSubmit={handleSubmit} className="grid gap-4 rounded-lg border border-slate-200 bg-white p-4 sm:grid-cols-4">
         <SelectField
-          label="Academic year"
+          label={t('common.academicYear')}
           required
           value={selectedYear}
           onChange={(e) => setForm({ ...form, academic_year_id: e.target.value })}
           errors={save.fieldErrors.academic_year_id}
         >
-          <option value="">Select…</option>
+          <option value="">{t('common.select')}</option>
           {years.items.map((y) => (
             <option key={y.id} value={y.id}>
               {y.name}
@@ -54,13 +56,13 @@ export function SectionsPage() {
           ))}
         </SelectField>
         <SelectField
-          label="Class"
+          label={t('common.class')}
           required
           value={form.class_id}
           onChange={(e) => setForm({ ...form, class_id: e.target.value })}
           errors={save.fieldErrors.class_id}
         >
-          <option value="">Select…</option>
+          <option value="">{t('common.select')}</option>
           {classes.items.map((c) => (
             <option key={c.id} value={c.id}>
               {c.name}
@@ -68,7 +70,7 @@ export function SectionsPage() {
           ))}
         </SelectField>
         <TextField
-          label="Section name"
+          label={t('sections.name')}
           placeholder="B"
           required
           value={form.name}
@@ -77,7 +79,7 @@ export function SectionsPage() {
         />
         <div className="flex items-end">
           <PrimaryButton type="submit" disabled={save.submitting}>
-            Add section
+            {t('sections.add')}
           </PrimaryButton>
         </div>
         <div className="sm:col-span-4">
@@ -90,20 +92,20 @@ export function SectionsPage() {
         rows={sections.items}
         loading={sections.loading}
         rowKey={(s) => s.id}
-        emptyMessage="No sections yet."
+        emptyMessage={t('sections.empty')}
         columns={[
-          { header: 'Academic year', cell: (s) => s.academic_year.name },
-          { header: 'Class', cell: (s) => s.class.name },
-          { header: 'Section', cell: (s) => s.name },
+          { header: t('common.academicYear'), cell: (s) => s.academic_year.name },
+          { header: t('common.class'), cell: (s) => s.class.name },
+          { header: t('common.section'), cell: (s) => s.name },
           {
-            header: 'Actions',
+            header: t('common.actions'),
             cell: (s) => (
               <DangerButton
                 onClick={() => handleDelete(s)}
                 disabled={remove.submitting}
-                aria-label={`Delete ${s.class.name} ${s.name}`}
+                aria-label={t('common.deleteAria', { name: `${s.class.name} ${s.name}` })}
               >
-                Delete
+                {t('common.delete')}
               </DangerButton>
             ),
           },

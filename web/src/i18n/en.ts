@@ -7,6 +7,8 @@
  * - Only interface text belongs here. Student names, comments and other text
  *   people wrote are shown as written, never translated (planning report v1.1, section 7).
  */
+import { enStaff } from './en.staff'
+
 export const en = {
   // App shell
   'app.name': 'CareBridge',
@@ -170,6 +172,9 @@ export const en = {
   'addChild.message.approved': 'Approved. The child is now in your list.',
   'addChild.message.rejected': 'The school could not confirm this request. Please contact the school office.',
   'addChild.message.withdrawn': 'You withdrew this request.',
+
+  // Administration and teacher panels
+  ...enStaff,
 } as const
 
 export type MessageKey = keyof typeof en

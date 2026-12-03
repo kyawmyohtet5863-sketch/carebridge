@@ -4,6 +4,7 @@ import { DangerButton, ErrorBanner, PrimaryButton, SelectField } from '../../com
 import { StatusBadge } from '../../components/StatusBadge'
 import { useApiAction } from '../../hooks/useApiAction'
 import { useCollection } from '../../hooks/useCollection'
+import { useI18n } from '../../i18n/I18nContext'
 import type { Section, Subject } from '../../types/academic'
 import type { TeacherAssignment } from '../../types/assignments'
 import type { Teacher } from '../../types/people'
@@ -17,6 +18,7 @@ const emptyForm = { teacher_id: '', section_id: '', subject_id: '' }
  * attendance and results for their active assignments.
  */
 export function TeacherAssignmentsPage() {
+  const { t } = useI18n()
   const [teacherFilter, setTeacherFilter] = useState('')
   const assignments = useCollection<TeacherAssignment>(
     teacherFilter ? `/teacher-assignments?teacher_id=${teacherFilter}` : '/teacher-assignments',
@@ -29,7 +31,7 @@ export function TeacherAssignmentsPage() {
   const change = useApiAction()
   const [form, setForm] = useState(emptyForm)
 
-  const activeTeachers = teachers.items.filter((t) => t.is_active)
+  const activeTeachers = teachers.items.filter((teacher) => teacher.is_active)
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
@@ -52,42 +54,40 @@ export function TeacherAssignmentsPage() {
 
   async function handleRemove(assignment: TeacherAssignment) {
     const label = `${assignment.teacher?.name} – ${assignment.subject.name}, ${sectionLabel(assignment.section)}`
-    if (!window.confirm(`Remove assignment: ${label}?`)) return
+    if (!window.confirm(t('assignments.removeConfirm', { label }))) return
     if (await change.run('DELETE', `/teacher-assignments/${assignment.id}`)) await assignments.reload()
   }
 
   return (
     <section className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold text-slate-900">Teacher assignments</h1>
-        <p className="mt-1 text-sm text-slate-600">
-          Teachers can only record attendance and results for their active assignments.
-        </p>
+        <h1 className="text-2xl font-semibold text-slate-900">{t('nav.assignments')}</h1>
+        <p className="mt-1 text-sm text-slate-600">{t('assignments.intro')}</p>
       </div>
 
       <form onSubmit={handleSubmit} className="grid gap-4 rounded-lg border border-slate-200 bg-white p-4 sm:grid-cols-4">
         <SelectField
-          label="Teacher"
+          label={t('common.teacher')}
           required
           value={form.teacher_id}
           onChange={(e) => setForm({ ...form, teacher_id: e.target.value })}
           errors={save.fieldErrors.teacher_id}
         >
-          <option value="">Select…</option>
-          {activeTeachers.map((t) => (
-            <option key={t.id} value={t.id}>
-              {t.name}
+          <option value="">{t('common.select')}</option>
+          {activeTeachers.map((teacher) => (
+            <option key={teacher.id} value={teacher.id}>
+              {teacher.name}
             </option>
           ))}
         </SelectField>
         <SelectField
-          label="Section"
+          label={t('common.section')}
           required
           value={form.section_id}
           onChange={(e) => setForm({ ...form, section_id: e.target.value })}
           errors={save.fieldErrors.section_id}
         >
-          <option value="">Select…</option>
+          <option value="">{t('common.select')}</option>
           {allowedSections.map((s) => (
             <option key={s.id} value={s.id}>
               {sectionLabel(s)}
@@ -95,13 +95,13 @@ export function TeacherAssignmentsPage() {
           ))}
         </SelectField>
         <SelectField
-          label="Subject"
+          label={t('common.subject')}
           required
           value={form.subject_id}
           onChange={(e) => setForm({ ...form, subject_id: e.target.value })}
           errors={save.fieldErrors.subject_id}
         >
-          <option value="">Select…</option>
+          <option value="">{t('common.select')}</option>
           {subjects.items.map((s) => (
             <option key={s.id} value={s.id}>
               {s.name}
@@ -110,7 +110,7 @@ export function TeacherAssignmentsPage() {
         </SelectField>
         <div className="flex items-end">
           <PrimaryButton type="submit" disabled={save.submitting}>
-            Assign
+            {t('assignments.assign')}
           </PrimaryButton>
         </div>
         <div className="sm:col-span-4">
@@ -119,11 +119,11 @@ export function TeacherAssignmentsPage() {
       </form>
 
       <div className="max-w-xs">
-        <SelectField label="Show assignments for" value={teacherFilter} onChange={(e) => setTeacherFilter(e.target.value)}>
-          <option value="">All teachers</option>
-          {teachers.items.map((t) => (
-            <option key={t.id} value={t.id}>
-              {t.name}
+        <SelectField label={t('assignments.filter')} value={teacherFilter} onChange={(e) => setTeacherFilter(e.target.value)}>
+          <option value="">{t('assignments.allTeachers')}</option>
+          {teachers.items.map((teacher) => (
+            <option key={teacher.id} value={teacher.id}>
+              {teacher.name}
             </option>
           ))}
         </SelectField>
@@ -134,14 +134,14 @@ export function TeacherAssignmentsPage() {
         rows={assignments.items}
         loading={assignments.loading}
         rowKey={(a) => a.id}
-        emptyMessage="No assignments yet."
+        emptyMessage={t('assignments.empty')}
         columns={[
-          { header: 'Section', cell: (a) => sectionLabel(a.section) },
-          { header: 'Subject', cell: (a) => a.subject.name },
-          { header: 'Teacher', cell: (a) => a.teacher?.name },
-          { header: 'Status', cell: (a) => <StatusBadge active={a.is_active} /> },
+          { header: t('common.section'), cell: (a) => sectionLabel(a.section) },
+          { header: t('common.subject'), cell: (a) => a.subject.name },
+          { header: t('common.teacher'), cell: (a) => a.teacher?.name },
+          { header: t('common.status'), cell: (a) => <StatusBadge active={a.is_active} /> },
           {
-            header: 'Actions',
+            header: t('common.actions'),
             cell: (a) => {
               const label = `${a.teacher?.name} ${a.subject.name} ${a.section.class.name} ${a.section.name}`
               return (
@@ -150,13 +150,13 @@ export function TeacherAssignmentsPage() {
                     type="button"
                     onClick={() => toggleActive(a)}
                     disabled={change.submitting}
-                    aria-label={`${a.is_active ? 'Deactivate' : 'Reactivate'} ${label}`}
+                    aria-label={t(a.is_active ? 'common.deactivateAria' : 'common.reactivateAria', { name: label })}
                     className="rounded-md px-2 py-1 text-sm font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-60"
                   >
-                    {a.is_active ? 'Deactivate' : 'Reactivate'}
+                    {t(a.is_active ? 'common.deactivate' : 'common.reactivate')}
                   </button>
-                  <DangerButton onClick={() => handleRemove(a)} disabled={change.submitting} aria-label={`Remove ${label}`}>
-                    Remove
+                  <DangerButton onClick={() => handleRemove(a)} disabled={change.submitting} aria-label={t('assignments.removeAria', { label })}>
+                    {t('common.remove')}
                   </DangerButton>
                 </div>
               )

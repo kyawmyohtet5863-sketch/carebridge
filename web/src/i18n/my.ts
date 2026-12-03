@@ -1,4 +1,5 @@
 import type { MessageKey } from './en'
+import { myStaff } from './my.staff'
 
 /**
  * Myanmar (Burmese) interface text, in Unicode (not Zawgyi).
@@ -175,4 +176,7 @@ export const my: Partial<Record<MessageKey, string>> = {
   'addChild.message.approved': 'အတည်ပြုပြီးပါပြီ။ ကလေးကို သင့်စာရင်းတွင် ယခု မြင်ရပါမည်။',
   'addChild.message.rejected': 'ကျောင်းက ဤတောင်းဆိုချက်ကို အတည်မပြုနိုင်ပါ။ ကျောင်းရုံးကို ဆက်သွယ်ပါ။',
   'addChild.message.withdrawn': 'ဤတောင်းဆိုချက်ကို သင် ပြန်ရုပ်သိမ်းခဲ့သည်။',
+
+  // Administration and teacher panels
+  ...myStaff,
 }

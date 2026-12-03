@@ -3,6 +3,7 @@ import { DataTable } from '../../components/DataTable'
 import { DangerButton, ErrorBanner, PrimaryButton, SelectField, TextField } from '../../components/Form'
 import { useApiAction } from '../../hooks/useApiAction'
 import { useCollection } from '../../hooks/useCollection'
+import { useI18n } from '../../i18n/I18nContext'
 import type { AcademicYear } from '../../types/academic'
 import type { ExamPeriod } from '../../types/results'
 
@@ -10,6 +11,7 @@ const emptyForm = { academic_year_id: '', name: '', starts_on: '', ends_on: '', 
 
 /** /admin/exam-periods: the periods that marks and monthly reports belong to. */
 export function ExamPeriodsPage() {
+  const { t } = useI18n()
   const periods = useCollection<ExamPeriod>('/exam-periods')
   const years = useCollection<AcademicYear>('/academic-years')
   const save = useApiAction()
@@ -30,29 +32,26 @@ export function ExamPeriodsPage() {
   }
 
   async function handleDelete(period: ExamPeriod) {
-    if (!window.confirm(`Delete exam period ${period.name}?`)) return
+    if (!window.confirm(t('examPeriods.deleteConfirm', { name: period.name }))) return
     if (await remove.run('DELETE', `/exam-periods/${period.id}`)) await periods.reload()
   }
 
   return (
     <section className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold text-slate-900">Exam periods</h1>
-        <p className="mt-1 text-sm text-slate-600">
-          Teachers enter marks for an exam period, and each student gets one monthly report per period. The maximum
-          mark cannot change once marks have been entered.
-        </p>
+        <h1 className="text-2xl font-semibold text-slate-900">{t('nav.examPeriods')}</h1>
+        <p className="mt-1 text-sm text-slate-600">{t('examPeriods.intro')}</p>
       </div>
 
       <form onSubmit={handleSubmit} className="grid gap-4 rounded-lg border border-slate-200 bg-white p-4 sm:grid-cols-3">
         <SelectField
-          label="Academic year"
+          label={t('common.academicYear')}
           required
           value={form.academic_year_id}
           onChange={(e) => setForm({ ...form, academic_year_id: e.target.value })}
           errors={save.fieldErrors.academic_year_id}
         >
-          <option value="">Select…</option>
+          <option value="">{t('common.select')}</option>
           {years.items.map((y) => (
             <option key={y.id} value={y.id}>
               {y.name}
@@ -60,15 +59,15 @@ export function ExamPeriodsPage() {
           ))}
         </SelectField>
         <TextField
-          label="Name"
-          placeholder="December 2026"
+          label={t('common.name')}
+          placeholder={t('examPeriods.nameHint')}
           required
           value={form.name}
           onChange={(e) => setForm({ ...form, name: e.target.value })}
           errors={save.fieldErrors.name}
         />
         <TextField
-          label="Maximum mark"
+          label={t('examPeriods.maxMark')}
           type="number"
           min="1"
           max="999.99"
@@ -79,7 +78,7 @@ export function ExamPeriodsPage() {
           errors={save.fieldErrors.max_mark}
         />
         <TextField
-          label="Starts on"
+          label={t('common.startsOn')}
           type="date"
           required
           value={form.starts_on}
@@ -87,7 +86,7 @@ export function ExamPeriodsPage() {
           errors={save.fieldErrors.starts_on}
         />
         <TextField
-          label="Ends on"
+          label={t('common.endsOn')}
           type="date"
           required
           value={form.ends_on}
@@ -96,7 +95,7 @@ export function ExamPeriodsPage() {
         />
         <div className="flex items-end">
           <PrimaryButton type="submit" disabled={save.submitting}>
-            Add exam period
+            {t('examPeriods.add')}
           </PrimaryButton>
         </div>
         <div className="sm:col-span-3">
@@ -109,17 +108,21 @@ export function ExamPeriodsPage() {
         rows={periods.items}
         loading={periods.loading}
         rowKey={(p) => p.id}
-        emptyMessage="No exam periods yet."
+        emptyMessage={t('examPeriods.empty')}
         columns={[
-          { header: 'Name', cell: (p) => p.name },
-          { header: 'Academic year', cell: (p) => p.academic_year?.name ?? '' },
-          { header: 'Dates', cell: (p) => `${p.starts_on} to ${p.ends_on}` },
-          { header: 'Maximum mark', cell: (p) => p.max_mark },
+          { header: t('common.name'), cell: (p) => p.name },
+          { header: t('common.academicYear'), cell: (p) => p.academic_year?.name ?? '' },
+          { header: t('examPeriods.dates'), cell: (p) => t('common.dateRange', { from: p.starts_on, to: p.ends_on }) },
+          { header: t('examPeriods.maxMark'), cell: (p) => p.max_mark },
           {
-            header: 'Actions',
+            header: t('common.actions'),
             cell: (p) => (
-              <DangerButton onClick={() => handleDelete(p)} disabled={remove.submitting} aria-label={`Delete ${p.name}`}>
-                Delete
+              <DangerButton
+                onClick={() => handleDelete(p)}
+                disabled={remove.submitting}
+                aria-label={t('common.deleteAria', { name: p.name })}
+              >
+                {t('common.delete')}
               </DangerButton>
             ),
           },

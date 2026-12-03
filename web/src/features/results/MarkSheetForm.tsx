@@ -1,6 +1,7 @@
 import { type FormEvent, useState } from 'react'
 import { ErrorBanner, PrimaryButton } from '../../components/Form'
 import { useApiAction } from '../../hooks/useApiAction'
+import { type I18nValue, useI18n } from '../../i18n/I18nContext'
 import type { MarkSheet } from '../../types/results'
 import { ReportStatusBadge } from './ReportStatusBadge'
 
@@ -18,15 +19,16 @@ interface MarkSheetFormProps {
 const markPattern = /^\d+(\.\d{1,2})?$/
 
 /** The client-side check, so mistakes are shown before anything is sent. */
-function markProblem(value: string, max: number): string | null {
+function markProblem(value: string, max: number, t: I18nValue['t']): string | null {
   const text = value.trim()
   if (text === '') return null
-  if (!markPattern.test(text)) return 'Enter a number such as 72 or 72.5.'
-  if (Number(text) > max) return `The mark cannot be more than ${max}.`
+  if (!markPattern.test(text)) return t('marks.badNumber')
+  if (Number(text) > max) return t('marks.tooHigh', { max })
   return null
 }
 
 export function MarkSheetForm({ sheet, onSaved }: MarkSheetFormProps) {
+  const { t } = useI18n()
   const save = useApiAction()
   const [saved, setSaved] = useState(false)
   const [entries, setEntries] = useState<Record<string, Entry>>(() =>
@@ -37,7 +39,7 @@ export function MarkSheetForm({ sheet, onSaved }: MarkSheetFormProps) {
 
   const max = sheet.exam_period.max_mark
   const editable = sheet.students.filter((s) => s.editable)
-  const problems = Object.fromEntries(sheet.students.map((s) => [s.id, markProblem(entries[s.id].mark, max)]))
+  const problems = Object.fromEntries(sheet.students.map((s) => [s.id, markProblem(entries[s.id].mark, max, t)]))
   const hasProblems = editable.some((s) => problems[s.id])
   const marked = sheet.students.filter((s) => entries[s.id].mark.trim() !== '').length
 
@@ -73,7 +75,7 @@ export function MarkSheetForm({ sheet, onSaved }: MarkSheetFormProps) {
   }
 
   if (sheet.students.length === 0) {
-    return <p className="text-slate-600">No students are enrolled in this section.</p>
+    return <p className="text-slate-600">{t('common.noStudentsEnrolled')}</p>
   }
 
   // Server errors for individual rows arrive as `records.<index>.<field>`, indexed into `editable`.
@@ -86,13 +88,11 @@ export function MarkSheetForm({ sheet, onSaved }: MarkSheetFormProps) {
   return (
     <form onSubmit={handleSubmit} className="space-y-4" noValidate>
       <p className="text-sm text-slate-600">
-        {marked} of {sheet.students.length} students have a mark. Marks are out of {max}. Leave a mark empty to
-        remove it.
+        {t('marks.summary', { marked, total: sheet.students.length, max })}
       </p>
       {editable.length < sheet.students.length && (
         <p className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
-          Some reports have been submitted or published, so those marks are locked. An administrator can return a
-          submitted report for correction.
+          {t('marks.locked')}
         </p>
       )}
 
@@ -101,16 +101,16 @@ export function MarkSheetForm({ sheet, onSaved }: MarkSheetFormProps) {
           <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
             <tr>
               <th scope="col" className="px-4 py-2 font-medium">
-                Student
+                {t('common.student')}
               </th>
               <th scope="col" className="px-4 py-2 font-medium">
-                Mark (out of {max})
+                {t('marks.markHeader', { max })}
               </th>
               <th scope="col" className="px-4 py-2 font-medium">
-                Comment
+                {t('common.comment')}
               </th>
               <th scope="col" className="px-4 py-2 font-medium">
-                Report
+                {t('marks.report')}
               </th>
             </tr>
           </thead>
@@ -129,7 +129,7 @@ export function MarkSheetForm({ sheet, onSaved }: MarkSheetFormProps) {
                     <input
                       type="text"
                       inputMode="decimal"
-                      aria-label={`Mark for ${student.name}`}
+                      aria-label={t('marks.markAria', { name: student.name })}
                       aria-invalid={error ? true : undefined}
                       aria-describedby={error ? errorId : undefined}
                       value={entry.mark}
@@ -145,7 +145,7 @@ export function MarkSheetForm({ sheet, onSaved }: MarkSheetFormProps) {
                   </td>
                   <td className="px-4 py-2">
                     <textarea
-                      aria-label={`Comment for ${student.name}`}
+                      aria-label={t('marks.commentAria', { name: student.name })}
                       value={entry.comment}
                       maxLength={1000}
                       rows={1}
@@ -167,13 +167,13 @@ export function MarkSheetForm({ sheet, onSaved }: MarkSheetFormProps) {
       <ErrorBanner message={save.error ?? otherErrors[0]?.[1][0] ?? null} />
       {saved && (
         <p role="status" className="text-sm font-medium text-teal-800">
-          Marks saved.
+          {t('marks.saved')}
         </p>
       )}
 
       {editable.length > 0 && (
         <PrimaryButton type="submit" disabled={save.submitting || hasProblems}>
-          {save.submitting ? 'Saving…' : 'Save marks'}
+          {save.submitting ? t('common.saving') : t('marks.save')}
         </PrimaryButton>
       )}
     </form>

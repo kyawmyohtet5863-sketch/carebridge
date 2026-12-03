@@ -3,11 +3,13 @@ import { DataTable } from '../../components/DataTable'
 import { DangerButton, ErrorBanner, PrimaryButton, TextField } from '../../components/Form'
 import { useApiAction } from '../../hooks/useApiAction'
 import { useCollection } from '../../hooks/useCollection'
+import { useI18n } from '../../i18n/I18nContext'
 import type { Subject } from '../../types/academic'
 
 const emptyForm = { code: '', name: '' }
 
 export function SubjectsPage() {
+  const { t } = useI18n()
   const subjects = useCollection<Subject>('/subjects')
   const save = useApiAction()
   const remove = useApiAction()
@@ -22,17 +24,17 @@ export function SubjectsPage() {
   }
 
   async function handleDelete(subject: Subject) {
-    if (!window.confirm(`Delete ${subject.name}?`)) return
+    if (!window.confirm(t('common.deleteConfirm', { name: subject.name }))) return
     if (await remove.run('DELETE', `/subjects/${subject.id}`)) await subjects.reload()
   }
 
   return (
     <section className="space-y-6">
-      <h1 className="text-2xl font-semibold text-slate-900">Subjects</h1>
+      <h1 className="text-2xl font-semibold text-slate-900">{t('nav.subjects')}</h1>
 
       <form onSubmit={handleSubmit} className="grid gap-4 rounded-lg border border-slate-200 bg-white p-4 sm:grid-cols-3">
         <TextField
-          label="Code"
+          label={t('subjects.code')}
           placeholder="HIST"
           required
           value={form.code}
@@ -40,8 +42,8 @@ export function SubjectsPage() {
           errors={save.fieldErrors.code}
         />
         <TextField
-          label="Name"
-          placeholder="History"
+          label={t('common.name')}
+          placeholder={t('subjects.nameHint')}
           required
           value={form.name}
           onChange={(e) => setForm({ ...form, name: e.target.value })}
@@ -49,7 +51,7 @@ export function SubjectsPage() {
         />
         <div className="flex items-end">
           <PrimaryButton type="submit" disabled={save.submitting}>
-            Add subject
+            {t('subjects.add')}
           </PrimaryButton>
         </div>
         <div className="sm:col-span-3">
@@ -62,15 +64,19 @@ export function SubjectsPage() {
         rows={subjects.items}
         loading={subjects.loading}
         rowKey={(s) => s.id}
-        emptyMessage="No subjects yet."
+        emptyMessage={t('subjects.empty')}
         columns={[
-          { header: 'Code', cell: (s) => <span className="font-mono">{s.code}</span> },
-          { header: 'Name', cell: (s) => s.name },
+          { header: t('subjects.code'), cell: (s) => <span className="font-mono">{s.code}</span> },
+          { header: t('common.name'), cell: (s) => s.name },
           {
-            header: 'Actions',
+            header: t('common.actions'),
             cell: (s) => (
-              <DangerButton onClick={() => handleDelete(s)} disabled={remove.submitting} aria-label={`Delete ${s.name}`}>
-                Delete
+              <DangerButton
+                onClick={() => handleDelete(s)}
+                disabled={remove.submitting}
+                aria-label={t('common.deleteAria', { name: s.name })}
+              >
+                {t('common.delete')}
               </DangerButton>
             ),
           },

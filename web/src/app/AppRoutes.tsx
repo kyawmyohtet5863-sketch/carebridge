@@ -168,7 +168,7 @@ export function AppRoutes() {
             path="reports/:reportId"
             element={
               <RequireAccess allow={(a) => a.canAnywhere('reports.review', 'reports.publish', 'assessments.edit')}>
-                <ReportDetailPage backTo="/admin/reports" backLabel="Monthly reports" />
+                <ReportDetailPage backTo="/admin/reports" backLabel="nav.reports" />
               </RequireAccess>
             }
           />
@@ -210,7 +210,7 @@ export function AppRoutes() {
           <Route path="attendance/:sectionId" element={<TeacherAttendancePage />} />
           <Route path="results/:sectionId/:subjectId" element={<TeacherMarksPage />} />
           <Route path="sections/:sectionId/reports" element={<TeacherReportsPage />} />
-          <Route path="reports/:reportId" element={<ReportDetailPage backTo="/teacher" backLabel="My classes" />} />
+          <Route path="reports/:reportId" element={<ReportDetailPage backTo="/teacher" backLabel="teacher.title" />} />
         </Route>
         <Route
           path="parent"

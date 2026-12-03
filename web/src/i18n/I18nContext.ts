@@ -32,6 +32,8 @@ export interface I18nValue {
   t: (key: MessageKey, vars?: Vars) => string
   /** Dates in the current language, with Western digits so they match marks and IDs. */
   formatDate: (value: string | Date, options?: Intl.DateTimeFormatOptions) => string
+  /** Date and time in the current language, with Western digits. */
+  formatDateTime: (value: string | Date) => string
 }
 
 export const I18nContext = createContext<I18nValue | null>(null)

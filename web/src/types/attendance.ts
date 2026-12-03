@@ -2,12 +2,8 @@ import type { Section } from './academic'
 
 export type AttendanceStatus = 'present' | 'absent' | 'late' | 'leave'
 
-export const attendanceStatuses: { value: AttendanceStatus; label: string }[] = [
-  { value: 'present', label: 'Present' },
-  { value: 'absent', label: 'Absent' },
-  { value: 'late', label: 'Late' },
-  { value: 'leave', label: 'Leave' },
-]
+/** In register order. Labels: `attendance.status.<value>` in src/i18n. */
+export const attendanceStatuses: AttendanceStatus[] = ['present', 'absent', 'late', 'leave']
 
 export interface RegisterStudent {
   id: string

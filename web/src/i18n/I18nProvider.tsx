@@ -1,4 +1,4 @@
-import { type ReactNode, useCallback, useEffect, useMemo, useState } from 'react'
+import { type ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { apiRequest } from '../api/client'
 import { useAuth } from '../features/auth/AuthContext'
 import { asLocale, I18nContext, type I18nValue, type Locale, translate } from './I18nContext'
@@ -52,7 +52,8 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     guestSchoolLocale ??
     'en'
 
-  useEffect(() => {
+  // Before paint, so Myanmar text never shows for a frame in a Latin font.
+  useLayoutEffect(() => {
     document.documentElement.lang = locale
   }, [locale])
 
@@ -82,6 +83,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
       t: (key, vars) => translate(locale, key, vars),
       formatDate: (input, options) =>
         new Date(input).toLocaleDateString(dateLocale, { ...options, numberingSystem: 'latn' }),
+      formatDateTime: (input) => new Date(input).toLocaleString(dateLocale, { numberingSystem: 'latn' }),
     }
   }, [locale, setLocale])
 

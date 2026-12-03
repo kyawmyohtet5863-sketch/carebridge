@@ -75,7 +75,9 @@ Planning report v1.1, section 7. No i18n library: `src/i18n/` holds typed messag
 - **Not translated:** anything people wrote (names, comments, reasons, marks).
 - **Dates:** `formatDate` uses the reader's language with Western digits.
 - **Fonts:** Myanmar needs a Unicode font on the device (Noto Sans Myanmar, Myanmar Text, Myanmar Sangam MN, Padauk) and taller lines; see `src/index.css`. Zawgyi is not supported.
-- **Translated so far:** header, sign-in, home, errors, the Administration menu, the language setting, and every Parent / guardian page. Administration and teacher page bodies are still English.
+- **Labels the API sends with a code** (capabilities, verification methods, report statuses): translate the code with `codeLabel` from `src/i18n/labels.ts`. An unknown code shows the server's English label.
+- **Sentences with a link or bold text inside:** `interpolate(t('key'), { link: <Link …/> })` keeps each language's word order.
+- **Translated:** every page. Interface text for the Administration and teacher panels is in `en.staff.ts` / `my.staff.ts`.
 - **Review:** the Myanmar text in `my.ts` is a draft (`myReviewStatus = 'unreviewed'`). A Myanmar speaker must review it before release.
 
 Still to add: server-state management, form validation, and browser end-to-end tests.
