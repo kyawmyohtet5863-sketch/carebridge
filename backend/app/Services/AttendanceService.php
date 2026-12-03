@@ -4,11 +4,13 @@ namespace App\Services;
 
 use App\Enums\Capability;
 use App\Enums\UserRole;
+use App\Exceptions\RecordChangedException;
 use App\Models\AttendanceRecord;
 use App\Models\Section;
 use App\Models\Student;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -21,12 +23,15 @@ use Illuminate\Validation\ValidationException;
  *   assignment (any subject), and only for recent dates.
  * - Dates must be inside the section's academic year and not in the future.
  * - Students must be enrolled in the section.
+ * - Saves are checked against the version each row was loaded with, and
+ *   corrections of earlier-day values need a reason (RecordChanges).
  */
 class AttendanceService
 {
     public function __construct(
         private readonly AuditLogger $audit,
         private readonly AccessService $access,
+        private readonly RecordChanges $changes,
     ) {}
 
     /** "Today" in the school's timezone, not the server's. */
@@ -115,12 +120,37 @@ class AttendanceService
     }
 
     /**
+     * What is saved for one student on one day, as compared and versioned.
+     *
+     * @return array{status: string, remarks: string|null}|null
+     */
+    public function values(?AttendanceRecord $record): ?array
+    {
+        return $record ? ['status' => $record->status->value, 'remarks' => $record->remarks] : null;
+    }
+
+    public function version(?AttendanceRecord $record): ?string
+    {
+        return $this->changes->version($this->values($record));
+    }
+
+    /** Whether changing this record now is a correction that needs a reason. */
+    public function needsReason(?AttendanceRecord $record): bool
+    {
+        return $this->changes->isFromEarlierDay($record?->updated_at);
+    }
+
+    /**
      * Create or correct attendance for many students at once. Either every
      * record is saved or none is.
      *
-     * @param  list<array{student_id: string, status: string, remarks?: string|null}>  $entries
+     * Each entry carries the `version` it was loaded with (null for a student
+     * with nothing saved). If anyone saved in between, nothing is saved and
+     * the changed students are returned for review (409).
+     *
+     * @param  list<array{student_id: string, status: string, remarks?: string|null, version: string|null}>  $entries
      */
-    public function saveMany(User $user, Section $section, CarbonImmutable $date, array $entries): void
+    public function saveMany(User $user, Section $section, CarbonImmutable $date, array $entries, ?string $reason = null): void
     {
         $enrolled = $this->students($section)->keyBy('public_id');
 
@@ -135,35 +165,106 @@ class AttendanceService
             throw ValidationException::withMessages($errors);
         }
 
-        DB::transaction(function () use ($user, $section, $date, $entries, $enrolled) {
-            $existing = $this->recordsFor($enrolled->values(), $date);
+        try {
+            DB::transaction(function () use ($user, $section, $date, $entries, $enrolled, $reason) {
+                // Locked, so nobody can save these rows between the check and the save.
+                $existing = AttendanceRecord::query()
+                    ->with('recorder')
+                    ->whereIn('student_id', $enrolled->pluck('id'))
+                    ->whereDate('attendance_date', $date->toDateString())
+                    ->lockForUpdate()
+                    ->get()
+                    ->keyBy('student_id');
 
-            foreach ($entries as $entry) {
-                $student = $enrolled[$entry['student_id']];
-                $values = [
-                    'status' => $entry['status'],
-                    'remarks' => $entry['remarks'] ?? null,
-                ];
+                $conflicts = [];
+                $correctsEarlierDay = false;
+                foreach ($entries as $entry) {
+                    $student = $enrolled[$entry['student_id']];
+                    $record = $existing->get($student->id);
 
-                if ($record = $existing->get($student->id)) {
-                    $record->fill($values);
-                    if ($record->isDirty()) {
+                    if ($this->version($record) !== ($entry['version'] ?? null)) {
+                        $conflicts[] = [
+                            'student_id' => $student->public_id,
+                            'name' => $student->name,
+                            'current' => $this->values($record),
+                            'version' => $this->version($record),
+                            'changed_by' => $record?->recorder->name,
+                            'changed_at' => $record?->updated_at?->toIso8601String(),
+                        ];
+                    }
+
+                    $new = ['status' => $entry['status'], 'remarks' => $entry['remarks'] ?? null];
+                    if ($record && $this->values($record) !== $new && $this->needsReason($record)) {
+                        $correctsEarlierDay = true;
+                    }
+                }
+                if ($conflicts) {
+                    throw new RecordChangedException($conflicts);
+                }
+                $this->changes->assertReason($correctsEarlierDay, $reason);
+
+                foreach ($entries as $entry) {
+                    $student = $enrolled[$entry['student_id']];
+                    $record = $existing->get($student->id);
+                    $old = $this->values($record);
+                    $new = ['status' => $entry['status'], 'remarks' => $entry['remarks'] ?? null];
+                    if ($old === $new) {
+                        continue;
+                    }
+
+                    if ($record) {
+                        $record->fill($new);
                         $record->recorded_by = $user->id;
                         $record->section_id = $section->id;
                         $record->save();
                         $this->audit->updated('attendance', $record);
+                    } else {
+                        $record = AttendanceRecord::create($new + [
+                            'student_id' => $student->id,
+                            'section_id' => $section->id,
+                            'attendance_date' => $date->toDateString(),
+                            'recorded_by' => $user->id,
+                        ]);
+                        $this->audit->created('attendance', $record);
                     }
-                } else {
-                    $record = AttendanceRecord::create($values + [
+
+                    $this->changes->log('attendance', [
                         'student_id' => $student->id,
                         'section_id' => $section->id,
                         'attendance_date' => $date->toDateString(),
-                        'recorded_by' => $user->id,
-                    ]);
-                    $this->audit->created('attendance', $record);
+                    ], $old, $new, $user, $reason);
                 }
-            }
-        });
+            });
+        } catch (UniqueConstraintViolationException) {
+            // Someone else created a record for one of these students at the same moment.
+            throw new RecordChangedException([]);
+        }
+    }
+
+    /**
+     * Correction history for one student on one day, newest first.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function history(Student $student, CarbonImmutable $date): array
+    {
+        return $this->changes->history('attendance', [
+            'student_id' => $student->id,
+            'attendance_date' => $date->toDateString(),
+        ]);
+    }
+
+    /**
+     * Ids of these students with any history on this day.
+     *
+     * @param  Collection<int, Student>  $students
+     * @return array<int, true>
+     */
+    public function studentsWithHistory(Collection $students, CarbonImmutable $date): array
+    {
+        return $this->changes->studentsWithHistory('attendance', $students->pluck('id')->all(), [
+            'attendance_date' => $date->toDateString(),
+        ]);
     }
 
     /**

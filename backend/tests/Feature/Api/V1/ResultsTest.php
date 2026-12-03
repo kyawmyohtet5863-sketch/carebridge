@@ -16,11 +16,13 @@ use App\Models\User;
 use Database\Seeders\DemoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\TestResponse;
+use Tests\Concerns\SendsRecordVersions;
 use Tests\TestCase;
 
 class ResultsTest extends TestCase
 {
     use RefreshDatabase;
+    use SendsRecordVersions;
 
     private User $admin;
 
@@ -76,12 +78,12 @@ class ResultsTest extends TestCase
             $records[] = $record;
         }
 
-        return $this->actingAs($user)->postJson('/api/v1/results/bulk', [
+        return $this->actingAs($user)->postJson('/api/v1/results/bulk', $this->withMarkVersions([
             'section_id' => $this->section7A->id,
             'subject_id' => ($subject ?? $this->math)->id,
             'exam_period_id' => ($period ?? $this->november)->id,
             'records' => $records,
-        ]);
+        ]));
     }
 
     // --- Who may enter marks ---------------------------------------------

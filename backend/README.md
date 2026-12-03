@@ -107,9 +107,11 @@ Four roles ([planning report v1.1](../docs/PANELS_AND_PERMISSIONS_PLAN.md), sect
 | GET | `/api/v1/my/assignments` | Teacher (own active assignments, with student counts) |
 | GET | `/api/v1/attendance?section_id=&date=` | Administrator, or teacher assigned to the section |
 | POST | `/api/v1/attendance/bulk` | Administrator, or teacher assigned to the section |
+| GET | `/api/v1/attendance/history?section_id=&date=&student_id=` | Administrator, or teacher assigned to the section |
 | GET | `/api/v1/attendance/summary?section_id=&from=&to=` | Administrator, or teacher assigned to the section |
 | GET | `/api/v1/results?section_id=&subject_id=&exam_period_id=` | Administrator, or teacher assigned to the section and subject |
 | POST | `/api/v1/results/bulk` | Administrator, or teacher assigned to the section and subject |
+| GET | `/api/v1/results/history?section_id=&subject_id=&exam_period_id=&student_id=` | Administrator, or teacher assigned to the section and subject |
 | GET | `/api/v1/monthly-reports?section_id=&exam_period_id=` | Administrator, or teacher assigned to the section |
 | GET | `/api/v1/monthly-reports/{uuid}` | Administrator, or teacher assigned to the report's section |
 | PUT | `/api/v1/monthly-reports/{uuid}/comment` | Administrator, or teacher assigned to the report's section |
@@ -153,6 +155,14 @@ Results and report rules ([ResultsService](app/Services/ResultsService.php), [Re
 - Publishing increases `revision` and stores a snapshot in `report_publications` (marks, comments, attendance for the period dates).
 - Workflow steps are audited as `monthly_report.submitted`, `.returned`, and `.published`.
 - Not built yet: correcting a published report (archive and republish).
+
+Record corrections ([planning report v1.1](../docs/PANELS_AND_PERMISSIONS_PLAN.md), section 5; [RecordChanges](app/Services/RecordChanges.php)) apply to attendance and marks:
+
+- Each register and mark-sheet row has a `version`: a fingerprint of its saved values (`null` when nothing is saved). Every record in a bulk save must send back the `version` it was loaded with.
+- If any row changed in between, nothing is saved: `409` with code `record_changed` and `conflicts` (per student: `current` values, new `version`, `changed_by`, `changed_at`). The client shows them and lets the user decide; saving again with the new versions is a deliberate overwrite. Two saves at the very same moment give `record_changed` with an empty list.
+- Changing or removing a value last saved on an earlier school day (in `SCHOOL_TIMEZONE`) is a correction and needs `reason` (max 500), otherwise `422` with code `correction_reason_required`. Rows show this as `needs_reason`. Same-day fixes and first entries need no reason.
+- Every change is kept in `record_changes` (rows are only ever added): old and new values, reason, who and when. `has_history` on a row says there is some; `.../history` lists it, newest first. A student not enrolled in the section is a `404`.
+- Resaving unchanged values writes no history. Clients should send only the rows the user changed, so other people's changes to other rows are never overwritten.
 
 Parent portal rules ([ParentPortalController](app/Http/Controllers/Api/V1/ParentPortalController.php)):
 

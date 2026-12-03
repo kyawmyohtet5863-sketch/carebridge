@@ -14,6 +14,17 @@ export interface RegisterStudent {
   remarks: string | null
   recorded_by: string | null
   recorded_at: string | null
+  /** Send back when saving; null when nothing is saved. */
+  version: string | null
+  /** Changing this row is a correction of an earlier day and needs a reason. */
+  needs_reason: boolean
+  has_history: boolean
+}
+
+/** What is saved for one student on one day (history and conflicts). */
+export interface AttendanceValues {
+  status: AttendanceStatus
+  remarks: string | null
 }
 
 /** GET /attendance: one section's register for one day. */

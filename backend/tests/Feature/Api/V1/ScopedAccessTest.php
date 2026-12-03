@@ -13,6 +13,7 @@ use App\Models\Subject;
 use App\Models\User;
 use Database\Seeders\DemoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\SendsRecordVersions;
 use Tests\TestCase;
 
 /**
@@ -25,6 +26,7 @@ use Tests\TestCase;
 class ScopedAccessTest extends TestCase
 {
     use RefreshDatabase;
+    use SendsRecordVersions;
 
     private User $mainAdmin;
 
@@ -147,18 +149,18 @@ class ScopedAccessTest extends TestCase
     public function test_attendance_is_correctable_in_7a_only(): void
     {
         // Older than the 7-day teacher window: attendance.correct allows any date in the year.
-        $this->actingAs($this->office7A)->postJson('/api/v1/attendance/bulk', [
+        $this->actingAs($this->office7A)->postJson('/api/v1/attendance/bulk', $this->withAttendanceVersions([
             'section_id' => $this->section7A->id,
             'date' => '2026-09-01',
             'records' => [['student_id' => $this->student('S-0001')->public_id, 'status' => 'late']],
-        ])->assertOk();
+        ]))->assertOk();
 
         $this->actingAs($this->office7A)->getJson("/api/v1/attendance?section_id={$this->section7B->id}")->assertForbidden();
-        $this->actingAs($this->office7A)->postJson('/api/v1/attendance/bulk', [
+        $this->actingAs($this->office7A)->postJson('/api/v1/attendance/bulk', $this->withAttendanceVersions([
             'section_id' => $this->section7B->id,
             'date' => '2026-12-01',
             'records' => [['student_id' => $this->student('S-0004')->public_id, 'status' => 'absent']],
-        ])->assertForbidden();
+        ]))->assertForbidden();
         $this->actingAs($this->office7A)->getJson("/api/v1/attendance/summary?section_id={$this->section7B->id}&from=2026-11-01&to=2026-11-30")
             ->assertForbidden();
 
@@ -284,12 +286,12 @@ class ScopedAccessTest extends TestCase
     {
         $period = ExamPeriod::first();
         foreach (['math.teacher@carebridge.test' => 'MATH', 'english.teacher@carebridge.test' => 'ENG'] as $email => $code) {
-            $this->actingAs(User::where('email', $email)->first())->postJson('/api/v1/results/bulk', [
+            $this->actingAs(User::where('email', $email)->first())->postJson('/api/v1/results/bulk', $this->withMarkVersions([
                 'section_id' => $this->section7A->id,
                 'subject_id' => Subject::where('code', $code)->value('id'),
                 'exam_period_id' => $period->id,
                 'records' => [['student_id' => $this->student('S-0001')->public_id, 'mark' => 80]],
-            ])->assertOk();
+            ]))->assertOk();
         }
         $report = MonthlyReport::firstOrFail();
         $this->actingAs(User::where('email', 'math.teacher@carebridge.test')->first())

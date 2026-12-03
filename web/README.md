@@ -65,6 +65,15 @@ npm run dev            # http://localhost:5173
 
 In the Administration panel, menus, pages, and section pickers follow the `access` returned by `GET /me` (`useAccess`, `RequireAccess`): a Sub-admin only sees what was granted. **Verifier** means the Main Admin, or a Sub-admin with `guardian_links.verify` for that section. Route guards only control which screens appear. The Laravel API checks every request, so they are not a security boundary.
 
+## Saving attendance and marks safely
+
+Planning report v1.1, section 5 (`src/features/corrections/`):
+
+- The register and the mark sheet send only the rows the user changed, each with the `version` it was loaded with. Save stays disabled until something changes.
+- If someone else saved one of those rows in between, the API answers `409 record_changed` and nothing is saved. Each affected row shows what is saved now, by whom and when, with **Use this** to take it instead; saving again keeps the user's own entry on purpose.
+- Changing a value saved on an earlier day asks for a reason, which is kept in the row's history.
+- Rows with past changes have a **History** link listing every change, newest first.
+
 ## Language (English and Myanmar)
 
 Planning report v1.1, section 7. No i18n library: `src/i18n/` holds typed message tables.
