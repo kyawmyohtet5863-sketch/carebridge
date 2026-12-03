@@ -71,6 +71,7 @@ class ScopedAccessTest extends TestCase
             ->assertJsonPath('data.role', 'sub_admin')
             ->assertJsonPath('data.access', [
                 'students.manage' => [$this->section7A->id],
+                'guardian_links.verify' => [$this->section7A->id],
                 'attendance.correct' => [$this->section7A->id],
             ]);
 
@@ -181,8 +182,10 @@ class ScopedAccessTest extends TestCase
 
         // Main Admin only, whatever is granted.
         $this->actingAs($this->office7A)->getJson('/api/v1/guardians')->assertForbidden();
+
+        // Guardian links are granted for 7A only: 7B is refused before validation.
         $guardian = User::where('email', 'guardian.two@carebridge.test')->first();
-        $this->actingAs($this->office7A)->postJson("/api/v1/students/{$this->student('S-0001')->public_id}/guardians", [
+        $this->actingAs($this->office7A)->postJson("/api/v1/students/{$this->student('S-0004')->public_id}/guardians", [
             'guardian_id' => $guardian->public_id, 'relationship' => 'uncle',
         ])->assertForbidden();
     }

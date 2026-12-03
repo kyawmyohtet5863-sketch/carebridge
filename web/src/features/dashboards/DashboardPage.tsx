@@ -1,5 +1,9 @@
+import { Link } from 'react-router'
+import { useCollection } from '../../hooks/useCollection'
+import type { LinkRequest } from '../../types/links'
 import { useAuth } from '../auth/AuthContext'
 import { roleLabel } from '../auth/roles'
+import { useAccess } from '../auth/useAccess'
 
 interface DashboardPageProps {
   title: string
@@ -30,10 +34,33 @@ export function DashboardPage({ title, upcoming }: DashboardPageProps) {
 }
 
 export function AdminDashboardPage() {
+  const access = useAccess()
+
   return (
-    <DashboardPage
-      title="Administration"
-      upcoming={['Reports awaiting approval across all sections', 'Audit log viewer']}
-    />
+    <>
+      {access.canAnywhere('guardian_links.verify') && <PendingLinkRequests />}
+      <DashboardPage
+        title="Administration"
+        upcoming={['Reports awaiting approval across all sections', 'Audit log viewer']}
+      />
+    </>
+  )
+}
+
+/** The overview's work queue (planning report v1.1, section 3): families waiting for a decision. */
+function PendingLinkRequests() {
+  const pending = useCollection<LinkRequest>('/link-requests?status=pending&per_page=1')
+  const count = pending.meta?.total ?? 0
+
+  if (pending.loading || pending.error || count === 0) return null
+  return (
+    <div className="mt-8 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4">
+      <p className="text-amber-900">
+        {count === 1 ? '1 family is' : `${count} families are`} waiting for you to confirm a guardian link.
+      </p>
+      <Link to="/admin/link-requests" className="text-sm font-medium text-amber-900 underline">
+        Review requests
+      </Link>
+    </div>
   )
 }

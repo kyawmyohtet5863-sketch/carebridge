@@ -4,6 +4,7 @@ namespace App\Http\Resources;
 
 use App\Models\Guardian;
 use App\Models\Student;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -26,13 +27,22 @@ class StudentResource extends JsonResource
                 'latestEnrollment',
                 fn () => $this->latestEnrollment ? new SectionResource($this->latestEnrollment->section) : null,
             ),
+            // Current, active links only. Loaded only for users who may verify
+            // guardian links for this student (StudentController).
             'guardians' => $this->whenLoaded('guardians', fn () => $this->guardians->map(fn (Guardian $guardian) => [
                 'id' => $guardian->user->public_id,
                 'name' => $guardian->user->name,
                 'email' => $guardian->user->email,
                 'phone' => $guardian->phone,
                 'relationship' => $guardian->pivot->relationship,
-            ])),
+                'verification_method' => $guardian->pivot->verification_method,
+                'verified_at' => $guardian->pivot->verified_at
+                    ? CarbonImmutable::parse($guardian->pivot->verified_at)->toIso8601String()
+                    : null,
+                'expires_at' => $guardian->pivot->expires_at
+                    ? CarbonImmutable::parse($guardian->pivot->expires_at)->toIso8601String()
+                    : null,
+            ])->values()),
         ];
     }
 }

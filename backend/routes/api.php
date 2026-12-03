@@ -5,8 +5,10 @@ use App\Http\Controllers\Api\V1\AttendanceController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\ExamPeriodController;
 use App\Http\Controllers\Api\V1\GuardianController;
+use App\Http\Controllers\Api\V1\LinkRequestController;
 use App\Http\Controllers\Api\V1\MonthlyReportController;
 use App\Http\Controllers\Api\V1\MyAssignmentsController;
+use App\Http\Controllers\Api\V1\MyLinkRequestController;
 use App\Http\Controllers\Api\V1\ParentPortalController;
 use App\Http\Controllers\Api\V1\ResultsController;
 use App\Http\Controllers\Api\V1\SchoolClassController;
@@ -59,18 +61,25 @@ Route::prefix('v1')->group(function () {
             Route::apiResource('teacher-assignments', TeacherAssignmentController::class);
             Route::get('teachers', [TeacherController::class, 'index']);
 
+            // Guardian links (guardian_links.verify, per section of the student)
+            Route::get('link-requests', [LinkRequestController::class, 'index']);
+            Route::get('link-requests/{link_request}', [LinkRequestController::class, 'show']);
+            Route::get('link-requests/{link_request}/lookup', [LinkRequestController::class, 'lookup']);
+            Route::post('link-requests/{link_request}/approve', [LinkRequestController::class, 'approve']);
+            Route::post('link-requests/{link_request}/reject', [LinkRequestController::class, 'reject']);
+            Route::get('students/{student}/guardian-links', [StudentGuardianController::class, 'index']);
+            Route::post('students/{student}/guardians', [StudentGuardianController::class, 'store']);
+            Route::post('students/{student}/guardians/{guardian}/revoke', [StudentGuardianController::class, 'revoke']);
+
             // Report approval (reports.review / reports.publish, per section)
             Route::post('monthly-reports/{report}/return', [MonthlyReportController::class, 'return']);
             Route::post('monthly-reports/{report}/publish', [MonthlyReportController::class, 'publish']);
         });
 
-        // Main Admin only: accounts, the guardian-student links that control
-        // what families can see, and who may do what.
+        // Main Admin only: accounts and who may do what.
         Route::middleware('role:main_admin')->group(function () {
             Route::apiResource('teachers', TeacherController::class)->except(['index']);
             Route::apiResource('guardians', GuardianController::class);
-            Route::post('students/{student}/guardians', [StudentGuardianController::class, 'store']);
-            Route::delete('students/{student}/guardians/{guardian}', [StudentGuardianController::class, 'destroy']);
 
             Route::get('access/capabilities', [SubAdminController::class, 'capabilities']);
             Route::get('sub-admins', [SubAdminController::class, 'index']);
@@ -110,9 +119,13 @@ Route::prefix('v1')->group(function () {
             Route::get('assignments', MyAssignmentsController::class);
         });
 
-        // Parents and guardians: read-only, their own linked children only,
-        // published reports only (checked in ParentPortalController).
+        // Parents and guardians: their own verified children only, published
+        // reports only (checked in ParentPortalController). Link requests ask
+        // the school to verify a relationship; they grant nothing by themselves.
         Route::middleware('role:guardian')->prefix('my')->group(function () {
+            Route::get('link-requests', [MyLinkRequestController::class, 'index']);
+            Route::post('link-requests', [MyLinkRequestController::class, 'store'])->middleware('throttle:10,1');
+            Route::post('link-requests/{link_request}/withdraw', [MyLinkRequestController::class, 'withdraw']);
             Route::get('children', [ParentPortalController::class, 'children']);
             Route::get('children/{student}/reports', [ParentPortalController::class, 'reports']);
             Route::get('children/{student}/reports/{report}', [ParentPortalController::class, 'report']);

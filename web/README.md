@@ -35,9 +35,11 @@ npm run dev            # http://localhost:5173
 | `/login` | Guests | Sign in |
 | `/admin` | Administrator | Administration home (placeholder) |
 | `/admin/students` | Administrator | Search, page through, and add students |
-| `/admin/students/:id` | Administrator | Section, status, delete, and guardian links for one student |
+| `/admin/students/:id` | Administrator | Section, status, delete; verified guardians with history, removal with a reason |
+| `/admin/link-requests` | Verifier | Families waiting for a guardian link, oldest first |
+| `/admin/link-requests/:id` | Verifier | Compare the claim with the school record; approve with how it was checked and why, or reject |
 | `/admin/teachers` | Administrator | Add, deactivate, and delete teacher accounts |
-| `/admin/guardians` | Administrator | Search, add, deactivate, and delete guardian accounts |
+| `/admin/guardians` | Main Admin | Search, add, deactivate, and delete guardian accounts |
 | `/admin/assignments` | Administrator | Assign teachers to subjects in sections; deactivate or remove |
 | `/admin/attendance` | Administrator | View and correct any section's attendance for any date |
 | `/admin/reports` | Administrator | Each section's monthly report progress for an exam period |
@@ -54,12 +56,13 @@ npm run dev            # http://localhost:5173
 | `/teacher/results/:sectionId/:subjectId` | Teacher | Enter marks and subject comments for an exam period |
 | `/teacher/sections/:sectionId/reports` | Teacher | Monthly report progress for every student in the section |
 | `/teacher/reports/:id` | Teacher | A report: general comment and submit for approval |
-| `/parent` | Parent / guardian | My children: linked children with their class and report count |
+| `/parent` | Parent / guardian | My children: verified children with their class and report count |
+| `/parent/add-child` | Parent / guardian | Ask the school to link a child; see and withdraw requests |
 | `/parent/children/:id/reports` | Parent / guardian | Published reports, newest first |
 | `/parent/children/:id/reports/:reportId` | Parent / guardian | A published report, printable |
 | `/parent/children/:id/attendance` | Parent / guardian | Attendance for one month at a time |
 
-In the Administration panel, menus, pages, and section pickers follow the `access` returned by `GET /me` (`useAccess`, `RequireAccess`): a Sub-admin only sees what was granted. Route guards only control which screens appear. The Laravel API checks every request, so they are not a security boundary.
+In the Administration panel, menus, pages, and section pickers follow the `access` returned by `GET /me` (`useAccess`, `RequireAccess`): a Sub-admin only sees what was granted. **Verifier** means the Main Admin, or a Sub-admin with `guardian_links.verify` for that section. Route guards only control which screens appear. The Laravel API checks every request, so they are not a security boundary.
 
 Still to add: server-state management, form validation, and browser end-to-end tests.
 
