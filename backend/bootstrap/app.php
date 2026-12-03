@@ -43,7 +43,8 @@ return Application::configure(basePath: dirname(__DIR__))
                 return $response;
             }
 
-            $payload['code'] = match (true) {
+            // An exception may give its own, more specific code (e.g. record_changed).
+            $payload['code'] = $payload['code'] ?? match (true) {
                 $response->getStatusCode() === 400 => 'bad_request',
                 $response->getStatusCode() === 401 => 'unauthenticated',
                 $response->getStatusCode() === 403 => 'forbidden',

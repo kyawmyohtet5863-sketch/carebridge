@@ -19,14 +19,23 @@ export function useApiAction() {
   const [failure, setFailure] = useState<unknown>(null)
 
   const run = useCallback(
-    /** Resolves to `{ data }` on success (data is null for 204 responses), or null on failure. */
-    async <T = unknown>(method: Method, path: string, body?: unknown): Promise<{ data: T } | null> => {
+    /**
+     * Resolves to `{ data }` on success (data is null for 204 responses), or null on failure.
+     * `handled` may take care of an error itself (return true), e.g. a conflict
+     * the page shows row by row; it is then not shown as `error`.
+     */
+    async <T = unknown>(
+      method: Method,
+      path: string,
+      body?: unknown,
+      handled?: (err: unknown) => boolean,
+    ): Promise<{ data: T } | null> => {
       setSubmitting(true)
       setFailure(null)
       try {
         return { data: await apiRequest<T>(path, { method, body, token }) }
       } catch (err) {
-        setFailure(err)
+        if (!handled?.(err)) setFailure(err)
         return null
       } finally {
         setSubmitting(false)

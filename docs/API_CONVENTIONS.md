@@ -56,7 +56,15 @@ Every error response carries a stable `code` so clients can show the message in 
 | 429 | `too_many_requests` |
 | Other | `server_error` |
 
-A `422` also carries `error_codes`: for each field, one code per failed rule, named after the Laravel rule in snake case (`required`, `max`, `date`, `in`, ...). Custom rule classes give `invalid`. Some errors have their own code, for example `auth.failed` for wrong sign-in details.
+A `422` also carries `error_codes`: for each field, one code per failed rule, named after the Laravel rule in snake case (`required`, `max`, `date`, `in`, ...). Custom rule classes give `invalid`. Some errors have their own code, for example `auth.failed` for wrong sign-in details, or `correction_reason_required` on `reason` when a save corrects a value from an earlier day.
+
+Some errors replace the status code with their own:
+
+| Status | `code` | Extra fields |
+| --- | --- | --- |
+| 409 | `record_changed` | `conflicts`: the rows someone else saved since they were loaded (`student_id`, `name`, `current`, `version`, `changed_by`, `changed_at`) |
+
+Bulk attendance and mark saves send each record's `version` as loaded; a stale version gives `record_changed` and saves nothing (see the [backend README](../backend/README.md)).
 
 Codes are part of the contract: renaming one is a breaking change. Text written by people (names, comments, reasons) is never translated.
 
@@ -83,9 +91,11 @@ GET    /api/v1/classes/{class}/students
 
 GET    /api/v1/attendance
 POST   /api/v1/attendance/bulk
+GET    /api/v1/attendance/history
 
 GET    /api/v1/exam-periods
 POST   /api/v1/results/bulk
+GET    /api/v1/results/history
 
 GET    /api/v1/monthly-reports/{report}
 POST   /api/v1/monthly-reports/{report}/submit

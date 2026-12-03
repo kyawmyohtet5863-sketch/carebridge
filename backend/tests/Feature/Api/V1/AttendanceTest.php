@@ -12,11 +12,13 @@ use App\Models\User;
 use Database\Seeders\DemoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\TestResponse;
+use Tests\Concerns\SendsRecordVersions;
 use Tests\TestCase;
 
 class AttendanceTest extends TestCase
 {
     use RefreshDatabase;
+    use SendsRecordVersions;
 
     private User $admin;
 
@@ -55,11 +57,11 @@ class AttendanceTest extends TestCase
             $records[] = ['student_id' => $this->student($number)->public_id, 'status' => $status];
         }
 
-        return $this->actingAs($user)->postJson('/api/v1/attendance/bulk', [
+        return $this->actingAs($user)->postJson('/api/v1/attendance/bulk', $this->withAttendanceVersions([
             'section_id' => ($section ?? $this->section7A)->id,
             'date' => $date,
             'records' => $records,
-        ]);
+        ]));
     }
 
     // --- Who may take attendance ----------------------------------------
@@ -168,14 +170,14 @@ class AttendanceTest extends TestCase
     {
         $one = $this->student('S-0001')->public_id;
 
-        $this->actingAs($this->mathTeacher)->postJson('/api/v1/attendance/bulk', [
+        $this->actingAs($this->mathTeacher)->postJson('/api/v1/attendance/bulk', $this->withAttendanceVersions([
             'section_id' => $this->section7A->id,
             'date' => '2026-11-10',
             'records' => [
                 ['student_id' => $one, 'status' => 'sleeping'],
                 ['student_id' => $one, 'status' => 'present'],
             ],
-        ])->assertUnprocessable()->assertJsonValidationErrors(['records.0.status', 'records.0.student_id']);
+        ]))->assertUnprocessable()->assertJsonValidationErrors(['records.0.status', 'records.0.student_id']);
     }
 
     public function test_inactive_students_are_not_on_the_register(): void

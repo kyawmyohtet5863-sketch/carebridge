@@ -299,6 +299,30 @@ export const enStaff = {
   'teacher.notAssignedSubject': 'You are not assigned to teach this subject in this section.',
   'teacherReports.intro': 'Open a report to add a general comment and submit it for approval once every subject has a mark.',
 
+  // Corrections: conflicts, reasons and history (attendance and marks)
+  'error.record_changed': 'Someone else changed these records after you opened them. Review the changes, then save again.',
+  'validation.correction_reason_required': 'Say why you are changing values saved on an earlier day.',
+  'corrections.conflict.one':
+    'Someone else saved a change for 1 student after you opened this page. Nothing was saved. Their value is shown under your entry: keep yours or use theirs, then save again.',
+  'corrections.conflict.other':
+    'Someone else saved changes for {count} students after you opened this page. Nothing was saved. Their values are shown under your entries: keep yours or use theirs, then save again.',
+  'corrections.race': 'Someone else saved at the same moment. Nothing was saved. Reload the page and check before saving again.',
+  'corrections.nowSaved': 'Saved by {name} at {date}: {value}',
+  'corrections.useSaved': 'Use this',
+  'corrections.useSavedAria': 'Use the saved value for {name}',
+  'corrections.reason': 'Reason for the correction',
+  'corrections.reasonHint': 'Some changes correct values saved on an earlier day. The reason is kept in the history.',
+  'corrections.history': 'History',
+  'corrections.historyAria': 'History for {name}',
+  'corrections.noHistory': 'No changes recorded yet.',
+  'corrections.recorded': 'Recorded: {value}',
+  'corrections.changed': 'Changed: {old} → {new}',
+  'corrections.removed': 'Removed: {value}',
+  'corrections.by': '{date} · {name}',
+  'corrections.value.none': 'nothing',
+  'corrections.value.noMark': 'no mark',
+  'corrections.value.withNote': '{value} · “{note}”',
+
   // Results and monthly reports
   'examPeriod.label': 'Exam period',
   'examPeriod.none':

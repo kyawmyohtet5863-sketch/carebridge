@@ -28,6 +28,9 @@ const blank = (id: string, name: string): RegisterStudent => ({
   remarks: null,
   recorded_by: null,
   recorded_at: null,
+  version: null,
+  needs_reason: false,
+  has_history: false,
 })
 
 const register = (overrides: Partial<AttendanceRegister> = {}): AttendanceRegister => ({
@@ -95,8 +98,8 @@ describe('teacher attendance', () => {
         section_id: 1,
         date: '2026-11-10',
         records: [
-          { student_id: 's-1', status: 'present', remarks: null },
-          { student_id: 's-2', status: 'absent', remarks: 'Sick' },
+          { student_id: 's-1', status: 'present', remarks: null, version: null },
+          { student_id: 's-2', status: 'absent', remarks: 'Sick', version: null },
         ],
       },
     ])

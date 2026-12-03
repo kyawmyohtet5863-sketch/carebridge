@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\Capability;
 use App\Enums\UserRole;
+use App\Exceptions\RecordChangedException;
 use App\Models\AssessmentResult;
 use App\Models\ExamPeriod;
 use App\Models\MonthlyReport;
@@ -12,6 +13,8 @@ use App\Models\Section;
 use App\Models\Student;
 use App\Models\Subject;
 use App\Models\User;
+use Carbon\CarbonInterface;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -24,6 +27,8 @@ use Illuminate\Validation\ValidationException;
  * - Marks are between 0 and the exam period's maximum.
  * - Once a student's report is submitted or published, their marks and
  *   comments for that exam period are locked.
+ * - Saves are checked against the version each row was loaded with, and
+ *   corrections of earlier-day values need a reason (RecordChanges).
  */
 class ResultsService
 {
@@ -31,6 +36,7 @@ class ResultsService
         private readonly AuditLogger $audit,
         private readonly AttendanceService $attendance,
         private readonly AccessService $access,
+        private readonly RecordChanges $changes,
     ) {}
 
     public function canEnter(User $user, Section $section, Subject $subject): bool
@@ -109,12 +115,42 @@ class ResultsService
     }
 
     /**
+     * One student's mark and subject comment, as compared and versioned.
+     *
+     * @return array{mark: float|null, comment: string|null}|null
+     */
+    public function values(?AssessmentResult $result, ?ReportComment $comment): ?array
+    {
+        if (! $result && ! $comment) {
+            return null;
+        }
+
+        return ['mark' => $result ? (float) $result->mark : null, 'comment' => $comment?->body];
+    }
+
+    public function version(?AssessmentResult $result, ?ReportComment $comment): ?string
+    {
+        return $this->changes->version($this->values($result, $comment));
+    }
+
+    /** Whether changing this row now is a correction that needs a reason. */
+    public function needsReason(?AssessmentResult $result, ?ReportComment $comment): bool
+    {
+        return $this->changes->isFromEarlierDay($result?->updated_at)
+            || $this->changes->isFromEarlierDay($comment?->updated_at);
+    }
+
+    /**
      * Save marks and subject comments for many students at once. Either every
      * entry is saved or none is. A null mark or empty comment removes it.
      *
-     * @param  list<array{student_id: string, mark: float|int|string|null, comment?: string|null}>  $entries
+     * Each entry carries the `version` it was loaded with (null for a student
+     * with nothing saved). If anyone saved in between, nothing is saved and
+     * the changed students are returned for review (409).
+     *
+     * @param  list<array{student_id: string, mark: float|int|string|null, comment?: string|null, version: string|null}>  $entries
      */
-    public function saveMany(User $user, Section $section, Subject $subject, ExamPeriod $period, array $entries): void
+    public function saveMany(User $user, Section $section, Subject $subject, ExamPeriod $period, array $entries, ?string $reason = null): void
     {
         $enrolled = $this->students($section)->keyBy('public_id');
         $max = (float) $period->max_mark;
@@ -132,33 +168,137 @@ class ResultsService
             throw ValidationException::withMessages($errors);
         }
 
-        DB::transaction(function () use ($user, $section, $subject, $period, $entries, $enrolled) {
-            // Lock the reports so a submission cannot slip in between the check and the save.
-            $reports = $this->reportsFor($enrolled->values(), $period, lock: true);
+        try {
+            DB::transaction(function () use ($user, $section, $subject, $period, $entries, $enrolled, $reason) {
+                // Lock the reports so a submission cannot slip in between the check and the save.
+                $reports = $this->reportsFor($enrolled->values(), $period, lock: true);
 
-            $locked = [];
-            foreach ($entries as $index => $entry) {
-                $report = $reports->get($enrolled[$entry['student_id']]->id);
-                if ($report && ! $report->status->isEditableByTeacher()) {
-                    $locked["records.{$index}.student_id"] = ["{$enrolled[$entry['student_id']]->name}'s report is {$report->status->value} and can no longer be changed."];
+                $locked = [];
+                foreach ($entries as $index => $entry) {
+                    $report = $reports->get($enrolled[$entry['student_id']]->id);
+                    if ($report && ! $report->status->isEditableByTeacher()) {
+                        $locked["records.{$index}.student_id"] = ["{$enrolled[$entry['student_id']]->name}'s report is {$report->status->value} and can no longer be changed."];
+                    }
                 }
-            }
-            if ($locked) {
-                throw ValidationException::withMessages($locked);
-            }
-
-            $results = $this->resultsFor($enrolled->values(), $period, $subject);
-
-            foreach ($entries as $entry) {
-                $student = $enrolled[$entry['student_id']];
-                $report = $reports->get($student->id) ?? $this->createReport($student, $section, $period);
-
-                $this->saveMark($user, $student, $subject, $period, $results->get($student->id), $entry['mark']);
-                if (array_key_exists('comment', $entry)) {
-                    $this->saveComment($user, $report, $subject->id, $entry['comment']);
+                if ($locked) {
+                    throw ValidationException::withMessages($locked);
                 }
-            }
-        });
+
+                $results = AssessmentResult::query()
+                    ->with('enteredBy')
+                    ->whereIn('student_id', $enrolled->pluck('id'))
+                    ->where('exam_period_id', $period->id)
+                    ->where('subject_id', $subject->id)
+                    ->lockForUpdate()
+                    ->get()
+                    ->keyBy('student_id');
+                $comments = $this->commentsFor($reports, $subject);
+
+                $conflicts = [];
+                $correctsEarlierDay = false;
+                $planned = [];
+                foreach ($entries as $entry) {
+                    $student = $enrolled[$entry['student_id']];
+                    $result = $results->get($student->id);
+                    $comment = $comments->get($student->id);
+                    $old = $this->values($result, $comment);
+
+                    if ($this->version($result, $comment) !== ($entry['version'] ?? null)) {
+                        [$changedAt, $changedBy] = $this->lastChange($result, $comment);
+                        $conflicts[] = [
+                            'student_id' => $student->public_id,
+                            'name' => $student->name,
+                            'current' => $old,
+                            'version' => $this->version($result, $comment),
+                            'changed_by' => $changedBy,
+                            'changed_at' => $changedAt?->toIso8601String(),
+                        ];
+                    }
+
+                    $new = [
+                        'mark' => $entry['mark'] === null ? null : (float) $entry['mark'],
+                        'comment' => array_key_exists('comment', $entry)
+                            ? (trim((string) $entry['comment']) ?: null)
+                            : $comment?->body,
+                    ];
+                    if ($new === ['mark' => null, 'comment' => null]) {
+                        $new = null;
+                    }
+                    if ($old !== $new) {
+                        $planned[] = [$entry, $student, $result, $old, $new];
+                        if ($old !== null && $this->needsReason($result, $comment)) {
+                            $correctsEarlierDay = true;
+                        }
+                    }
+                }
+                if ($conflicts) {
+                    throw new RecordChangedException($conflicts);
+                }
+                $this->changes->assertReason($correctsEarlierDay, $reason);
+
+                foreach ($planned as [$entry, $student, $result, $old, $new]) {
+                    $report = $reports->get($student->id) ?? $this->createReport($student, $section, $period);
+
+                    $this->saveMark($user, $student, $subject, $period, $result, $entry['mark']);
+                    if (array_key_exists('comment', $entry)) {
+                        $this->saveComment($user, $report, $subject->id, $entry['comment']);
+                    }
+
+                    $this->changes->log('mark', [
+                        'student_id' => $student->id,
+                        'section_id' => $section->id,
+                        'exam_period_id' => $period->id,
+                        'subject_id' => $subject->id,
+                    ], $old, $new, $user, $reason);
+                }
+            });
+        } catch (UniqueConstraintViolationException) {
+            // Someone else created a mark or report for one of these students at the same moment.
+            throw new RecordChangedException([]);
+        }
+    }
+
+    /**
+     * When the mark or comment was last saved, and by whom.
+     *
+     * @return array{0: CarbonInterface|null, 1: string|null}
+     */
+    private function lastChange(?AssessmentResult $result, ?ReportComment $comment): array
+    {
+        $resultAt = $result?->updated_at;
+        $commentAt = $comment?->updated_at;
+
+        if ($resultAt && (! $commentAt || $resultAt->gte($commentAt))) {
+            return [$resultAt, $result->enteredBy?->name];
+        }
+
+        return [$commentAt, $comment?->author?->name];
+    }
+
+    /**
+     * Correction history for one student's mark and comment, newest first.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function history(Student $student, ExamPeriod $period, Subject $subject): array
+    {
+        return $this->changes->history('mark', [
+            'student_id' => $student->id,
+            'exam_period_id' => $period->id,
+            'subject_id' => $subject->id,
+        ]);
+    }
+
+    /**
+     * @param  Collection<int, Student>  $students
+     * @return array<int, true>
+     */
+    public function studentsWithHistory(Collection $students, ExamPeriod $period, Subject $subject): array
+    {
+        return $this->changes->studentsWithHistory('mark', $students->pluck('id')->all(), [
+            'exam_period_id' => $period->id,
+            'subject_id' => $subject->id,
+        ]);
     }
 
     private function createReport(Student $student, Section $section, ExamPeriod $period): MonthlyReport

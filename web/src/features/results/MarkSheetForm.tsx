@@ -1,8 +1,10 @@
-import { type FormEvent, useState } from 'react'
+import { type FormEvent, Fragment, useState } from 'react'
 import { ErrorBanner, PrimaryButton } from '../../components/Form'
 import { useApiAction } from '../../hooks/useApiAction'
 import { type I18nValue, useI18n } from '../../i18n/I18nContext'
-import type { MarkSheet } from '../../types/results'
+import type { MarkSheet, MarkSheetStudent, MarkValues } from '../../types/results'
+import { ConflictBanner, ConflictNote, type Describe, ReasonField, RecordHistory } from '../corrections/CorrectionParts'
+import { type SavedRow, useCorrections } from '../corrections/useCorrections'
 import { ReportStatusBadge } from './ReportStatusBadge'
 
 interface Entry {
@@ -27,14 +29,36 @@ function markProblem(value: string, max: number, t: I18nValue['t']): string | nu
   return null
 }
 
+function savedRows(students: MarkSheetStudent[]): Record<string, SavedRow<MarkValues>> {
+  return Object.fromEntries(
+    students.map((s) => [
+      s.id,
+      {
+        version: s.version,
+        values: s.mark === null && s.comment === null ? null : { mark: s.mark, comment: s.comment },
+        needsReason: s.needs_reason,
+      },
+    ]),
+  )
+}
+
+const asEntry = (values: MarkValues | null): Entry => ({
+  mark: values?.mark == null ? '' : String(values.mark),
+  comment: values?.comment ?? '',
+})
+
+const markOf = (entry: Entry) => (entry.mark.trim() === '' ? null : Number(entry.mark.trim()))
+
 export function MarkSheetForm({ sheet, onSaved }: MarkSheetFormProps) {
   const { t } = useI18n()
   const save = useApiAction()
-  const [saved, setSaved] = useState(false)
+  const [done, setDone] = useState(false)
+  const [historyFor, setHistoryFor] = useState<string | null>(null)
+  // Server errors for rows arrive as `records.<index>.mark`, indexed into the rows sent.
+  const [sentIds, setSentIds] = useState<string[]>([])
+  const corrections = useCorrections(savedRows(sheet.students))
   const [entries, setEntries] = useState<Record<string, Entry>>(() =>
-    Object.fromEntries(
-      sheet.students.map((s) => [s.id, { mark: s.mark === null ? '' : String(s.mark), comment: s.comment ?? '' }]),
-    ),
+    Object.fromEntries(sheet.students.map((s) => [s.id, asEntry(corrections.saved[s.id].values)])),
   )
 
   const max = sheet.exam_period.max_mark
@@ -43,33 +67,60 @@ export function MarkSheetForm({ sheet, onSaved }: MarkSheetFormProps) {
   const hasProblems = editable.some((s) => problems[s.id])
   const marked = sheet.students.filter((s) => entries[s.id].mark.trim() !== '').length
 
+  const changed = (id: string) => {
+    const saved = corrections.saved[id].values
+    return (
+      markOf(entries[id]) !== (saved?.mark ?? null) || (entries[id].comment.trim() || null) !== (saved?.comment ?? null)
+    )
+  }
+  // Locked students are left out, and so are rows the user did not change:
+  // someone else's change to another row is never overwritten.
+  const toSend = editable.filter((s) => changed(s.id))
+  const reasonNeeded = toSend.some((s) => corrections.saved[s.id].needsReason)
+  const conflictCount = Object.keys(corrections.conflicts).length
+
+  const describe: Describe<MarkValues> = (values) => {
+    if (!values) return t('corrections.value.none')
+    const mark = values.mark === null ? t('corrections.value.noMark') : String(values.mark)
+    return values.comment ? t('corrections.value.withNote', { value: mark, note: values.comment }) : mark
+  }
+
   function update(studentId: string, change: Partial<Entry>) {
-    setSaved(false)
+    setDone(false)
     setEntries((current) => ({ ...current, [studentId]: { ...current[studentId], ...change } }))
+  }
+
+  /** Take what someone else saved instead of this user's entry. */
+  function takeSaved(studentId: string) {
+    update(studentId, asEntry(corrections.conflicts[studentId].current))
+    corrections.resolve(studentId)
   }
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
-    if (hasProblems || editable.length === 0) return
+    if (hasProblems || toSend.length === 0 || (reasonNeeded && !corrections.reason.trim())) return
 
-    // Locked students are left out; the server would refuse them anyway.
-    const records = editable.map((s) => {
-      const mark = entries[s.id].mark.trim()
-      return {
-        student_id: s.id,
-        mark: mark === '' ? null : Number(mark),
-        comment: entries[s.id].comment.trim() || null,
-      }
-    })
-
-    const result = await save.run('POST', '/results/bulk', {
-      section_id: sheet.section.id,
-      subject_id: sheet.subject.id,
-      exam_period_id: sheet.exam_period.id,
-      records,
-    })
+    setSentIds(toSend.map((s) => s.id))
+    const result = await save.run<{ data: MarkSheet }>(
+      'POST',
+      '/results/bulk',
+      {
+        section_id: sheet.section.id,
+        subject_id: sheet.subject.id,
+        exam_period_id: sheet.exam_period.id,
+        ...(reasonNeeded ? { reason: corrections.reason.trim() } : {}),
+        records: toSend.map((s) => ({
+          student_id: s.id,
+          mark: markOf(entries[s.id]),
+          comment: entries[s.id].comment.trim() || null,
+          version: corrections.saved[s.id].version,
+        })),
+      },
+      corrections.handleConflict,
+    )
     if (result) {
-      setSaved(true)
+      corrections.accept(savedRows(result.data.data.students))
+      setDone(true)
       await onSaved()
     }
   }
@@ -78,23 +129,24 @@ export function MarkSheetForm({ sheet, onSaved }: MarkSheetFormProps) {
     return <p className="text-slate-600">{t('common.noStudentsEnrolled')}</p>
   }
 
-  // Server errors for individual rows arrive as `records.<index>.<field>`, indexed into `editable`.
   const serverRowError = (studentId: string) => {
-    const index = editable.findIndex((s) => s.id === studentId)
+    const index = sentIds.indexOf(studentId)
     return index === -1 ? null : (save.fieldErrors[`records.${index}.mark`]?.[0] ?? null)
   }
-  const otherErrors = Object.entries(save.fieldErrors).filter(([key]) => !/^records\.\d+\.mark$/.test(key))
+  const otherErrors = Object.entries(save.fieldErrors).filter(
+    ([key]) => key !== 'reason' && !/^records\.\d+\.mark$/.test(key),
+  )
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-      <p className="text-sm text-slate-600">
-        {t('marks.summary', { marked, total: sheet.students.length, max })}
-      </p>
+      <p className="text-sm text-slate-600">{t('marks.summary', { marked, total: sheet.students.length, max })}</p>
       {editable.length < sheet.students.length && (
         <p className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
           {t('marks.locked')}
         </p>
       )}
+
+      <ConflictBanner count={conflictCount} race={corrections.race} />
 
       <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
         <table className="w-full text-left text-sm">
@@ -119,60 +171,91 @@ export function MarkSheetForm({ sheet, onSaved }: MarkSheetFormProps) {
               const entry = entries[student.id]
               const error = problems[student.id] ?? serverRowError(student.id)
               const errorId = `mark-error-${student.id}`
+              const conflict = corrections.conflicts[student.id]
               return (
-                <tr key={student.id} className="align-top">
-                  <td className="px-4 py-2">
-                    <span className="font-medium text-slate-900">{student.name}</span>
-                    <span className="block font-mono text-xs text-slate-500">{student.student_number}</span>
-                  </td>
-                  <td className="px-4 py-2">
-                    <input
-                      type="text"
-                      inputMode="decimal"
-                      aria-label={t('marks.markAria', { name: student.name })}
-                      aria-invalid={error ? true : undefined}
-                      aria-describedby={error ? errorId : undefined}
-                      value={entry.mark}
-                      disabled={!student.editable}
-                      onChange={(e) => update(student.id, { mark: e.target.value })}
-                      className="w-24 rounded-md border border-slate-300 px-2 py-1 focus:border-teal-600 focus:outline-none disabled:bg-slate-50 aria-invalid:border-red-600"
-                    />
-                    {error && (
-                      <p id={errorId} className="mt-1 text-xs text-red-700">
-                        {error}
-                      </p>
-                    )}
-                  </td>
-                  <td className="px-4 py-2">
-                    <textarea
-                      aria-label={t('marks.commentAria', { name: student.name })}
-                      value={entry.comment}
-                      maxLength={1000}
-                      rows={1}
-                      disabled={!student.editable}
-                      onChange={(e) => update(student.id, { comment: e.target.value })}
-                      className="w-full min-w-48 rounded-md border border-slate-300 px-2 py-1 focus:border-teal-600 focus:outline-none disabled:bg-slate-50"
-                    />
-                  </td>
-                  <td className="px-4 py-2">
-                    <ReportStatusBadge status={student.report_status} />
-                  </td>
-                </tr>
+                <Fragment key={student.id}>
+                  <tr className={`align-top ${conflict ? 'bg-amber-50/60' : ''}`}>
+                    <td className="px-4 py-2">
+                      <span className="font-medium text-slate-900">{student.name}</span>
+                      <span className="block font-mono text-xs text-slate-500">{student.student_number}</span>
+                      {student.has_history && (
+                        <button
+                          type="button"
+                          onClick={() => setHistoryFor(historyFor === student.id ? null : student.id)}
+                          aria-expanded={historyFor === student.id}
+                          aria-label={t('corrections.historyAria', { name: student.name })}
+                          className="mt-1 text-xs font-medium text-teal-700 hover:underline"
+                        >
+                          {t('corrections.history')}
+                        </button>
+                      )}
+                    </td>
+                    <td className="px-4 py-2">
+                      <input
+                        type="text"
+                        inputMode="decimal"
+                        aria-label={t('marks.markAria', { name: student.name })}
+                        aria-invalid={error ? true : undefined}
+                        aria-describedby={error ? errorId : undefined}
+                        value={entry.mark}
+                        disabled={!student.editable}
+                        onChange={(e) => update(student.id, { mark: e.target.value })}
+                        className="w-24 rounded-md border border-slate-300 px-2 py-1 focus:border-teal-600 focus:outline-none disabled:bg-slate-50 aria-invalid:border-red-600"
+                      />
+                      {error && (
+                        <p id={errorId} className="mt-1 text-xs text-red-700">
+                          {error}
+                        </p>
+                      )}
+                      {conflict && (
+                        <ConflictNote conflict={conflict} describe={describe} onUseSaved={() => takeSaved(student.id)} />
+                      )}
+                    </td>
+                    <td className="px-4 py-2">
+                      <textarea
+                        aria-label={t('marks.commentAria', { name: student.name })}
+                        value={entry.comment}
+                        maxLength={1000}
+                        rows={1}
+                        disabled={!student.editable}
+                        onChange={(e) => update(student.id, { comment: e.target.value })}
+                        className="w-full min-w-48 rounded-md border border-slate-300 px-2 py-1 focus:border-teal-600 focus:outline-none disabled:bg-slate-50"
+                      />
+                    </td>
+                    <td className="px-4 py-2">
+                      <ReportStatusBadge status={student.report_status} />
+                    </td>
+                  </tr>
+                  {historyFor === student.id && (
+                    <tr>
+                      <td colSpan={4} className="bg-slate-50 px-4 py-3">
+                        <RecordHistory
+                          path={`/results/history?section_id=${sheet.section.id}&subject_id=${sheet.subject.id}&exam_period_id=${sheet.exam_period.id}&student_id=${student.id}`}
+                          describe={describe}
+                        />
+                      </td>
+                    </tr>
+                  )}
+                </Fragment>
               )
             })}
           </tbody>
         </table>
       </div>
 
+      {editable.length > 0 && (reasonNeeded || save.fieldErrors.reason) && (
+        <ReasonField value={corrections.reason} onChange={corrections.setReason} errors={save.fieldErrors.reason} />
+      )}
+
       <ErrorBanner message={save.error ?? otherErrors[0]?.[1][0] ?? null} />
-      {saved && (
+      {done && (
         <p role="status" className="text-sm font-medium text-teal-800">
           {t('marks.saved')}
         </p>
       )}
 
       {editable.length > 0 && (
-        <PrimaryButton type="submit" disabled={save.submitting || hasProblems}>
+        <PrimaryButton type="submit" disabled={save.submitting || hasProblems || toSend.length === 0}>
           {save.submitting ? t('common.saving') : t('marks.save')}
         </PrimaryButton>
       )}
