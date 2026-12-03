@@ -1,9 +1,11 @@
 import { Link, Navigate } from 'react-router'
 import { useAuth } from '../features/auth/AuthContext'
 import { homePathFor } from '../features/auth/roles'
+import { useI18n } from '../i18n/I18nContext'
 
 export function HomePage() {
   const { status, user } = useAuth()
+  const { t } = useI18n()
 
   if (status === 'authenticated' && user) {
     return <Navigate to={homePathFor[user.role]} replace />
@@ -11,15 +13,13 @@ export function HomePage() {
 
   return (
     <section className="mx-auto max-w-2xl py-16 text-center">
-      <h1 className="text-3xl font-bold text-slate-900">CareBridge</h1>
-      <p className="mt-4 text-slate-600">
-        Student attendance and monthly result reporting for teachers, administrators, and parents.
-      </p>
+      <h1 className="text-3xl font-bold text-slate-900">{t('app.name')}</h1>
+      <p className="mt-4 text-slate-600">{t('app.tagline')}</p>
       <Link
         to="/login"
         className="mt-8 inline-block rounded-md bg-teal-700 px-5 py-2.5 font-medium text-white hover:bg-teal-800"
       >
-        Sign in
+        {t('home.signIn')}
       </Link>
     </section>
   )

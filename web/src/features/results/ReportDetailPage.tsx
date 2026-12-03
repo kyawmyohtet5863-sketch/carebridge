@@ -3,6 +3,8 @@ import { Link, useParams } from 'react-router'
 import { ErrorBanner, PrimaryButton } from '../../components/Form'
 import { useApiAction } from '../../hooks/useApiAction'
 import { useResource } from '../../hooks/useResource'
+import type { MessageKey } from '../../i18n/en'
+import { useI18n } from '../../i18n/I18nContext'
 import type { ReportDetail } from '../../types/results'
 import { sectionLabel } from '../academic-structure/sectionLabel'
 import { ReportStatusBadge } from './ReportStatusBadge'
@@ -10,10 +12,9 @@ import { ReportStatusBadge } from './ReportStatusBadge'
 interface ReportDetailPageProps {
   /** e.g. "/admin/reports" or "/teacher". */
   backTo: string
-  backLabel: string
+  /** The page `backTo` opens, e.g. 'nav.reports'. */
+  backLabel: MessageKey
 }
-
-const formatTime = (iso: string) => new Date(iso).toLocaleString()
 
 /**
  * One student's monthly report. Teachers add the general comment and submit;
@@ -21,20 +22,21 @@ const formatTime = (iso: string) => new Date(iso).toLocaleString()
  * flags, and the server checks every action again.
  */
 export function ReportDetailPage({ backTo, backLabel }: ReportDetailPageProps) {
+  const { t } = useI18n()
   const { reportId } = useParams()
   const report = useResource<ReportDetail>(`/monthly-reports/${reportId}`)
 
   return (
     <section className="space-y-6 py-8">
       <Link to={backTo} className="text-sm text-teal-700 hover:underline">
-        ← {backLabel}
+        ← {t(backLabel)}
       </Link>
       {report.loading ? (
         <p role="status" className="text-slate-600">
-          Loading…
+          {t('common.loading')}
         </p>
       ) : !report.data ? (
-        <ErrorBanner message={report.status === 404 ? 'Report not found.' : report.error} />
+        <ErrorBanner message={report.status === 404 ? t('report.notFound') : report.error} />
       ) : (
         // Re-created after each action so text boxes start from the saved values.
         <ReportView key={`${report.data.status}-${report.data.revision}`} report={report.data} reload={report.reload} />
@@ -44,6 +46,7 @@ export function ReportDetailPage({ backTo, backLabel }: ReportDetailPageProps) {
 }
 
 function ReportView({ report, reload }: { report: ReportDetail; reload: () => Promise<void> }) {
+  const { t, formatDateTime } = useI18n()
   const action = useApiAction()
   const [comment, setComment] = useState(report.general_comment ?? '')
   const [commentSaved, setCommentSaved] = useState(false)
@@ -59,12 +62,12 @@ function ReportView({ report, reload }: { report: ReportDetail; reload: () => Pr
   }
 
   async function submit() {
-    if (!window.confirm('Submit this report for approval? Marks and comments are locked until it is returned.')) return
+    if (!window.confirm(t('review.submitConfirm'))) return
     if (await action.run('POST', `${base}/submit`)) await reload()
   }
 
   async function publish() {
-    if (!window.confirm(`Publish ${report.student.name}'s report? Parents and guardians will be able to see it.`)) return
+    if (!window.confirm(t('review.publishConfirm', { name: report.student.name }))) return
     if (await action.run('POST', `${base}/publish`)) await reload()
   }
 
@@ -90,24 +93,26 @@ function ReportView({ report, reload }: { report: ReportDetail; reload: () => Pr
 
       {report.status === 'returned' && report.return_reason && (
         <div role="note" className="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900">
-          <p className="font-medium">Returned for correction{report.returned_by ? ` by ${report.returned_by}` : ''}</p>
+          <p className="font-medium">
+            {report.returned_by ? t('review.returnedBy', { name: report.returned_by }) : t('reportStatus.returned')}
+          </p>
           <p className="mt-1">{report.return_reason}</p>
         </div>
       )}
 
       <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
         <table className="w-full text-left text-sm">
-          <caption className="sr-only">Marks and comments</caption>
+          <caption className="sr-only">{t('review.caption')}</caption>
           <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
             <tr>
               <th scope="col" className="px-4 py-2 font-medium">
-                Subject
+                {t('report.subject')}
               </th>
               <th scope="col" className="px-4 py-2 font-medium">
-                Mark
+                {t('report.mark')}
               </th>
               <th scope="col" className="px-4 py-2 font-medium">
-                Comment
+                {t('common.comment')}
               </th>
             </tr>
           </thead>
@@ -119,7 +124,7 @@ function ReportView({ report, reload }: { report: ReportDetail; reload: () => Pr
                 </th>
                 <td className="px-4 py-2 text-slate-800">
                   {row.mark === null ? (
-                    <span className="text-amber-800">Not entered</span>
+                    <span className="text-amber-800">{t('review.notEntered')}</span>
                   ) : (
                     `${row.mark} / ${row.max_mark}`
                   )}
@@ -136,12 +141,14 @@ function ReportView({ report, reload }: { report: ReportDetail; reload: () => Pr
 
       <div>
         <h2 className="text-sm font-semibold text-slate-900">
-          Attendance ({report.exam_period.starts_on} to {report.exam_period.ends_on})
+          {t('report.attendance', {
+            range: t('common.dateRange', { from: report.exam_period.starts_on, to: report.exam_period.ends_on }),
+          })}
         </h2>
         <dl className="mt-2 flex flex-wrap gap-6 text-sm">
           {(['present', 'absent', 'late', 'leave'] as const).map((key) => (
             <div key={key}>
-              <dt className="capitalize text-slate-500">{key}</dt>
+              <dt className="text-slate-500">{t(`attendance.status.${key}`)}</dt>
               <dd className="text-lg font-semibold text-slate-900">{report.attendance[key]}</dd>
             </div>
           ))}
@@ -151,7 +158,7 @@ function ReportView({ report, reload }: { report: ReportDetail; reload: () => Pr
       {report.can.edit ? (
         <form onSubmit={saveComment} className="space-y-2">
           <label htmlFor="general-comment" className="text-sm font-semibold text-slate-900">
-            General comment
+            {t('report.generalComment')}
           </label>
           <textarea
             id="general-comment"
@@ -170,11 +177,11 @@ function ReportView({ report, reload }: { report: ReportDetail; reload: () => Pr
               disabled={action.submitting || comment.trim() === (report.general_comment ?? '')}
               className="rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-60"
             >
-              Save comment
+              {t('review.saveComment')}
             </button>
             {commentSaved && (
               <span role="status" className="text-sm text-teal-800">
-                Comment saved.
+                {t('review.commentSaved')}
               </span>
             )}
           </div>
@@ -182,7 +189,7 @@ function ReportView({ report, reload }: { report: ReportDetail; reload: () => Pr
       ) : (
         report.general_comment && (
           <div>
-            <h2 className="text-sm font-semibold text-slate-900">General comment</h2>
+            <h2 className="text-sm font-semibold text-slate-900">{t('report.generalComment')}</h2>
             <p className="mt-1 text-slate-800">{report.general_comment}</p>
             {report.general_comment_by && <p className="text-xs text-slate-500">{report.general_comment_by}</p>}
           </div>
@@ -193,19 +200,19 @@ function ReportView({ report, reload }: { report: ReportDetail; reload: () => Pr
 
       {report.can.edit && report.missing_subjects.length > 0 && (
         <p className="text-sm text-amber-900">
-          Before this report can be submitted, marks are needed for: {report.missing_subjects.join(', ')}.
+          {t('review.missing', { subjects: report.missing_subjects.join(t('common.listSeparator')) })}
         </p>
       )}
 
       <div className="flex flex-wrap gap-3">
         {report.can.submit && (
           <PrimaryButton type="button" onClick={submit} disabled={action.submitting}>
-            Submit for approval
+            {t('review.submit')}
           </PrimaryButton>
         )}
         {report.can.publish && (
           <PrimaryButton type="button" onClick={publish} disabled={action.submitting}>
-            Publish
+            {t('review.publish')}
           </PrimaryButton>
         )}
       </div>
@@ -213,14 +220,14 @@ function ReportView({ report, reload }: { report: ReportDetail; reload: () => Pr
       {report.can.return && (
         <form onSubmit={sendBack} className="space-y-2 rounded-lg border border-slate-200 bg-white p-4">
           <label htmlFor="return-reason" className="text-sm font-semibold text-slate-900">
-            Return to teachers
+            {t('review.returnTitle')}
           </label>
           <textarea
             id="return-reason"
             value={reason}
             maxLength={1000}
             rows={2}
-            placeholder="What needs to be corrected?"
+            placeholder={t('review.returnHint')}
             aria-invalid={action.fieldErrors.reason ? true : undefined}
             aria-describedby={action.fieldErrors.reason ? 'return-reason-error' : undefined}
             onChange={(e) => setReason(e.target.value)}
@@ -236,30 +243,26 @@ function ReportView({ report, reload }: { report: ReportDetail; reload: () => Pr
             disabled={action.submitting}
             className="rounded-md border border-red-300 px-3 py-1.5 text-sm font-medium text-red-800 hover:bg-red-50 disabled:opacity-60"
           >
-            Return for correction
+            {t('review.returnButton')}
           </button>
         </form>
       )}
 
       <div className="text-sm text-slate-600">
-        <h2 className="font-semibold text-slate-900">History</h2>
+        <h2 className="font-semibold text-slate-900">{t('review.history')}</h2>
         <ul className="mt-1 space-y-1">
           {report.submitted_at && (
-            <li>
-              Submitted by {report.submitted_by} on {formatTime(report.submitted_at)}
-            </li>
+            <li>{t('review.submittedBy', { name: report.submitted_by ?? '', date: formatDateTime(report.submitted_at) })}</li>
           )}
           {report.returned_at && (
-            <li>
-              Returned by {report.returned_by} on {formatTime(report.returned_at)}
-            </li>
+            <li>{t('review.returnedOn', { name: report.returned_by ?? '', date: formatDateTime(report.returned_at) })}</li>
           )}
           {report.publications.map((p) => (
             <li key={p.revision}>
-              Revision {p.revision} published by {p.published_by} on {formatTime(p.published_at)}
+              {t('review.publishedBy', { revision: p.revision, name: p.published_by, date: formatDateTime(p.published_at) })}
             </li>
           ))}
-          {!report.submitted_at && report.publications.length === 0 && <li>Not submitted yet.</li>}
+          {!report.submitted_at && report.publications.length === 0 && <li>{t('review.notSubmitted')}</li>}
         </ul>
       </div>
     </div>

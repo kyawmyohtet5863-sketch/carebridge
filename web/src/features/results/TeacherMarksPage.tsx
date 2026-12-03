@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router'
 import { ErrorBanner } from '../../components/Form'
 import { useCollection } from '../../hooks/useCollection'
 import { useResource } from '../../hooks/useResource'
+import { useI18n } from '../../i18n/I18nContext'
 import type { TeacherAssignment } from '../../types/assignments'
 import type { MarkSheet } from '../../types/results'
 import { sectionLabel } from '../academic-structure/sectionLabel'
@@ -10,6 +11,7 @@ import { MarkSheetForm } from './MarkSheetForm'
 
 /** /teacher/results/:sectionId/:subjectId */
 export function TeacherMarksPage() {
+  const { t } = useI18n()
   const params = useParams()
   const sectionId = Number(params.sectionId)
   const subjectId = Number(params.subjectId)
@@ -20,21 +22,22 @@ export function TeacherMarksPage() {
     <section className="space-y-6 py-8">
       <div>
         <Link to="/teacher" className="text-sm text-teal-700 hover:underline">
-          ← My classes
+          {t('teacher.back')}
         </Link>
         <h1 className="mt-2 text-2xl font-semibold text-slate-900">
-          Marks{assignment ? ` · ${assignment.subject.name} · ${sectionLabel(assignment.section)}` : ''}
+          {t('marks.title')}
+          {assignment ? ` · ${assignment.subject.name} · ${sectionLabel(assignment.section)}` : ''}
         </h1>
       </div>
 
       {assignments.loading ? (
         <p role="status" className="text-slate-600">
-          Loading…
+          {t('common.loading')}
         </p>
       ) : assignments.error ? (
         <ErrorBanner message={assignments.error} />
       ) : !assignment ? (
-        <ErrorBanner message="You are not assigned to teach this subject in this section." />
+        <ErrorBanner message={t('teacher.notAssignedSubject')} />
       ) : (
         <ExamPeriodPanel academicYearId={assignment.section.academic_year.id}>
           {(period) => <MarkSheetLoader sectionId={sectionId} subjectId={subjectId} periodId={period.id} />}
@@ -45,6 +48,7 @@ export function TeacherMarksPage() {
 }
 
 function MarkSheetLoader({ sectionId, subjectId, periodId }: { sectionId: number; subjectId: number; periodId: number }) {
+  const { t } = useI18n()
   const sheet = useResource<MarkSheet>(
     `/results?section_id=${sectionId}&subject_id=${subjectId}&exam_period_id=${periodId}`,
   )
@@ -52,7 +56,7 @@ function MarkSheetLoader({ sectionId, subjectId, periodId }: { sectionId: number
   if (sheet.loading) {
     return (
       <p role="status" className="text-slate-600">
-        Loading…
+        {t('common.loading')}
       </p>
     )
   }

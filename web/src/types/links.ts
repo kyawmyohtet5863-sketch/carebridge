@@ -5,11 +5,8 @@ export type LinkRequestStatus = 'pending' | 'approved' | 'rejected' | 'withdrawn
 /** How the school confirmed a relationship. Placeholders until the school confirms its practice. */
 export type VerificationMethod = 'in_person' | 'enrollment_records' | 'signed_form'
 
-export const verificationMethods: { value: VerificationMethod; label: string }[] = [
-  { value: 'in_person', label: 'Identity checked in person' },
-  { value: 'enrollment_records', label: 'Named on the enrollment records' },
-  { value: 'signed_form', label: 'Signed form from an existing guardian' },
-]
+/** What a verifier can choose. Labels: `verification.<value>` in src/i18n. */
+export const verificationMethods: VerificationMethod[] = ['in_person', 'enrollment_records', 'signed_form']
 
 /** GET /my/link-requests: what a guardian sees of their own requests. */
 export interface MyLinkRequest {

@@ -54,6 +54,7 @@ Four roles ([planning report v1.1](../docs/PANELS_AND_PERMISSIONS_PLAN.md), sect
 | `assessments.edit` | Section or school | Marks and comments; submitting reports |
 | `reports.review` | Section or school | Reading reports; returning them |
 | `reports.publish` | Section or school | Reading reports; publishing them |
+| `settings.language` | Whole school only | Changing the school's default language |
 
 - A Main Admin holds every capability for the whole school. Teacher, guardian and Sub-admin accounts, and grants are **Main Admin only**.
 - Any administrator may read the school structure (years, classes, sections, subjects, exam periods).
@@ -68,7 +69,10 @@ Four roles ([planning report v1.1](../docs/PANELS_AND_PERMISSIONS_PLAN.md), sect
 | --- | --- | --- |
 | POST | `/api/v1/auth/login` | Public, rate limited |
 | POST | `/api/v1/auth/logout` | Bearer token |
-| GET | `/api/v1/me` | Bearer token |
+| GET | `/api/v1/me` | Bearer token (includes `locale`, the account's choice or null, and `school_locale`) |
+| PATCH | `/api/v1/me` | Bearer token (`{ locale: "en" \| "my" \| null }`; null follows the school default) |
+| GET | `/api/v1/school` | Public (`default_locale` and the available languages) |
+| PATCH | `/api/v1/school` | Main Admin, or Sub-admin with `settings.language` (`{ default_locale }`) |
 | GET, POST | `/api/v1/academic-years` | Administrator |
 | GET, PUT, DELETE | `/api/v1/academic-years/{id}` | Administrator |
 | GET, POST | `/api/v1/classes` | Administrator |
@@ -168,6 +172,12 @@ Guardian links ([planning report v1.1](../docs/PANELS_AND_PERMISSIONS_PLAN.md), 
 - Removing a link needs a reason; removed and expired links are kept as history. A guardian can have at most 5 pending requests.
 - Links made before this workflow existed are marked `legacy`: verified, but with no recorded evidence.
 - Each decision locks the request, so two verifiers cannot both decide it. Audited as `guardian_link_request.created`, `.approved`, `.rejected`, `.withdrawn`, and `guardian_link.created`, `.revoked`.
+
+Language ([planning report v1.1](../docs/PANELS_AND_PERMISSIONS_PLAN.md), section 7):
+
+- English (`en`) and Myanmar (`my`). The school default lives in `school_settings` (one row); changing it is audited as `school_setting.updated`.
+- Each account may choose its own language (`users.locale`), which wins over the school default. Choosing a language never changes a role or access.
+- The API answers in English. Every error has a stable `code`, and validation errors have per-field `error_codes`, so clients translate ([API Conventions](../docs/API_CONVENTIONS.md#error-codes)). Throw [CodedValidationException](app/Exceptions/CodedValidationException.php) to give a field its own code.
 
 - `role:<roles>` middleware ([EnsureUserHasRole](app/Http/Middleware/EnsureUserHasRole.php)) returns `403` for other roles.
 - Deleting a record that is still in use (for example a subject with teacher assignments) returns `409 Conflict` with an explanation.

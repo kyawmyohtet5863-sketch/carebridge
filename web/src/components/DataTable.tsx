@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { useI18n } from '../i18n/I18nContext'
 
 export interface Column<T> {
   header: string
@@ -14,10 +15,11 @@ interface DataTableProps<T> {
 }
 
 export function DataTable<T>({ rows, columns, rowKey, loading, emptyMessage }: DataTableProps<T>) {
+  const { t } = useI18n()
   if (loading) {
     return (
       <p role="status" className="py-6 text-slate-600">
-        Loading…
+        {t('common.loading')}
       </p>
     )
   }

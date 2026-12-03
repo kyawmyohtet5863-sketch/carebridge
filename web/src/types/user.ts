@@ -10,6 +10,7 @@ export type Capability =
   | 'assessments.edit'
   | 'reports.review'
   | 'reports.publish'
+  | 'settings.language'
 
 /** "school" = every section; otherwise the section ids it is granted for. */
 export type AccessScope = 'school' | number[]
@@ -19,6 +20,10 @@ export interface User {
   name: string
   email: string
   role: UserRole
+  /** The account's own display language; null follows the school default. */
+  locale?: 'en' | 'my' | null
+  /** The school's default display language. */
+  school_locale?: 'en' | 'my'
   /** Administrators only: what they may do and where. The API still checks every request. */
   access?: Partial<Record<Capability, AccessScope>>
 }

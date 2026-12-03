@@ -1,6 +1,7 @@
 import { Link, useParams } from 'react-router'
 import { ErrorBanner } from '../../components/Form'
 import { useCollection } from '../../hooks/useCollection'
+import { useI18n } from '../../i18n/I18nContext'
 import type { TeacherAssignment } from '../../types/assignments'
 import { sectionLabel } from '../academic-structure/sectionLabel'
 import { ExamPeriodPanel } from './ExamPeriodPanel'
@@ -8,6 +9,7 @@ import { ReportListTable } from './ReportListTable'
 
 /** /teacher/sections/:sectionId/reports */
 export function TeacherReportsPage() {
+  const { t } = useI18n()
   const sectionId = Number(useParams().sectionId)
   const assignments = useCollection<TeacherAssignment>('/my/assignments')
   const section = assignments.items.find((a) => a.section.id === sectionId)?.section
@@ -16,24 +18,23 @@ export function TeacherReportsPage() {
     <section className="space-y-6 py-8">
       <div>
         <Link to="/teacher" className="text-sm text-teal-700 hover:underline">
-          ← My classes
+          {t('teacher.back')}
         </Link>
         <h1 className="mt-2 text-2xl font-semibold text-slate-900">
-          Monthly reports{section ? ` · ${sectionLabel(section)}` : ''}
+          {t('nav.reports')}
+          {section ? ` · ${sectionLabel(section)}` : ''}
         </h1>
-        <p className="mt-1 text-sm text-slate-600">
-          Open a report to add a general comment and submit it for approval once every subject has a mark.
-        </p>
+        <p className="mt-1 text-sm text-slate-600">{t('teacherReports.intro')}</p>
       </div>
 
       {assignments.loading ? (
         <p role="status" className="text-slate-600">
-          Loading…
+          {t('common.loading')}
         </p>
       ) : assignments.error ? (
         <ErrorBanner message={assignments.error} />
       ) : !section ? (
-        <ErrorBanner message="You are not assigned to this section." />
+        <ErrorBanner message={t('teacher.notAssignedSection')} />
       ) : (
         <ExamPeriodPanel academicYearId={section.academic_year.id}>
           {(period) => <ReportListTable sectionId={sectionId} periodId={period.id} reportPath="/teacher/reports" />}
