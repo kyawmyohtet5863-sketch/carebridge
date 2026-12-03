@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\Locale;
+use App\Exceptions\CodedValidationException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\LoginRequest;
 use App\Http\Resources\UserResource;
@@ -10,7 +12,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\ValidationException;
+use Illuminate\Validation\Rule;
 
 class AuthController extends Controller
 {
@@ -25,8 +27,8 @@ class AuthController extends Controller
         // One generic message for every failure, so the response does not reveal
         // which emails have accounts.
         if (! $user || ! $user->is_active || ! Hash::check($request->string('password'), $user->password)) {
-            throw ValidationException::withMessages([
-                'email' => ['These credentials do not match our records.'],
+            throw CodedValidationException::withCodes([
+                'email' => ['auth.failed', 'These credentials do not match our records.'],
             ]);
         }
 
@@ -57,5 +59,23 @@ class AuthController extends Controller
     public function me(Request $request): UserResource
     {
         return new UserResource($request->user());
+    }
+
+    /**
+     * PATCH /api/v1/me { locale: "en" | "my" | null }
+     * The account's own display language; null follows the school default.
+     * A personal preference: it never changes what the account may do.
+     */
+    public function updateMe(Request $request): UserResource
+    {
+        $data = $request->validate([
+            'locale' => ['present', 'nullable', Rule::in(Locale::values())],
+        ]);
+
+        $user = $request->user();
+        $user->locale = $data['locale'];
+        $user->save();
+
+        return new UserResource($user);
     }
 }

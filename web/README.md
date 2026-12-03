@@ -22,7 +22,7 @@ npm run dev            # http://localhost:5173
 ## Current features
 
 - React, TypeScript, Vite, Tailwind CSS, React Router
-- `src/api/client.ts`: typed fetch wrapper with the `{ message, errors }` error envelope; any 401 on an authenticated request signs the user out
+- `src/api/client.ts`: typed fetch wrapper with the `{ message, code, errors, error_codes }` error envelope; any 401 on an authenticated request signs the user out
 - Authentication (`src/features/auth/`):
   - Sign in with `POST /auth/login`; the token is kept in `localStorage`
   - On reload, the session is restored with `GET /me`; the role always comes from the server
@@ -47,6 +47,7 @@ npm run dev            # http://localhost:5173
 | `/admin/exam-periods` | Administrator | List, add, and delete exam periods |
 | `/admin/sub-admins` | Main Admin | Sub-admin accounts and their current access |
 | `/admin/sub-admins/:id` | Main Admin | Give access (with a preview of the result) or remove it, always with a reason |
+| `/admin/settings/language` | Main Admin, or Sub-admin with `settings.language` | The school's default language |
 | `/admin/academic-years` | Administrator | List, add, and delete academic years |
 | `/admin/classes` | Administrator | List, add, and delete classes |
 | `/admin/sections` | Administrator | List, add, and delete sections |
@@ -63,6 +64,19 @@ npm run dev            # http://localhost:5173
 | `/parent/children/:id/attendance` | Parent / guardian | Attendance for one month at a time |
 
 In the Administration panel, menus, pages, and section pickers follow the `access` returned by `GET /me` (`useAccess`, `RequireAccess`): a Sub-admin only sees what was granted. **Verifier** means the Main Admin, or a Sub-admin with `guardian_links.verify` for that section. Route guards only control which screens appear. The Laravel API checks every request, so they are not a security boundary.
+
+## Language (English and Myanmar)
+
+Planning report v1.1, section 7. No i18n library: `src/i18n/` holds typed message tables.
+
+- **Which language:** the account's choice (`locale` from `GET /me`), then this device's choice, then the school default (`school_locale`, or `GET /school` before sign-in), then English. The switch in the header saves to the account with `PATCH /me` and to the device; the page, its data and unsaved input stay as they are.
+- **Adding text:** add the key to `en.ts` (the source of truth), then to `my.ts`. Use `const { t } = useI18n()` and `t('key', { name })`. A key missing from `my.ts` falls back to English; a test fails until every key is there with the same `{placeholders}`.
+- **Errors:** show them with `errorMessage` / `fieldErrorMessages` from `src/i18n/errors.ts`. English uses the server's message; Myanmar translates the `code` / `error_codes` and falls back to the server's message.
+- **Not translated:** anything people wrote (names, comments, reasons, marks).
+- **Dates:** `formatDate` uses the reader's language with Western digits.
+- **Fonts:** Myanmar needs a Unicode font on the device (Noto Sans Myanmar, Myanmar Text, Myanmar Sangam MN, Padauk) and taller lines; see `src/index.css`. Zawgyi is not supported.
+- **Translated so far:** header, sign-in, home, errors, the Administration menu, the language setting, and every Parent / guardian page. Administration and teacher page bodies are still English.
+- **Review:** the Myanmar text in `my.ts` is a draft (`myReviewStatus = 'unreviewed'`). A Myanmar speaker must review it before release.
 
 Still to add: server-state management, form validation, and browser end-to-end tests.
 

@@ -1,18 +1,22 @@
 import { type FormEvent, useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router'
-import { ApiError } from '../../api/client'
+import { useI18n } from '../../i18n/I18nContext'
+import { errorMessage, fieldErrorMessages } from '../../i18n/errors'
 import { useAuth } from './AuthContext'
 import { homePathFor } from './roles'
 
 export function LoginPage() {
   const { status, user, signIn } = useAuth()
+  const i18n = useI18n()
+  const { t } = i18n
   const navigate = useNavigate()
   const location = useLocation()
   const from = (location.state as { from?: string } | null)?.from
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [error, setError] = useState<string | null>(null)
+  // The failure itself, so its message follows a language switch.
+  const [failure, setFailure] = useState<unknown>(null)
   const [submitting, setSubmitting] = useState(false)
 
   // Already signed in (e.g. opened /login in a new tab).
@@ -22,24 +26,27 @@ export function LoginPage() {
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
-    setError(null)
+    setFailure(null)
     setSubmitting(true)
     try {
       const signedIn = await signIn(email, password)
       // Return to the page the user originally asked for, otherwise their home page.
       navigate(from ?? homePathFor[signedIn.role], { replace: true })
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Could not reach the server. Please try again.')
+      setFailure(err)
       setSubmitting(false)
     }
   }
 
+  // A wrong email or password comes back as a field error with its own code.
+  const error = failure === null ? null : (fieldErrorMessages(failure, i18n).email?.[0] ?? errorMessage(failure, i18n))
+
   return (
     <section className="mx-auto max-w-sm py-16">
-      <h1 className="text-2xl font-semibold text-slate-900">Sign in</h1>
+      <h1 className="text-2xl font-semibold text-slate-900">{t('login.title')}</h1>
       <form onSubmit={handleSubmit} className="mt-6 space-y-4">
         <label className="block">
-          <span className="text-sm font-medium text-slate-700">Email</span>
+          <span className="text-sm font-medium text-slate-700">{t('login.email')}</span>
           <input
             type="email"
             required
@@ -50,7 +57,7 @@ export function LoginPage() {
           />
         </label>
         <label className="block">
-          <span className="text-sm font-medium text-slate-700">Password</span>
+          <span className="text-sm font-medium text-slate-700">{t('login.password')}</span>
           <input
             type="password"
             required
@@ -70,7 +77,7 @@ export function LoginPage() {
           disabled={submitting}
           className="w-full rounded-md bg-teal-700 px-4 py-2.5 font-medium text-white hover:bg-teal-800 disabled:opacity-60"
         >
-          {submitting ? 'Signing in…' : 'Sign in'}
+          {submitting ? t('login.submitting') : t('login.submit')}
         </button>
       </form>
     </section>

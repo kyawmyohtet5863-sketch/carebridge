@@ -1,8 +1,8 @@
 import { Link } from 'react-router'
 import { useCollection } from '../../hooks/useCollection'
 import type { LinkRequest } from '../../types/links'
+import { useI18n } from '../../i18n/I18nContext'
 import { useAuth } from '../auth/AuthContext'
-import { roleLabel } from '../auth/roles'
 import { useAccess } from '../auth/useAccess'
 
 interface DashboardPageProps {
@@ -14,10 +14,11 @@ interface DashboardPageProps {
 /** Placeholder home page for each role, replaced feature by feature. */
 export function DashboardPage({ title, upcoming }: DashboardPageProps) {
   const { user } = useAuth()
+  const { t } = useI18n()
 
   return (
     <section className="py-10">
-      <p className="text-sm font-medium text-teal-700">{user && roleLabel[user.role]}</p>
+      <p className="text-sm font-medium text-teal-700">{user && t(`role.${user.role}`)}</p>
       <h1 className="mt-1 text-2xl font-semibold text-slate-900">{title}</h1>
       <p className="mt-2 text-slate-600">Welcome, {user?.name}.</p>
 

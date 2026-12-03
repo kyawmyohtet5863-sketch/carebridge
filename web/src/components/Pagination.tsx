@@ -1,4 +1,5 @@
 import type { PageMeta } from '../hooks/useCollection'
+import { useI18n } from '../i18n/I18nContext'
 
 interface PaginationProps {
   meta: PageMeta | null
@@ -6,12 +7,14 @@ interface PaginationProps {
 }
 
 export function Pagination({ meta, onPageChange }: PaginationProps) {
+  const { t } = useI18n()
+
   if (!meta || meta.last_page <= 1) return null
 
   return (
-    <nav aria-label="Pagination" className="flex items-center justify-between text-sm text-slate-600">
+    <nav aria-label={t('pagination.label')} className="flex items-center justify-between text-sm text-slate-600">
       <span>
-        Page {meta.current_page} of {meta.last_page} · {meta.total} total
+        {t('pagination.summary', { page: meta.current_page, pages: meta.last_page, total: meta.total })}
       </span>
       <div className="flex gap-2">
         <button
@@ -20,7 +23,7 @@ export function Pagination({ meta, onPageChange }: PaginationProps) {
           onClick={() => onPageChange(meta.current_page - 1)}
           className="rounded-md border border-slate-300 px-3 py-1 hover:bg-slate-100 disabled:opacity-50"
         >
-          Previous
+          {t('pagination.previous')}
         </button>
         <button
           type="button"
@@ -28,7 +31,7 @@ export function Pagination({ meta, onPageChange }: PaginationProps) {
           onClick={() => onPageChange(meta.current_page + 1)}
           className="rounded-md border border-slate-300 px-3 py-1 hover:bg-slate-100 disabled:opacity-50"
         >
-          Next
+          {t('pagination.next')}
         </button>
       </div>
     </nav>
