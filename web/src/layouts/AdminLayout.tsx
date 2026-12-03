@@ -23,6 +23,7 @@ const groups: { heading: string | null; links: NavItem[] }[] = [
       { to: '/admin/students', label: 'Students', show: (a) => a.canAnywhere('students.manage') },
       { to: '/admin/teachers', label: 'Teachers', show: mainAdmin },
       { to: '/admin/guardians', label: 'Parents and guardians', show: mainAdmin },
+      { to: '/admin/link-requests', label: 'Guardian link requests', show: (a) => a.canAnywhere('guardian_links.verify') },
       { to: '/admin/assignments', label: 'Teacher assignments', show: (a) => a.canAnywhere('assignments.manage') },
       { to: '/admin/sub-admins', label: 'Sub-admin access', show: mainAdmin },
     ],

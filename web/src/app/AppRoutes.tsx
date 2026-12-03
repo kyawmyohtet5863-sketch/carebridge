@@ -14,8 +14,11 @@ import { AdminDashboardPage } from '../features/dashboards/DashboardPage'
 import { TeacherHomePage } from '../features/dashboards/TeacherHomePage'
 import { ChildAttendancePage } from '../features/parent-reports/ChildAttendancePage'
 import { ChildReportsPage } from '../features/parent-reports/ChildReportsPage'
+import { AddChildPage } from '../features/parent-reports/AddChildPage'
 import { ParentHomePage } from '../features/parent-reports/ParentHomePage'
 import { PublishedReportPage } from '../features/parent-reports/PublishedReportPage'
+import { LinkRequestDetailPage } from '../features/guardian-links/LinkRequestDetailPage'
+import { LinkRequestsPage } from '../features/guardian-links/LinkRequestsPage'
 import { GuardiansPage } from '../features/people/GuardiansPage'
 import { StudentDetailPage } from '../features/people/StudentDetailPage'
 import { StudentsPage } from '../features/people/StudentsPage'
@@ -113,6 +116,22 @@ export function AppRoutes() {
             }
           />
           <Route
+            path="link-requests"
+            element={
+              <RequireAccess allow={(a) => a.canAnywhere('guardian_links.verify')}>
+                <LinkRequestsPage />
+              </RequireAccess>
+            }
+          />
+          <Route
+            path="link-requests/:requestId"
+            element={
+              <RequireAccess allow={(a) => a.canAnywhere('guardian_links.verify')}>
+                <LinkRequestDetailPage />
+              </RequireAccess>
+            }
+          />
+          <Route
             path="assignments"
             element={
               <RequireAccess allow={(a) => a.canAnywhere('assignments.manage')}>
@@ -193,6 +212,7 @@ export function AppRoutes() {
           }
         >
           <Route index element={<ParentHomePage />} />
+          <Route path="add-child" element={<AddChildPage />} />
           <Route path="children/:studentId/reports" element={<ChildReportsPage />} />
           <Route path="children/:studentId/reports/:reportId" element={<PublishedReportPage />} />
           <Route path="children/:studentId/attendance" element={<ChildAttendancePage />} />

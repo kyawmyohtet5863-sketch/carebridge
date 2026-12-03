@@ -6,14 +6,14 @@ namespace App\Enums;
  * What a Main Admin can grant to a Sub-admin (planning report v1.1, section 4).
  * A Main Admin implicitly holds every capability for the whole school.
  *
- * Deliberately not grantable: account management, guardian link verification
- * (until the verified link-request workflow exists), and `access.delegate`.
+ * Deliberately not grantable: account management and `access.delegate`.
  * A Sub-admin can never grant anything, to themselves or to anyone else.
  */
 enum Capability: string
 {
     case SettingsAcademic = 'settings.academic';
     case StudentsManage = 'students.manage';
+    case GuardianLinksVerify = 'guardian_links.verify';
     case AssignmentsManage = 'assignments.manage';
     case AttendanceCorrect = 'attendance.correct';
     case AssessmentsEdit = 'assessments.edit';
@@ -25,6 +25,7 @@ enum Capability: string
         return match ($this) {
             self::SettingsAcademic => 'Change school structure',
             self::StudentsManage => 'Manage students and enrollment',
+            self::GuardianLinksVerify => 'Verify and remove guardian links',
             self::AssignmentsManage => 'Assign teachers',
             self::AttendanceCorrect => 'View and correct attendance',
             self::AssessmentsEdit => 'Enter and correct marks',
@@ -38,6 +39,7 @@ enum Capability: string
         return match ($this) {
             self::SettingsAcademic => 'Academic years, classes, sections, subjects, and exam periods.',
             self::StudentsManage => 'Add, edit, deactivate, and enroll students.',
+            self::GuardianLinksVerify => 'Approve or reject family link requests and remove links, with evidence and a reason. Decides which families see a student.',
             self::AssignmentsManage => 'Choose which teacher teaches which subject in a section.',
             self::AttendanceCorrect => 'Any date in the academic year, not only the last few days.',
             self::AssessmentsEdit => 'Marks and subject comments for any subject, while reports are not submitted.',

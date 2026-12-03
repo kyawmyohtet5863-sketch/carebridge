@@ -1,13 +1,14 @@
 import { type FormEvent, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
-import { DataTable } from '../../components/DataTable'
 import { DangerButton, ErrorBanner, PrimaryButton, SelectField, TextField } from '../../components/Form'
 import { StatusBadge } from '../../components/StatusBadge'
 import { useApiAction } from '../../hooks/useApiAction'
 import { useCollection } from '../../hooks/useCollection'
 import { useResource } from '../../hooks/useResource'
 import type { Section } from '../../types/academic'
-import type { Guardian, LinkedGuardian, Student } from '../../types/people'
+import { type GuardianLink, verificationMethods } from '../../types/links'
+import type { Guardian, Student } from '../../types/people'
+import { formatDate } from '../access/scopeLabel'
 import { sectionLabel } from '../academic-structure/sectionLabel'
 import { useAccess } from '../auth/useAccess'
 
@@ -100,96 +101,229 @@ export function StudentDetailPage() {
         <ErrorBanner message={update.error ?? remove.error} />
       </div>
 
-      {/* Guardian links decide what families can see: Main Admin only. */}
-      {access.isMainAdmin && <GuardianLinks student={current} onChanged={student.reload} />}
+      {/* Guardian links decide what families can see. */}
+      {access.can('guardian_links.verify', current.section?.id) && (
+        <GuardianLinks student={current} canLinkDirectly={access.isMainAdmin} onChanged={student.reload} />
+      )}
     </section>
   )
 }
 
-/** Link and unlink guardians. Only the Main Admin sees this (the API also refuses everyone else). */
-function GuardianLinks({ student, onChanged }: { student: Student; onChanged: () => Promise<void> }) {
-  // Prototype: loads up to 100 guardians for the picker. Replace with a search box as the school grows.
-  const guardians = useCollection<Guardian>('/guardians?per_page=100')
-  const link = useApiAction()
-  const unlink = useApiAction()
-  const [linkForm, setLinkForm] = useState({ guardian_id: '', relationship: '' })
+/**
+ * Current and past guardian links for one student. Needs guardian_links.verify
+ * for the student's section (the API checks it too). Linking directly needs
+ * the guardian list, which only the Main Admin can read; everyone else links
+ * through family requests (/admin/link-requests).
+ */
+function GuardianLinks({
+  student,
+  canLinkDirectly,
+  onChanged,
+}: {
+  student: Student
+  canLinkDirectly: boolean
+  onChanged: () => Promise<void>
+}) {
+  const links = useCollection<GuardianLink>(`/students/${student.id}/guardian-links`)
+  const revoke = useApiAction()
+  const [revoking, setRevoking] = useState<{ guardianId: string; reason: string } | null>(null)
 
-  const linked = student.guardians ?? []
-  const linkable = guardians.items.filter((g) => !linked.some((l) => l.id === g.id))
+  const current = links.items.filter((l) => l.state === 'active')
+  const past = links.items.filter((l) => l.state !== 'active')
 
-  async function handleLink(event: FormEvent) {
-    event.preventDefault()
-    const body = { guardian_id: linkForm.guardian_id, relationship: linkForm.relationship || null }
-    if (await link.run('POST', `/students/${student.id}/guardians`, body)) {
-      setLinkForm({ guardian_id: '', relationship: '' })
-      await onChanged()
-    }
+  async function reload() {
+    await Promise.all([links.reload(), onChanged()])
   }
 
-  async function handleUnlink(guardian: LinkedGuardian) {
-    if (!window.confirm(`Remove ${guardian.name} as a guardian of ${student.name}? They will no longer see this student.`)) {
-      return
+  async function handleRevoke(event: FormEvent) {
+    event.preventDefault()
+    if (!revoking) return
+    const path = `/students/${student.id}/guardians/${revoking.guardianId}/revoke`
+    if (await revoke.run('POST', path, { reason: revoking.reason })) {
+      setRevoking(null)
+      await reload()
     }
-    if (await unlink.run('DELETE', `/students/${student.id}/guardians/${guardian.id}`)) await onChanged()
   }
 
   return (
-      <div className="space-y-4">
-        <h2 className="text-lg font-medium text-slate-900">Guardians</h2>
-        <p className="text-sm text-slate-600">Only linked guardians can see this student&apos;s published reports.</p>
+    <div className="space-y-4">
+      <h2 className="text-lg font-medium text-slate-900">Guardians</h2>
+      <p className="text-sm text-slate-600">Only these verified guardians can see this student&apos;s published reports and attendance.</p>
 
-        <ErrorBanner message={unlink.error} />
-        <DataTable
-          rows={linked}
-          rowKey={(g) => g.id}
-          emptyMessage="No guardians linked yet."
-          columns={[
-            { header: 'Name', cell: (g) => g.name },
-            { header: 'Relationship', cell: (g) => g.relationship ?? '—' },
-            { header: 'Email', cell: (g) => g.email },
-            { header: 'Phone', cell: (g) => g.phone ?? '—' },
-            {
-              header: 'Actions',
-              cell: (g) => (
-                <DangerButton onClick={() => handleUnlink(g)} disabled={unlink.submitting} aria-label={`Unlink ${g.name}`}>
-                  Unlink
-                </DangerButton>
-              ),
-            },
-          ]}
-        />
+      <ErrorBanner message={links.error ?? revoke.error} />
+      {links.loading ? (
+        <p role="status" className="text-slate-600">
+          Loading…
+        </p>
+      ) : current.length === 0 ? (
+        <p className="text-slate-600">No guardians linked yet.</p>
+      ) : (
+        <ul className="divide-y divide-slate-100 rounded-lg border border-slate-200 bg-white">
+          {current.map((l) => (
+            <li key={l.id} className="space-y-2 px-4 py-3">
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <p className="font-medium text-slate-900">
+                    {l.guardian.name}
+                    {l.relationship && <span className="font-normal text-slate-600"> · {l.relationship}</span>}
+                  </p>
+                  <p className="text-sm text-slate-600">
+                    {l.guardian.email}
+                    {l.guardian.phone && ` · ${l.guardian.phone}`}
+                  </p>
+                  <p className="text-sm text-slate-600">
+                    {l.verification_method_label}
+                    {l.verified_by && `, by ${l.verified_by}`}
+                    {l.verified_at && ` on ${formatDate(l.verified_at)}`}
+                    {l.expires_at && `. Ends ${formatDate(l.expires_at)}`}
+                  </p>
+                </div>
+                {revoking?.guardianId !== l.guardian.id && (
+                  <button
+                    type="button"
+                    onClick={() => setRevoking({ guardianId: l.guardian.id, reason: '' })}
+                    aria-label={`Remove ${l.guardian.name}`}
+                    className="rounded-md px-2 py-1 text-sm font-medium text-red-700 hover:bg-red-50"
+                  >
+                    Remove
+                  </button>
+                )}
+              </div>
+              {revoking?.guardianId === l.guardian.id && (
+                <form onSubmit={handleRevoke} className="flex flex-wrap items-end gap-3">
+                  <div className="min-w-64 flex-1">
+                    <TextField
+                      label={`Why should ${l.guardian.name} no longer see ${student.name}?`}
+                      required
+                      value={revoking.reason}
+                      onChange={(e) => setRevoking({ guardianId: l.guardian.id, reason: e.target.value })}
+                      errors={revoke.fieldErrors.reason}
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    disabled={revoke.submitting}
+                    className="rounded-md border border-red-300 px-3 py-2 text-sm font-medium text-red-800 hover:bg-red-50 disabled:opacity-60"
+                  >
+                    Remove guardian
+                  </button>
+                  <button type="button" onClick={() => setRevoking(null)} className="px-2 py-2 text-sm text-slate-600">
+                    Cancel
+                  </button>
+                </form>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
 
-        <form onSubmit={handleLink} className="grid gap-4 rounded-lg border border-slate-200 bg-white p-4 sm:grid-cols-3">
-          <SelectField
-            label="Guardian"
-            required
-            value={linkForm.guardian_id}
-            onChange={(e) => setLinkForm({ ...linkForm, guardian_id: e.target.value })}
-            errors={link.fieldErrors.guardian_id}
-          >
-            <option value="">Select…</option>
-            {linkable.map((g) => (
-              <option key={g.id} value={g.id}>
-                {g.name} ({g.email})
-              </option>
+      {past.length > 0 && (
+        <details className="rounded-lg border border-slate-200 bg-white px-4 py-3">
+          <summary className="cursor-pointer text-sm font-medium text-slate-700">Removed or expired ({past.length})</summary>
+          <ul className="mt-2 space-y-2 text-sm text-slate-600">
+            {past.map((l) => (
+              <li key={l.id}>
+                {l.guardian.name}
+                {l.relationship && ` (${l.relationship})`}:{' '}
+                {l.state === 'revoked'
+                  ? `removed by ${l.revoked_by ?? 'unknown'}${l.revoked_at ? ` on ${formatDate(l.revoked_at)}` : ''}. Reason: ${l.revoke_reason}`
+                  : `expired${l.expires_at ? ` on ${formatDate(l.expires_at)}` : ''}`}
+              </li>
             ))}
-          </SelectField>
-          <TextField
-            label="Relationship"
-            placeholder="mother, father, grandparent…"
-            value={linkForm.relationship}
-            onChange={(e) => setLinkForm({ ...linkForm, relationship: e.target.value })}
-            errors={link.fieldErrors.relationship}
-          />
-          <div className="flex items-end">
-            <PrimaryButton type="submit" disabled={link.submitting}>
-              Link guardian
-            </PrimaryButton>
-          </div>
-          <div className="sm:col-span-3">
-            <ErrorBanner message={link.error ?? guardians.error} />
-          </div>
-        </form>
+          </ul>
+        </details>
+      )}
+
+      {canLinkDirectly ? (
+        <DirectLinkForm student={student} linked={current} onLinked={reload} />
+      ) : (
+        <p className="text-sm text-slate-600">
+          To add a guardian, review their request in{' '}
+          <Link to="/admin/link-requests" className="text-teal-700 underline">
+            Guardian link requests
+          </Link>
+          .
+        </p>
+      )}
+    </div>
+  )
+}
+
+/** Main Admin: link an existing guardian account directly, still with how it was checked and why. */
+function DirectLinkForm({ student, linked, onLinked }: { student: Student; linked: GuardianLink[]; onLinked: () => Promise<void> }) {
+  // Prototype: loads up to 100 guardians for the picker. Replace with a search box as the school grows.
+  const guardians = useCollection<Guardian>('/guardians?per_page=100')
+  const link = useApiAction()
+  const empty = { guardian_id: '', relationship: '', verification_method: '', reason: '' }
+  const [form, setForm] = useState(empty)
+
+  const linkable = guardians.items.filter((g) => !linked.some((l) => l.guardian.id === g.id))
+
+  async function handleLink(event: FormEvent) {
+    event.preventDefault()
+    const body = {
+      guardian_id: form.guardian_id,
+      relationship: form.relationship || null,
+      verification_method: form.verification_method,
+      reason: form.reason,
+    }
+    if (await link.run('POST', `/students/${student.id}/guardians`, body)) {
+      setForm(empty)
+      await onLinked()
+    }
+  }
+
+  return (
+    <form onSubmit={handleLink} className="space-y-4 rounded-lg border border-slate-200 bg-white p-4">
+      <h3 className="font-medium text-slate-900">Link a guardian directly</h3>
+      <div className="grid gap-4 sm:grid-cols-3">
+        <SelectField
+          label="Guardian"
+          required
+          value={form.guardian_id}
+          onChange={(e) => setForm({ ...form, guardian_id: e.target.value })}
+          errors={link.fieldErrors.guardian_id}
+        >
+          <option value="">Select…</option>
+          {linkable.map((g) => (
+            <option key={g.id} value={g.id}>
+              {g.name} ({g.email})
+            </option>
+          ))}
+        </SelectField>
+        <TextField
+          label="Relationship"
+          placeholder="mother, father, grandparent…"
+          value={form.relationship}
+          onChange={(e) => setForm({ ...form, relationship: e.target.value })}
+          errors={link.fieldErrors.relationship}
+        />
+        <SelectField
+          label="How did you check?"
+          required
+          value={form.verification_method}
+          onChange={(e) => setForm({ ...form, verification_method: e.target.value })}
+          errors={link.fieldErrors.verification_method}
+        >
+          <option value="">Select…</option>
+          {verificationMethods.map((m) => (
+            <option key={m.value} value={m.value}>
+              {m.label}
+            </option>
+          ))}
+        </SelectField>
       </div>
+      <TextField
+        label="Reason"
+        required
+        value={form.reason}
+        onChange={(e) => setForm({ ...form, reason: e.target.value })}
+        errors={link.fieldErrors.reason}
+      />
+      <ErrorBanner message={link.error ?? guardians.error} />
+      <PrimaryButton type="submit" disabled={link.submitting}>
+        Link guardian
+      </PrimaryButton>
+    </form>
   )
 }

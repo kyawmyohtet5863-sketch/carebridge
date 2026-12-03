@@ -4,6 +4,7 @@ export type UserRole = 'main_admin' | 'sub_admin' | 'teacher' | 'guardian'
 export type Capability =
   | 'settings.academic'
   | 'students.manage'
+  | 'guardian_links.verify'
   | 'assignments.manage'
   | 'attendance.correct'
   | 'assessments.edit'

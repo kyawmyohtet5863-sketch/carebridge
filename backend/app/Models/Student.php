@@ -50,12 +50,26 @@ class Student extends Model
         return $this->hasOne(Enrollment::class)->latestOfMany('academic_year_id');
     }
 
-    /** @return BelongsToMany<Guardian, $this> */
+    /**
+     * Guardians who may see this student right now: active links only.
+     * History is in guardianLinks().
+     *
+     * @return BelongsToMany<Guardian, $this>
+     */
     public function guardians(): BelongsToMany
     {
         return $this->belongsToMany(Guardian::class, 'guardian_students')
-            ->withPivot('relationship')
-            ->withTimestamps();
+            ->withPivot('relationship', 'verification_method', 'verified_at', 'expires_at')
+            ->withTimestamps()
+            ->wherePivotNull('revoked_at')
+            ->where(fn ($q) => $q->whereNull('guardian_students.expires_at')
+                ->orWhere('guardian_students.expires_at', '>', now()));
+    }
+
+    /** Every link, including revoked and expired ones. @return HasMany<GuardianLink, $this> */
+    public function guardianLinks(): HasMany
+    {
+        return $this->hasMany(GuardianLink::class);
     }
 
     /** @return HasMany<AttendanceRecord, $this> */
