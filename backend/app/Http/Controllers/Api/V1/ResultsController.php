@@ -126,7 +126,9 @@ class ResultsController extends Controller
                         'id' => $student->public_id,
                         'student_number' => $student->student_number,
                         'name' => $student->name,
-                        'mark' => $result ? (float) $result->mark : null,
+                        'mark' => $result?->markValue(),
+                        // Recorded as not assessed: no mark, and not a zero.
+                        'not_assessed' => (bool) $result?->not_assessed,
                         'comment' => $comment?->body,
                         'entered_by' => $result?->enteredBy->name,
                         // null until something has been saved for this student.

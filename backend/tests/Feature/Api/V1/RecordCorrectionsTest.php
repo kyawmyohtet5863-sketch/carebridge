@@ -295,7 +295,7 @@ class RecordCorrectionsTest extends TestCase
         ]))->assertOk()->json('data');
 
         $this->assertSame(['recorded', 'removed', 'recorded'], array_column($history, 'action'));
-        $this->assertSame(['mark' => 0, 'comment' => null], $history[1]['old']);
+        $this->assertSame(['mark' => 0, 'not_assessed' => false, 'comment' => null], $history[1]['old']);
         $this->assertSame('Zero was typed for a student who missed the test', $history[1]['reason']);
     }
 

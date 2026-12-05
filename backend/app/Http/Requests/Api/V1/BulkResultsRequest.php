@@ -6,9 +6,11 @@ use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * POST /results/bulk
- * { section_id, subject_id, exam_period_id, reason?, records: [{ student_id, mark, comment?, version }] }
+ * { section_id, subject_id, exam_period_id, reason?, records: [{ student_id, mark, not_assessed?, comment?, version }] }
  *
  * A null mark removes the student's mark; a blank comment removes the comment.
+ * `not_assessed: true` (with a null mark) records that the student was not
+ * assessed in this subject, which is different from a zero and from no entry.
  * `version` is the row's version from GET /results (null if nothing was saved).
  * `reason` is needed when correcting values saved on an earlier day.
  * Permission, maximum mark, and locking rules are checked in ResultsService.
@@ -32,6 +34,7 @@ class BulkResultsRequest extends FormRequest
             'records' => ['required', 'array', 'min:1', 'max:200'],
             'records.*.student_id' => ['required', 'uuid', 'distinct'],
             'records.*.mark' => ['present', 'nullable', 'numeric', 'min:0', 'decimal:0,2'],
+            'records.*.not_assessed' => ['sometimes', 'boolean'],
             'records.*.comment' => ['sometimes', 'nullable', 'string', 'max:1000'],
             'records.*.version' => ['present', 'nullable', 'string', 'max:64'],
             'reason' => ['sometimes', 'nullable', 'string', 'max:500'],

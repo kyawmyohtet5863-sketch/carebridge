@@ -140,6 +140,7 @@ export const my: Partial<Record<MessageKey, string>> = {
   'report.caption': 'အမှတ်များနှင့် ဆရာ/ဆရာမ၏ မှတ်ချက်များ',
   'report.subject': 'ဘာသာရပ်',
   'report.mark': 'အမှတ်',
+  'report.notAssessed': 'အကဲဖြတ်ခြင်း မပြုလုပ်ရ',
   'report.teacherComment': 'ဆရာ/ဆရာမ၏ မှတ်ချက်',
   'report.attendance': 'ကျောင်းတက်ရောက်မှု ({range})',
   'report.generalComment': 'ယေဘုယျ မှတ်ချက်',

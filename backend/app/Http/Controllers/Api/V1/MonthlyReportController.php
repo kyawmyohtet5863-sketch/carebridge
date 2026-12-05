@@ -29,7 +29,8 @@ class MonthlyReportController extends Controller
     /**
      * GET /monthly-reports?section_id=1&exam_period_id=1
      * One row per enrolled student: their report's status (null if nothing has
-     * been entered yet) and how many required subjects have a mark.
+     * been entered yet) and how many required subjects have a result recorded
+     * (a mark, or not assessed).
      */
     public function index(Request $request): JsonResponse
     {

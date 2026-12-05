@@ -16,6 +16,8 @@ export interface MarkSheetStudent {
   student_number: string
   name: string
   mark: number | null
+  /** Recorded as not assessed: no mark, and not a zero. */
+  not_assessed: boolean
   comment: string | null
   entered_by: string | null
   /** Null until something has been saved for this student in this exam period. */
@@ -32,6 +34,8 @@ export interface MarkSheetStudent {
 /** One student's mark and subject comment (history and conflicts). */
 export interface MarkValues {
   mark: number | null
+  /** Missing in history recorded before "not assessed" existed. */
+  not_assessed?: boolean
   comment: string | null
 }
 
@@ -52,6 +56,7 @@ export interface ReportList {
     id: string
     student_number: string
     name: string
+    /** Required subjects with a mark or recorded as not assessed. */
     marks_entered: number
     report: { id: string; status: ReportStatus; revision: number } | null
   }[]
@@ -60,6 +65,7 @@ export interface ReportList {
 export interface ReportSubjectRow {
   subject: Subject
   mark: number | null
+  not_assessed: boolean
   max_mark: number
   entered_by: string | null
   comment: string | null
