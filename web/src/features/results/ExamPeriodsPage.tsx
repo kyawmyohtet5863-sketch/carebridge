@@ -39,11 +39,11 @@ export function ExamPeriodsPage() {
   return (
     <section className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold text-slate-900">{t('nav.examPeriods')}</h1>
-        <p className="mt-1 text-sm text-slate-600">{t('examPeriods.intro')}</p>
+        <h1 className="text-2xl font-semibold text-neutral-900">{t('nav.examPeriods')}</h1>
+        <p className="mt-1 text-sm text-neutral-600">{t('examPeriods.intro')}</p>
       </div>
 
-      <form onSubmit={handleSubmit} className="grid gap-4 rounded-lg border border-slate-200 bg-white p-4 sm:grid-cols-3">
+      <form onSubmit={handleSubmit} className="grid gap-4 rounded-lg border border-neutral-200 bg-white p-4 sm:grid-cols-3">
         <SelectField
           label={t('common.academicYear')}
           required

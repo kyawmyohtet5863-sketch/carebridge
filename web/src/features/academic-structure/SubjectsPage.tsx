@@ -30,9 +30,9 @@ export function SubjectsPage() {
 
   return (
     <section className="space-y-6">
-      <h1 className="text-2xl font-semibold text-slate-900">{t('nav.subjects')}</h1>
+      <h1 className="text-2xl font-semibold text-neutral-900">{t('nav.subjects')}</h1>
 
-      <form onSubmit={handleSubmit} className="grid gap-4 rounded-lg border border-slate-200 bg-white p-4 sm:grid-cols-3">
+      <form onSubmit={handleSubmit} className="grid gap-4 rounded-lg border border-neutral-200 bg-white p-4 sm:grid-cols-3">
         <TextField
           label={t('subjects.code')}
           placeholder="HIST"

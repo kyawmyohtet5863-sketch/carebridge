@@ -27,7 +27,7 @@ export function AttendanceSheet({ sectionId }: AttendanceSheetProps) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-end gap-4">
         <div>
-          <label htmlFor="attendance-date" className="text-sm font-medium text-slate-700">
+          <label htmlFor="attendance-date" className="text-sm font-medium text-neutral-700">
             {t('common.date')}
           </label>
           <input
@@ -35,13 +35,13 @@ export function AttendanceSheet({ sectionId }: AttendanceSheetProps) {
             type="date"
             value={date ?? register.data?.date ?? ''}
             onChange={(e) => e.target.value && setDate(e.target.value)}
-            className="mt-1 block rounded-md border border-slate-300 bg-white px-3 py-2 focus:border-teal-600 focus:outline-none"
+            className="mt-1 block rounded-md border border-neutral-300 bg-white px-3 py-2 focus:border-primary-600 focus:outline-none"
           />
         </div>
       </div>
 
       {(register.loading && !register.data) || (waitingForDate && !register.error) ? (
-        <p role="status" className="text-slate-600">
+        <p role="status" className="text-neutral-600">
           {t('common.loading')}
         </p>
       ) : register.error && (!register.data || waitingForDate) ? (

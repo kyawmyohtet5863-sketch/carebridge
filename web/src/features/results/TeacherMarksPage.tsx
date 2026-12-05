@@ -21,17 +21,17 @@ export function TeacherMarksPage() {
   return (
     <section className="space-y-6 py-8">
       <div>
-        <Link to="/teacher" className="text-sm text-teal-700 hover:underline">
+        <Link to="/teacher" className="text-sm text-primary-700 hover:underline">
           {t('teacher.back')}
         </Link>
-        <h1 className="mt-2 text-2xl font-semibold text-slate-900">
+        <h1 className="mt-2 text-2xl font-semibold text-neutral-900">
           {t('marks.title')}
           {assignment ? ` · ${assignment.subject.name} · ${sectionLabel(assignment.section)}` : ''}
         </h1>
       </div>
 
       {assignments.loading ? (
-        <p role="status" className="text-slate-600">
+        <p role="status" className="text-neutral-600">
           {t('common.loading')}
         </p>
       ) : assignments.error ? (
@@ -55,7 +55,7 @@ function MarkSheetLoader({ sectionId, subjectId, periodId }: { sectionId: number
 
   if (sheet.loading) {
     return (
-      <p role="status" className="text-slate-600">
+      <p role="status" className="text-neutral-600">
         {t('common.loading')}
       </p>
     )

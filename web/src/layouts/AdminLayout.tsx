@@ -71,7 +71,7 @@ export function AdminLayout() {
           {visible.map((group) => (
             <div key={group.heading ?? 'main'}>
               {group.heading && (
-                <p className="px-3 pb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">{t(group.heading)}</p>
+                <p className="px-3 pb-1 text-xs font-semibold uppercase tracking-wide text-neutral-500">{t(group.heading)}</p>
               )}
               <ul className="flex gap-1 md:flex-col">
                 {group.links.map((link) => (
@@ -81,7 +81,7 @@ export function AdminLayout() {
                       end={link.end ?? false}
                       className={({ isActive }) =>
                         `block whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium ${
-                          isActive ? 'bg-teal-50 text-teal-800' : 'text-slate-700 hover:bg-slate-100'
+                          isActive ? 'bg-primary-50 text-primary-800' : 'text-neutral-700 hover:bg-neutral-100'
                         }`
                       }
                     >

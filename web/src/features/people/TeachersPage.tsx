@@ -36,9 +36,9 @@ export function TeachersPage() {
 
   return (
     <section className="space-y-6">
-      <h1 className="text-2xl font-semibold text-slate-900">{t('nav.teachers')}</h1>
+      <h1 className="text-2xl font-semibold text-neutral-900">{t('nav.teachers')}</h1>
 
-      <form onSubmit={handleSubmit} className="grid gap-4 rounded-lg border border-slate-200 bg-white p-4 sm:grid-cols-5">
+      <form onSubmit={handleSubmit} className="grid gap-4 rounded-lg border border-neutral-200 bg-white p-4 sm:grid-cols-5">
         <TextField
           label={t('common.name')}
           required

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">CareBridge placeholder logo</title>
+  <!--
+    PLACEHOLDER (planning report v1.1, section 6): replace with the approved
+    CareBridge logo. Colours are design tokens: primary-700, white, accent-200.
+  -->
+  <rect width="64" height="64" rx="14" fill="#0f766e"/>
+  <path d="M10 40 Q32 14 54 40" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+  <path d="M8 40 H56" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+  <path d="M21 31 V40 M32 27 V40 M43 31 V40" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+  <path d="M14 50 Q20 46 26 50 T38 50 T50 50" fill="none" stroke="#bfdbfe" stroke-width="3" stroke-linecap="round"/>
+</svg>

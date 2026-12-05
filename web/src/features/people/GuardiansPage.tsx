@@ -43,9 +43,9 @@ export function GuardiansPage() {
 
   return (
     <section className="space-y-6">
-      <h1 className="text-2xl font-semibold text-slate-900">{t('nav.guardians')}</h1>
+      <h1 className="text-2xl font-semibold text-neutral-900">{t('nav.guardians')}</h1>
 
-      <form onSubmit={handleSubmit} className="grid gap-4 rounded-lg border border-slate-200 bg-white p-4 sm:grid-cols-5">
+      <form onSubmit={handleSubmit} className="grid gap-4 rounded-lg border border-neutral-200 bg-white p-4 sm:grid-cols-5">
         <TextField
           label={t('common.name')}
           required
@@ -89,7 +89,7 @@ export function GuardiansPage() {
         </div>
       </form>
 
-      <p className="text-sm text-slate-600">{t('guardians.hint')}</p>
+      <p className="text-sm text-neutral-600">{t('guardians.hint')}</p>
       <SearchInput
         label={t('guardians.search')}
         onSearch={(term) => {

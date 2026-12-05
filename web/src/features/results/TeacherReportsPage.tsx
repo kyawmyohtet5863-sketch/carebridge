@@ -17,18 +17,18 @@ export function TeacherReportsPage() {
   return (
     <section className="space-y-6 py-8">
       <div>
-        <Link to="/teacher" className="text-sm text-teal-700 hover:underline">
+        <Link to="/teacher" className="text-sm text-primary-700 hover:underline">
           {t('teacher.back')}
         </Link>
-        <h1 className="mt-2 text-2xl font-semibold text-slate-900">
+        <h1 className="mt-2 text-2xl font-semibold text-neutral-900">
           {t('nav.reports')}
           {section ? ` · ${sectionLabel(section)}` : ''}
         </h1>
-        <p className="mt-1 text-sm text-slate-600">{t('teacherReports.intro')}</p>
+        <p className="mt-1 text-sm text-neutral-600">{t('teacherReports.intro')}</p>
       </div>
 
       {assignments.loading ? (
-        <p role="status" className="text-slate-600">
+        <p role="status" className="text-neutral-600">
           {t('common.loading')}
         </p>
       ) : assignments.error ? (

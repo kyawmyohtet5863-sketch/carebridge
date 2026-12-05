@@ -30,9 +30,9 @@ export function AcademicYearsPage() {
 
   return (
     <section className="space-y-6">
-      <h1 className="text-2xl font-semibold text-slate-900">{t('nav.academicYears')}</h1>
+      <h1 className="text-2xl font-semibold text-neutral-900">{t('nav.academicYears')}</h1>
 
-      <form onSubmit={handleSubmit} className="grid gap-4 rounded-lg border border-slate-200 bg-white p-4 sm:grid-cols-4">
+      <form onSubmit={handleSubmit} className="grid gap-4 rounded-lg border border-neutral-200 bg-white p-4 sm:grid-cols-4">
         <TextField
           label={t('common.name')}
           placeholder="2027-2028"
@@ -58,7 +58,7 @@ export function AcademicYearsPage() {
           errors={save.fieldErrors.ends_on}
         />
         <div className="flex flex-col justify-end gap-2">
-          <label className="flex items-center gap-2 text-sm text-slate-700">
+          <label className="flex items-center gap-2 text-sm text-neutral-700">
             <input
               type="checkbox"
               checked={form.is_current}
@@ -87,7 +87,7 @@ export function AcademicYearsPage() {
           { header: t('years.ends'), cell: (y) => y.ends_on },
           {
             header: t('common.status'),
-            cell: (y) => (y.is_current ? <span className="font-medium text-teal-700">{t('years.current')}</span> : ''),
+            cell: (y) => (y.is_current ? <span className="font-medium text-primary-700">{t('years.current')}</span> : ''),
           },
           {
             header: t('common.actions'),

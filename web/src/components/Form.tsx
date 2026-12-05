@@ -1,7 +1,7 @@
 import { type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, useId } from 'react'
 
 const controlClass =
-  'mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 focus:border-teal-600 focus:outline-none aria-invalid:border-red-600'
+  'mt-1 w-full rounded-md border border-neutral-300 bg-white px-3 py-2 focus:border-primary-600 focus:outline-none aria-invalid:border-danger-600'
 
 interface FieldProps {
   label: string
@@ -33,7 +33,7 @@ export function TextField({ label, errors, ...input }: FieldProps & InputHTMLAtt
   const { id, errorId, controlProps } = useFieldIds(errors)
   return (
     <div>
-      <label htmlFor={id} className="text-sm font-medium text-slate-700">
+      <label htmlFor={id} className="text-sm font-medium text-neutral-700">
         {label}
       </label>
       <input {...input} {...controlProps} className={controlClass} />
@@ -51,7 +51,7 @@ export function SelectField({
   const { id, errorId, controlProps } = useFieldIds(errors)
   return (
     <div>
-      <label htmlFor={id} className="text-sm font-medium text-slate-700">
+      <label htmlFor={id} className="text-sm font-medium text-neutral-700">
         {label}
       </label>
       <select {...select} {...controlProps} className={controlClass}>
@@ -65,7 +65,7 @@ export function SelectField({
 function FieldErrors({ id, errors }: { id: string; errors?: string[] }) {
   if (!errors?.length) return null
   return (
-    <p id={id} className="mt-1 text-sm text-red-700">
+    <p id={id} className="mt-1 text-sm text-danger-700">
       {errors[0]}
     </p>
   )
@@ -74,7 +74,7 @@ function FieldErrors({ id, errors }: { id: string; errors?: string[] }) {
 export function ErrorBanner({ message }: { message: string | null }) {
   if (!message) return null
   return (
-    <p role="alert" className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
+    <p role="alert" className="rounded-md border border-danger-200 bg-danger-50 px-3 py-2 text-sm text-danger-800">
       {message}
     </p>
   )
@@ -84,7 +84,7 @@ export function PrimaryButton({ children, ...button }: ButtonHTMLAttributes<HTML
   return (
     <button
       {...button}
-      className="rounded-md bg-teal-700 px-4 py-2 font-medium text-white hover:bg-teal-800 disabled:opacity-60"
+      className="rounded-md bg-primary-700 px-4 py-2 font-medium text-white hover:bg-primary-800 disabled:opacity-60"
     >
       {children}
     </button>
@@ -96,7 +96,7 @@ export function DangerButton({ children, ...button }: ButtonHTMLAttributes<HTMLB
     <button
       type="button"
       {...button}
-      className="rounded-md px-2 py-1 text-sm font-medium text-red-700 hover:bg-red-50 disabled:opacity-60"
+      className="rounded-md px-2 py-1 text-sm font-medium text-danger-700 hover:bg-danger-50 disabled:opacity-60"
     >
       {children}
     </button>

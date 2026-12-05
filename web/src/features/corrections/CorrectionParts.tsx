@@ -11,7 +11,7 @@ export function ConflictBanner({ count, race }: { count: number; race: boolean }
   const { t } = useI18n()
   if (!race && count === 0) return null
   return (
-    <p role="alert" className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+    <p role="alert" className="rounded-md border border-warning-300 bg-warning-50 px-3 py-2 text-sm text-warning-900">
       {race
         ? t('corrections.race')
         : count === 1
@@ -33,7 +33,7 @@ export function ConflictNote<V>({
 }) {
   const { t, formatDateTime } = useI18n()
   return (
-    <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-amber-900">
+    <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-warning-900">
       <span>
         {t('corrections.nowSaved', {
           name: conflict.changed_by ?? t('links.unknown'),
@@ -45,7 +45,7 @@ export function ConflictNote<V>({
         type="button"
         onClick={onUseSaved}
         aria-label={t('corrections.useSavedAria', { name: conflict.name })}
-        className="rounded border border-amber-400 px-1.5 py-0.5 font-medium hover:bg-amber-100"
+        className="rounded border border-warning-400 px-1.5 py-0.5 font-medium hover:bg-warning-100"
       >
         {t('corrections.useSaved')}
       </button>
@@ -66,7 +66,7 @@ export function ReasonField({
   const { t } = useI18n()
   return (
     <div className="max-w-xl space-y-1">
-      <p className="text-sm text-slate-600">{t('corrections.reasonHint')}</p>
+      <p className="text-sm text-neutral-600">{t('corrections.reasonHint')}</p>
       <TextField
         label={t('corrections.reason')}
         required
@@ -86,32 +86,32 @@ export function RecordHistory<V>({ path, describe }: { path: string; describe: D
 
   if (history.loading) {
     return (
-      <p role="status" className="text-sm text-slate-600">
+      <p role="status" className="text-sm text-neutral-600">
         {t('common.loading')}
       </p>
     )
   }
-  if (!history.data) return <p className="text-sm text-red-700">{history.error}</p>
-  if (history.data.length === 0) return <p className="text-sm text-slate-600">{t('corrections.noHistory')}</p>
+  if (!history.data) return <p className="text-sm text-danger-700">{history.error}</p>
+  if (history.data.length === 0) return <p className="text-sm text-neutral-600">{t('corrections.noHistory')}</p>
 
   return (
     <ol className="space-y-2 text-sm">
       {history.data.map((entry, index) => (
-        <li key={index} className="border-l-2 border-slate-200 pl-3">
-          <p className="text-slate-900">
+        <li key={index} className="border-l-2 border-neutral-200 pl-3">
+          <p className="text-neutral-900">
             {entry.action === 'recorded'
               ? t('corrections.recorded', { value: describe(entry.new) })
               : entry.action === 'removed'
                 ? t('corrections.removed', { value: describe(entry.old) })
                 : t('corrections.changed', { old: describe(entry.old), new: describe(entry.new) })}
           </p>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-neutral-500">
             {t('corrections.by', {
               date: entry.changed_at ? formatDateTime(entry.changed_at) : '—',
               name: entry.changed_by ?? t('links.unknown'),
             })}
           </p>
-          {entry.reason && <p className="text-xs text-slate-700">{t('linkRequest.reasonText', { reason: entry.reason })}</p>}
+          {entry.reason && <p className="text-xs text-neutral-700">{t('linkRequest.reasonText', { reason: entry.reason })}</p>}
         </li>
       ))}
     </ol>

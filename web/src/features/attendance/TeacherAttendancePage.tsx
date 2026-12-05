@@ -17,10 +17,10 @@ export function TeacherAttendancePage() {
   return (
     <section className="space-y-6 py-8">
       <div>
-        <Link to="/teacher" className="text-sm text-teal-700 hover:underline">
+        <Link to="/teacher" className="text-sm text-primary-700 hover:underline">
           {t('teacher.back')}
         </Link>
-        <h1 className="mt-2 text-2xl font-semibold text-slate-900">
+        <h1 className="mt-2 text-2xl font-semibold text-neutral-900">
           {t('nav.attendance')}
           {section ? ` · ${sectionLabel(section)}` : ''}
         </h1>

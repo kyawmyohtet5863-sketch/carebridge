@@ -142,7 +142,7 @@ export function MarkSheetForm({ sheet, onSaved }: MarkSheetFormProps) {
   }
 
   if (sheet.students.length === 0) {
-    return <p className="text-slate-600">{t('common.noStudentsEnrolled')}</p>
+    return <p className="text-neutral-600">{t('common.noStudentsEnrolled')}</p>
   }
 
   const serverRowError = (studentId: string) => {
@@ -155,18 +155,18 @@ export function MarkSheetForm({ sheet, onSaved }: MarkSheetFormProps) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-      <p className="text-sm text-slate-600">{t('marks.summary', { marked, total: sheet.students.length, max })}</p>
+      <p className="text-sm text-neutral-600">{t('marks.summary', { marked, total: sheet.students.length, max })}</p>
       {editable.length < sheet.students.length && (
-        <p className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+        <p className="rounded-md border border-warning-200 bg-warning-50 px-3 py-2 text-sm text-warning-900">
           {t('marks.locked')}
         </p>
       )}
 
       <ConflictBanner count={conflictCount} race={corrections.race} />
 
-      <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+      <div className="overflow-x-auto rounded-lg border border-neutral-200 bg-white">
         <table className="w-full text-left text-sm">
-          <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
+          <thead className="border-b border-neutral-200 bg-neutral-50 text-neutral-600">
             <tr>
               <th scope="col" className="px-4 py-2 font-medium">
                 {t('common.student')}
@@ -182,7 +182,7 @@ export function MarkSheetForm({ sheet, onSaved }: MarkSheetFormProps) {
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-neutral-100">
             {sheet.students.map((student) => {
               const entry = entries[student.id]
               const error = problems[student.id] ?? serverRowError(student.id)
@@ -190,17 +190,17 @@ export function MarkSheetForm({ sheet, onSaved }: MarkSheetFormProps) {
               const conflict = corrections.conflicts[student.id]
               return (
                 <Fragment key={student.id}>
-                  <tr className={`align-top ${conflict ? 'bg-amber-50/60' : ''}`}>
+                  <tr className={`align-top ${conflict ? 'bg-warning-50/60' : ''}`}>
                     <td className="px-4 py-2">
-                      <span className="font-medium text-slate-900">{student.name}</span>
-                      <span className="block font-mono text-xs text-slate-500">{student.student_number}</span>
+                      <span className="font-medium text-neutral-900">{student.name}</span>
+                      <span className="block font-mono text-xs text-neutral-500">{student.student_number}</span>
                       {student.has_history && (
                         <button
                           type="button"
                           onClick={() => setHistoryFor(historyFor === student.id ? null : student.id)}
                           aria-expanded={historyFor === student.id}
                           aria-label={t('corrections.historyAria', { name: student.name })}
-                          className="mt-1 text-xs font-medium text-teal-700 hover:underline"
+                          className="mt-1 text-xs font-medium text-primary-700 hover:underline"
                         >
                           {t('corrections.history')}
                         </button>
@@ -216,9 +216,9 @@ export function MarkSheetForm({ sheet, onSaved }: MarkSheetFormProps) {
                         value={entry.mark}
                         disabled={!student.editable || entry.notAssessed}
                         onChange={(e) => update(student.id, { mark: e.target.value })}
-                        className="w-24 rounded-md border border-slate-300 px-2 py-1 focus:border-teal-600 focus:outline-none disabled:bg-slate-50 aria-invalid:border-red-600"
+                        className="w-24 rounded-md border border-neutral-300 px-2 py-1 focus:border-primary-600 focus:outline-none disabled:bg-neutral-50 aria-invalid:border-danger-600"
                       />
-                      <label className="mt-1 flex items-center gap-1.5 text-xs text-slate-700">
+                      <label className="mt-1 flex items-center gap-1.5 text-xs text-neutral-700">
                         <input
                           type="checkbox"
                           aria-label={t('marks.notAssessedAria', { name: student.name })}
@@ -226,12 +226,12 @@ export function MarkSheetForm({ sheet, onSaved }: MarkSheetFormProps) {
                           disabled={!student.editable}
                           // Ticking clears the mark: a student is either marked or not assessed.
                           onChange={(e) => update(student.id, { notAssessed: e.target.checked, mark: '' })}
-                          className="h-3.5 w-3.5 rounded border-slate-300 text-teal-700 focus:ring-teal-600"
+                          className="h-3.5 w-3.5 rounded border-neutral-300 text-primary-700 focus:ring-primary-600"
                         />
                         {t('marks.notAssessed')}
                       </label>
                       {error && (
-                        <p id={errorId} className="mt-1 text-xs text-red-700">
+                        <p id={errorId} className="mt-1 text-xs text-danger-700">
                           {error}
                         </p>
                       )}
@@ -247,7 +247,7 @@ export function MarkSheetForm({ sheet, onSaved }: MarkSheetFormProps) {
                         rows={1}
                         disabled={!student.editable}
                         onChange={(e) => update(student.id, { comment: e.target.value })}
-                        className="w-full min-w-48 rounded-md border border-slate-300 px-2 py-1 focus:border-teal-600 focus:outline-none disabled:bg-slate-50"
+                        className="w-full min-w-48 rounded-md border border-neutral-300 px-2 py-1 focus:border-primary-600 focus:outline-none disabled:bg-neutral-50"
                       />
                     </td>
                     <td className="px-4 py-2">
@@ -256,7 +256,7 @@ export function MarkSheetForm({ sheet, onSaved }: MarkSheetFormProps) {
                   </tr>
                   {historyFor === student.id && (
                     <tr>
-                      <td colSpan={4} className="bg-slate-50 px-4 py-3">
+                      <td colSpan={4} className="bg-neutral-50 px-4 py-3">
                         <RecordHistory
                           path={`/results/history?section_id=${sheet.section.id}&subject_id=${sheet.subject.id}&exam_period_id=${sheet.exam_period.id}&student_id=${student.id}`}
                           describe={describe}
@@ -277,7 +277,7 @@ export function MarkSheetForm({ sheet, onSaved }: MarkSheetFormProps) {
 
       <ErrorBanner message={save.error ?? otherErrors[0]?.[1][0] ?? null} />
       {done && (
-        <p role="status" className="text-sm font-medium text-teal-800">
+        <p role="status" className="text-sm font-medium text-primary-800">
           {t('marks.saved')}
         </p>
       )}

@@ -24,7 +24,7 @@ export function AccountActions({ account, busy, onToggleActive, onDelete }: Acco
         onClick={() => onToggleActive(account)}
         disabled={busy}
         aria-label={t(account.is_active ? 'common.deactivateAria' : 'common.reactivateAria', { name: account.name })}
-        className="rounded-md px-2 py-1 text-sm font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-60"
+        className="rounded-md px-2 py-1 text-sm font-medium text-neutral-700 hover:bg-neutral-100 disabled:opacity-60"
       >
         {t(account.is_active ? 'common.deactivate' : 'common.reactivate')}
       </button>

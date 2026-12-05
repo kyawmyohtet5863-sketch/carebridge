@@ -75,6 +75,15 @@ Planning report v1.1, section 5 (`src/features/corrections/`):
 - Rows with past changes have a **History** link listing every change, newest first.
 - **Not assessed** on the mark sheet records that a student did not take the assessment. It clears the mark: zero is a score, and an empty mark means nothing recorded yet. Reports and the parent view show "Not assessed".
 
+## Design tokens
+
+Colours, fonts, type sizes, spacing and radius come from [design/tokens.json](../design/tokens.json), shared with the Flutter client ([design/README.md](../design/README.md)).
+
+- `npm run tokens` writes `src/styles/tokens.css` (a Tailwind `@theme`). Never edit that file by hand.
+- Use colour roles: `bg-primary-700`, `text-neutral-600`, `border-danger-300`, `bg-warning-50`. Tailwind's default palette (`teal`, `slate`, ...) is switched off, so those classes produce nothing.
+- `src/tests/designTokens.test.ts` fails when the CSS is out of date, when a class names a colour that is not a token, or when text and its background do not reach WCAG AA contrast (4.5:1).
+- The header shows `public/logo-placeholder.svg`, a placeholder until the approved logo exists.
+
 ## Language (English and Myanmar)
 
 Planning report v1.1, section 7. No i18n library: `src/i18n/` holds typed message tables.
@@ -84,7 +93,7 @@ Planning report v1.1, section 7. No i18n library: `src/i18n/` holds typed messag
 - **Errors:** show them with `errorMessage` / `fieldErrorMessages` from `src/i18n/errors.ts`. English uses the server's message; Myanmar translates the `code` / `error_codes` and falls back to the server's message.
 - **Not translated:** anything people wrote (names, comments, reasons, marks).
 - **Dates:** `formatDate` uses the reader's language with Western digits.
-- **Fonts:** Myanmar needs a Unicode font on the device (Noto Sans Myanmar, Myanmar Text, Myanmar Sangam MN, Padauk) and taller lines; see `src/index.css`. Zawgyi is not supported.
+- **Fonts:** Myanmar needs a Unicode font on the device (Noto Sans Myanmar, Myanmar Text, Myanmar Sangam MN, Padauk) and taller lines; both come from the design tokens. Zawgyi is not supported.
 - **Labels the API sends with a code** (capabilities, verification methods, report statuses): translate the code with `codeLabel` from `src/i18n/labels.ts`. An unknown code shows the server's English label.
 - **Sentences with a link or bold text inside:** `interpolate(t('key'), { link: <Link …/> })` keeps each language's word order.
 - **Translated:** every page. Interface text for the Administration and teacher panels is in `en.staff.ts` / `my.staff.ts`.

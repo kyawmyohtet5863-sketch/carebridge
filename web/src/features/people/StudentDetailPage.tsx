@@ -33,7 +33,7 @@ export function StudentDetailPage() {
     return (
       <section className="space-y-4">
         <ErrorBanner message={student.status === 404 ? t('student.notFound') : student.error} />
-        <Link to="/admin/students" className="text-teal-700 underline">
+        <Link to="/admin/students" className="text-primary-700 underline">
           {t('student.backToList')}
         </Link>
       </section>
@@ -56,21 +56,21 @@ export function StudentDetailPage() {
   return (
     <section className="space-y-8">
       <div>
-        <Link to="/admin/students" className="text-sm text-teal-700 hover:underline">
+        <Link to="/admin/students" className="text-sm text-primary-700 hover:underline">
           {t('student.back')}
         </Link>
         <div className="mt-2 flex flex-wrap items-center gap-3">
-          <h1 className="text-2xl font-semibold text-slate-900">{current.name}</h1>
+          <h1 className="text-2xl font-semibold text-neutral-900">{current.name}</h1>
           <StatusBadge active={current.is_active} />
         </div>
-        <p className="mt-1 text-slate-600">
+        <p className="mt-1 text-neutral-600">
           <span className="font-mono">{current.student_number}</span>
           {current.date_of_birth && <> · {t('student.born', { date: current.date_of_birth })}</>}
         </p>
       </div>
 
-      <div className="space-y-4 rounded-lg border border-slate-200 bg-white p-4">
-        <h2 className="font-medium text-slate-900">{t('student.enrollment')}</h2>
+      <div className="space-y-4 rounded-lg border border-neutral-200 bg-white p-4">
+        <h2 className="font-medium text-neutral-900">{t('student.enrollment')}</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <SelectField
             label={t('common.section')}
@@ -91,7 +91,7 @@ export function StudentDetailPage() {
               type="button"
               onClick={() => patch({ is_active: !current.is_active })}
               disabled={update.submitting}
-              className="rounded-md border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-60"
+              className="rounded-md border border-neutral-300 px-4 py-2 text-sm font-medium text-neutral-700 hover:bg-neutral-100 disabled:opacity-60"
             >
               {t(current.is_active ? 'common.deactivate' : 'common.reactivate')}
             </button>
@@ -150,31 +150,31 @@ function GuardianLinks({
 
   return (
     <div className="space-y-4">
-      <h2 className="text-lg font-medium text-slate-900">{t('links.title')}</h2>
-      <p className="text-sm text-slate-600">{t('links.intro')}</p>
+      <h2 className="text-lg font-medium text-neutral-900">{t('links.title')}</h2>
+      <p className="text-sm text-neutral-600">{t('links.intro')}</p>
 
       <ErrorBanner message={links.error ?? revoke.error} />
       {links.loading ? (
-        <p role="status" className="text-slate-600">
+        <p role="status" className="text-neutral-600">
           {t('common.loading')}
         </p>
       ) : current.length === 0 ? (
-        <p className="text-slate-600">{t('links.none')}</p>
+        <p className="text-neutral-600">{t('links.none')}</p>
       ) : (
-        <ul className="divide-y divide-slate-100 rounded-lg border border-slate-200 bg-white">
+        <ul className="divide-y divide-neutral-100 rounded-lg border border-neutral-200 bg-white">
           {current.map((l) => (
             <li key={l.id} className="space-y-2 px-4 py-3">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
-                  <p className="font-medium text-slate-900">
+                  <p className="font-medium text-neutral-900">
                     {l.guardian.name}
-                    {l.relationship && <span className="font-normal text-slate-600"> · {l.relationship}</span>}
+                    {l.relationship && <span className="font-normal text-neutral-600"> · {l.relationship}</span>}
                   </p>
-                  <p className="text-sm text-slate-600">
+                  <p className="text-sm text-neutral-600">
                     {l.guardian.email}
                     {l.guardian.phone && ` · ${l.guardian.phone}`}
                   </p>
-                  <p className="text-sm text-slate-600">
+                  <p className="text-sm text-neutral-600">
                     {codeLabel(t, 'verification.', l.verification_method, l.verification_method_label)}
                     {l.verified_by && t('links.verifiedBy', { name: l.verified_by })}
                     {l.verified_at && t('links.on', { date: formatDate(l.verified_at) })}
@@ -186,7 +186,7 @@ function GuardianLinks({
                     type="button"
                     onClick={() => setRevoking({ guardianId: l.guardian.id, reason: '' })}
                     aria-label={t('links.removeAria', { name: l.guardian.name })}
-                    className="rounded-md px-2 py-1 text-sm font-medium text-red-700 hover:bg-red-50"
+                    className="rounded-md px-2 py-1 text-sm font-medium text-danger-700 hover:bg-danger-50"
                   >
                     {t('common.remove')}
                   </button>
@@ -206,11 +206,11 @@ function GuardianLinks({
                   <button
                     type="submit"
                     disabled={revoke.submitting}
-                    className="rounded-md border border-red-300 px-3 py-2 text-sm font-medium text-red-800 hover:bg-red-50 disabled:opacity-60"
+                    className="rounded-md border border-danger-300 px-3 py-2 text-sm font-medium text-danger-800 hover:bg-danger-50 disabled:opacity-60"
                   >
                     {t('links.removeGuardian')}
                   </button>
-                  <button type="button" onClick={() => setRevoking(null)} className="px-2 py-2 text-sm text-slate-600">
+                  <button type="button" onClick={() => setRevoking(null)} className="px-2 py-2 text-sm text-neutral-600">
                     {t('common.cancel')}
                   </button>
                 </form>
@@ -221,11 +221,11 @@ function GuardianLinks({
       )}
 
       {past.length > 0 && (
-        <details className="rounded-lg border border-slate-200 bg-white px-4 py-3">
-          <summary className="cursor-pointer text-sm font-medium text-slate-700">
+        <details className="rounded-lg border border-neutral-200 bg-white px-4 py-3">
+          <summary className="cursor-pointer text-sm font-medium text-neutral-700">
             {t('links.past', { count: past.length })}
           </summary>
-          <ul className="mt-2 space-y-2 text-sm text-slate-600">
+          <ul className="mt-2 space-y-2 text-sm text-neutral-600">
             {past.map((l) => (
               <li key={l.id}>
                 {l.guardian.name}
@@ -244,10 +244,10 @@ function GuardianLinks({
       {canLinkDirectly ? (
         <DirectLinkForm student={student} linked={current} onLinked={reload} />
       ) : (
-        <p className="text-sm text-slate-600">
+        <p className="text-sm text-neutral-600">
           {interpolate(t('links.viaRequests'), {
             link: (
-              <Link to="/admin/link-requests" className="text-teal-700 underline">
+              <Link to="/admin/link-requests" className="text-primary-700 underline">
                 {t('nav.linkRequests')}
               </Link>
             ),
@@ -284,8 +284,8 @@ function DirectLinkForm({ student, linked, onLinked }: { student: Student; linke
   }
 
   return (
-    <form onSubmit={handleLink} className="space-y-4 rounded-lg border border-slate-200 bg-white p-4">
-      <h3 className="font-medium text-slate-900">{t('links.direct')}</h3>
+    <form onSubmit={handleLink} className="space-y-4 rounded-lg border border-neutral-200 bg-white p-4">
+      <h3 className="font-medium text-neutral-900">{t('links.direct')}</h3>
       <div className="grid gap-4 sm:grid-cols-3">
         <SelectField
           label={t('links.guardian')}
