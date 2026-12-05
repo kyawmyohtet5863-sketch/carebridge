@@ -21,6 +21,7 @@ cp .env.example .env
 composer install
 php artisan key:generate
 docker compose up -d database   # from the repository root
+docker compose up -d pdf        # PDF service for report exports (optional)
 php artisan migrate --seed      # creates tables and synthetic demo data
 php artisan serve               # http://localhost:8000
 php artisan test                # runs on in-memory SQLite, no database needed
@@ -117,12 +118,14 @@ Four roles ([planning report v1.1](../docs/PANELS_AND_PERMISSIONS_PLAN.md), sect
 | PUT | `/api/v1/monthly-reports/{uuid}/comment` | Administrator, or teacher assigned to the report's section |
 | POST | `/api/v1/monthly-reports/{uuid}/submit` | Administrator, or teacher assigned to the report's section |
 | POST | `/api/v1/monthly-reports/{uuid}/return`, `.../publish` | Administrator |
+| GET | `/api/v1/monthly-reports/{uuid}/pdf?revision=&lang=` | Anyone who may see the report (published versions only) |
 | POST | `/api/v1/monthly-reports/{uuid}/reopen` | Administrator with `reports.review` (`{ reason }`; a published report, for correction) |
 | GET | `/api/v1/my/children` | Guardian (own verified children) |
 | GET, POST | `/api/v1/my/link-requests` | Guardian (`{ student_number, student_name, date_of_birth?, relationship, note? }`; 10 per minute) |
 | POST | `/api/v1/my/link-requests/{uuid}/withdraw` | Guardian (own pending request) |
 | GET | `/api/v1/my/children/{uuid}/reports` | Guardian (published reports only) |
 | GET | `/api/v1/my/children/{uuid}/reports/{report-uuid}?revision=` | Guardian (the latest published snapshot, or an earlier one) |
+| GET | `/api/v1/my/children/{uuid}/reports/{report-uuid}/pdf?revision=&lang=` | Guardian (that version as a PDF) |
 | GET | `/api/v1/my/children/{uuid}/attendance?month=YYYY-MM` | Guardian (day-by-day status, no teacher remarks) |
 
 Rules:
@@ -166,6 +169,14 @@ Record corrections ([planning report v1.1](../docs/PANELS_AND_PERMISSIONS_PLAN.m
 - Changing or removing a value last saved on an earlier school day (in `SCHOOL_TIMEZONE`) is a correction and needs `reason` (max 500), otherwise `422` with code `correction_reason_required`. Rows show this as `needs_reason`. Same-day fixes and first entries need no reason.
 - Every change is kept in `record_changes` (rows are only ever added): old and new values, reason, who and when. `has_history` on a row says there is some; `.../history` lists it, newest first. A student not enrolled in the section is a `404`.
 - Resaving unchanged values writes no history. Clients should send only the rows the user changed, so other people's changes to other rows are never overwritten.
+
+Report PDFs ([ReportPdf](app/Services/ReportPdf.php), planning report v1.1, sections 5, 7 and 9):
+
+- Only published versions (`report_publications` snapshots) are exported, with exactly the access of the screen: a guardian's own children, staff who may see the report. Drafts and submitted reports never leave as files.
+- Labels follow `?lang=en|my`, else the account's language, else the school default. Names, marks and comments are printed as written. A corrected version and an earlier version say so, as on screen.
+- The page ([reports/pdf.blade.php](resources/views/reports/pdf.blade.php)) is rendered by **Gotenberg** (Chromium), which shapes Myanmar correctly; Noto Sans Myanmar is sent with it and embedded ([resources/fonts](resources/fonts/README.md), OFL). Set `GOTENBERG_URL` (default `http://127.0.0.1:3000`). Keep the service private: JavaScript is off and it only loads the files it is sent.
+- If the service fails, the API answers `503` with code `pdf_unavailable`; the report is still readable and printable on screen. Every export is audited as `report_publication.exported`. Responses are `Cache-Control: private, no-store`.
+- Tests fake the service (`Http::fake`), so `php artisan test` needs no Docker.
 
 Parent portal rules ([ParentPortalController](app/Http/Controllers/Api/V1/ParentPortalController.php)):
 

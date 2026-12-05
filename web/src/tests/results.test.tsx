@@ -279,6 +279,8 @@ describe('monthly reports', () => {
     expect(screen.getByText('Not entered')).toBeInTheDocument()
     expect(screen.getByText(/marks are needed for: English/)).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Submit for approval' })).not.toBeInTheDocument()
+    // Never published: nothing to download.
+    expect(screen.queryByRole('button', { name: 'Download PDF' })).not.toBeInTheDocument()
   })
 
   it('shows a not-assessed subject as recorded, not missing', async () => {
@@ -441,6 +443,8 @@ describe('administrator review', () => {
 
     expect(await screen.findByText('Correction: Wrong mark')).toBeInTheDocument()
     expect(screen.getAllByText(/^Correction:/)).toHaveLength(1)
+    // Published versions can be downloaded.
+    expect(screen.getByRole('button', { name: 'Download PDF' })).toBeInTheDocument()
   })
 
   it('requires a reason to return a report', async () => {

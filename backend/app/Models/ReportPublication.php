@@ -28,6 +28,25 @@ class ReportPublication extends Model
         return $this->belongsTo(MonthlyReport::class, 'monthly_report_id');
     }
 
+    /**
+     * The snapshot in its current shape: versions published before a field
+     * existed get its default, so readers (family view, PDF) need no checks.
+     *
+     * @return array<string, mixed>
+     */
+    public function presentedSnapshot(): array
+    {
+        $snapshot = $this->snapshot;
+
+        return [
+            ...$snapshot,
+            // Published before "not assessed" existed.
+            'subjects' => array_map(fn (array $row) => ['not_assessed' => false, ...$row], $snapshot['subjects'] ?? []),
+            // Published before corrections existed.
+            'correction' => $snapshot['correction'] ?? null,
+        ];
+    }
+
     /** @return BelongsTo<self, $this> */
     public function supersedes(): BelongsTo
     {

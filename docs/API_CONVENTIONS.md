@@ -63,6 +63,7 @@ Some errors replace the status code with their own:
 | Status | `code` | Extra fields |
 | --- | --- | --- |
 | 409 | `record_changed` | `conflicts`: the rows someone else saved since they were loaded (`student_id`, `name`, `current`, `version`, `changed_by`, `changed_at`) |
+| 503 | `pdf_unavailable` | none: the PDF service could not make the file; the report can still be read on screen |
 
 Bulk attendance and mark saves send each record's `version` as loaded; a stale version gives `record_changed` and saves nothing (see the [backend README](../backend/README.md)).
 
