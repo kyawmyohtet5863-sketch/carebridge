@@ -73,6 +73,16 @@ export function ParentHomePage() {
                 >
                   {t('parent.attendance')}
                 </Link>
+                {/* The portfolio is for current students (PortfolioService). */}
+                {child.is_active && (
+                  <Link
+                    to={`/parent/children/${child.id}/portfolio`}
+                    aria-label={t('parent.portfolioFor', { name: child.name })}
+                    className="rounded-md px-3 py-1.5 text-sm font-medium text-primary-800 hover:bg-primary-50"
+                  >
+                    {t('portfolio.title')}
+                  </Link>
+                )}
               </div>
             </li>
           ))}

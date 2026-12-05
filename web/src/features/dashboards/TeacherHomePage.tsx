@@ -15,10 +15,18 @@ export function TeacherHomePage() {
 
   return (
     <section className="space-y-6 py-10">
-      <div>
-        <p className="text-sm font-medium text-primary-700">{t('role.teacher')}</p>
-        <h1 className="mt-1 text-2xl font-semibold text-neutral-900">{t('teacher.title')}</h1>
-        <p className="mt-2 text-neutral-600">{t('common.welcome', { name: user?.name ?? '' })}</p>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="text-sm font-medium text-primary-700">{t('role.teacher')}</p>
+          <h1 className="mt-1 text-2xl font-semibold text-neutral-900">{t('teacher.title')}</h1>
+          <p className="mt-2 text-neutral-600">{t('common.welcome', { name: user?.name ?? '' })}</p>
+        </div>
+        <Link
+          to="/teacher/portfolio"
+          className="rounded-md border border-primary-700 px-3 py-1.5 text-sm font-medium text-primary-800 hover:bg-primary-50"
+        >
+          {t('portfolio.title')}
+        </Link>
       </div>
 
       <ErrorBanner message={assignments.error} />

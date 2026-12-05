@@ -57,11 +57,16 @@ npm run dev            # http://localhost:5173
 | `/teacher/results/:sectionId/:subjectId` | Teacher | Enter marks and subject comments for an exam period |
 | `/teacher/sections/:sectionId/reports` | Teacher | Monthly report progress for every student in the section |
 | `/teacher/reports/:id` | Teacher | A report: general comment and submit for approval |
+| `/teacher/portfolio` | Teacher | Growth portfolio: the students they teach, by section |
+| `/teacher/portfolio/:studentId` | Teacher | A student's growth portfolio (see below) |
 | `/parent` | Parent / guardian | My children: verified children with their class and report count |
 | `/parent/add-child` | Parent / guardian | Ask the school to link a child; see and withdraw requests |
 | `/parent/children/:id/reports` | Parent / guardian | Published reports, newest first |
 | `/parent/children/:id/reports/:reportId` | Parent / guardian | A published report, printable; a corrected one says why and links to the earlier version (`?revision=`) |
 | `/parent/children/:id/attendance` | Parent / guardian | Attendance for one month at a time |
+| `/parent/children/:id/portfolio` | Parent / guardian | A child's growth portfolio: entries shared with them, and their own drafts |
+
+The growth portfolio page is the same for teachers and families. New entries are private drafts; the author can change, share (choosing people from the student's verified guardians and current teachers, after confirming the student agreed), change who can see, withdraw, or delete a draft that was never shared. Changing a shared entry asks for a reason its readers will see. Readers see entries shared with them, read-only.
 
 In the Administration panel, menus, pages, and section pickers follow the `access` returned by `GET /me` (`useAccess`, `RequireAccess`): a Sub-admin only sees what was granted. **Verifier** means the Main Admin, or a Sub-admin with `guardian_links.verify` for that section. Route guards only control which screens appear. The Laravel API checks every request, so they are not a security boundary.
 
