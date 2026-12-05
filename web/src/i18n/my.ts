@@ -58,6 +58,7 @@ export const my: Partial<Record<MessageKey, string>> = {
   'error.conflict': 'မှတ်တမ်း ပြောင်းလဲသွားခြင်း သို့မဟုတ် အသုံးပြုနေခြင်းကြောင့် ယခု ပြုလုပ်၍ မရပါ။',
   'error.validation_failed': 'အမှားပြထားသော အကွက်များကို စစ်ဆေးပါ။',
   'error.too_many_requests': 'ကြိုးစားမှု များလွန်းနေပါသည်။ တစ်မိနစ်ခန့် စောင့်ပြီး ထပ်ကြိုးစားပါ။',
+  'error.pdf_unavailable': 'ယခု PDF ဖန်တီး၍ မရပါ။ နောက်မှ ထပ်ကြိုးစားပါ သို့မဟုတ် အစီရင်ခံစာကို ပုံနှိပ်ပါ။',
   'error.server_error': 'ဆာဗာတွင် အမှားတစ်ခု ဖြစ်ပေါ်ခဲ့သည်။ နောက်မှ ထပ်ကြိုးစားပါ။',
   'validation.required': 'ဤအကွက်ကို ဖြည့်ရန် လိုအပ်ပါသည်။',
   'validation.in': 'ရွေးချယ်စရာများထဲမှ တစ်ခုကို ရွေးပါ။',
@@ -134,6 +135,8 @@ export const my: Partial<Record<MessageKey, string>> = {
 
   'report.allReports': '← အစီရင်ခံစာ အားလုံး',
   'report.print': 'ပုံနှိပ်ရန်',
+  'report.downloadPdf': 'PDF ဒေါင်းလုဒ်ရယူရန်',
+  'report.downloadingPdf': 'PDF ပြင်ဆင်နေသည်…',
   'report.notFound': 'အစီရင်ခံစာ မတွေ့ပါ။',
   'report.kicker': 'လစဉ် အစီရင်ခံစာ · {period}',
   'report.studentNumber': 'ကျောင်းသားအမှတ် {number}',

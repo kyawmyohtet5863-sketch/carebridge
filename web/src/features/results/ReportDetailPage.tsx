@@ -1,5 +1,6 @@
 import { type FormEvent, useState } from 'react'
 import { Link, useParams } from 'react-router'
+import { DownloadPdfButton } from '../../components/DownloadPdfButton'
 import { ErrorBanner, PrimaryButton } from '../../components/Form'
 import { useApiAction } from '../../hooks/useApiAction'
 import { useResource } from '../../hooks/useResource'
@@ -99,7 +100,11 @@ function ReportView({ report, reload }: { report: ReportDetail; reload: () => Pr
           <h1 className="mt-1 text-2xl font-semibold text-neutral-900">{report.student.name}</h1>
           <p className="font-mono text-xs text-neutral-500">{report.student.student_number}</p>
         </div>
-        <ReportStatusBadge status={report.status} />
+        <div className="flex flex-wrap items-start gap-3">
+          {/* Only published versions are exported: the latest one, whatever is being edited now. */}
+          {report.publications.length > 0 && <DownloadPdfButton path={`${base}/pdf`} />}
+          <ReportStatusBadge status={report.status} />
+        </div>
       </div>
 
       {correcting && (

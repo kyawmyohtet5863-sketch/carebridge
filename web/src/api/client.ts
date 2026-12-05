@@ -64,18 +64,44 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
   // 204 No Content (e.g. logout) has no body.
   const payload = response.status === 204 ? null : await response.json().catch(() => null)
 
-  if (!response.ok) {
-    if (response.status === 401 && options.token) unauthorizedHandler?.()
-
-    throw new ApiError(
-      response.status,
-      payload?.message ?? `Request failed with status ${response.status}`,
-      payload?.errors ?? {},
-      payload?.code ?? null,
-      payload?.error_codes ?? {},
-      payload && typeof payload === 'object' ? payload : {},
-    )
-  }
+  if (!response.ok) throw failure(response, payload, options.token)
 
   return payload as T
+}
+
+/**
+ * Downloads a file (e.g. a report PDF) with the user's token. Errors come
+ * back as JSON like every other request and throw the same ApiError.
+ */
+export async function apiDownload(path: string, token: string | null): Promise<{ blob: Blob; filename: string | null }> {
+  const headers: Record<string, string> = { Accept: 'application/pdf, application/json' }
+  if (token) headers.Authorization = `Bearer ${token}`
+
+  const response = await fetch(`${API_URL}${path}`, { headers })
+  if (!response.ok) throw failure(response, await response.json().catch(() => null), token)
+
+  const disposition = response.headers.get('Content-Disposition') ?? ''
+  const filename = /filename="([^"]+)"/.exec(disposition)?.[1] ?? null
+  return { blob: await response.blob(), filename }
+}
+
+/** The `{ message, code, errors, error_codes }` error body (docs/API_CONVENTIONS.md). */
+interface ErrorBody {
+  message?: string
+  code?: string
+  errors?: Record<string, string[]>
+  error_codes?: Record<string, string[]>
+}
+
+function failure(response: Response, payload: ErrorBody | null, token?: string | null): ApiError {
+  if (response.status === 401 && token) unauthorizedHandler?.()
+
+  return new ApiError(
+    response.status,
+    payload?.message ?? `Request failed with status ${response.status}`,
+    payload?.errors ?? {},
+    payload?.code ?? null,
+    payload?.error_codes ?? {},
+    payload && typeof payload === 'object' ? { ...payload } : {},
+  )
 }
