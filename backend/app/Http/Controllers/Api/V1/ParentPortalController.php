@@ -82,17 +82,25 @@ class ParentPortalController extends Controller
         ]);
     }
 
-    /** GET /my/children/{student}/reports/{report}: the latest published version. */
+    /**
+     * GET /my/children/{student}/reports/{report}?revision=1
+     * The latest published version, or an earlier one by revision number.
+     * A corrected version says what it replaces and why.
+     */
     public function report(Request $request, string $student, string $report): JsonResponse
     {
         $child = $this->child($request, $student);
+        $request->validate(['revision' => ['sometimes', 'integer', 'min:1']]);
 
         $monthly = MonthlyReport::query()
             ->visibleToGuardians()
             ->where('student_id', $child->id)
             ->where('public_id', $report)
             ->first();
-        $publication = $monthly?->publications()->orderByDesc('revision')->first();
+        $publication = $monthly?->publications()
+            ->when($request->has('revision'), fn ($q) => $q->where('revision', $request->integer('revision')))
+            ->orderByDesc('revision')
+            ->first();
 
         if (! $publication) {
             abort(404, 'Report not found.');
@@ -107,11 +115,15 @@ class ParentPortalController extends Controller
                     fn (array $row) => ['not_assessed' => false, ...$row],
                     $publication->snapshot['subjects'] ?? [],
                 ),
+                // Snapshots published before corrections existed lack it.
+                'correction' => $publication->snapshot['correction'] ?? null,
                 // Earlier versions exist when a report was corrected and published again.
+                'latest_revision' => $monthly->publications()->max('revision'),
                 'revisions' => $monthly->publications()->orderByDesc('revision')->get()
                     ->map(fn (ReportPublication $p) => [
                         'revision' => $p->revision,
                         'published_at' => $p->published_at->toIso8601String(),
+                        'correction_reason' => $p->correction_reason,
                     ])->values(),
             ],
         ]);

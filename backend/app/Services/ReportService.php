@@ -27,6 +27,10 @@ use Illuminate\Validation\ValidationException;
  * - A returned report can be corrected and submitted again.
  * - Publishing stores a snapshot, so the published version can always be
  *   reproduced exactly.
+ * - A published report is never changed. Administrators with `reports.review`
+ *   reopen it for correction with a reason; once corrected, submitted and
+ *   published again, the new version supersedes the old one and carries the
+ *   reason (planning report v1.1, section 5).
  */
 class ReportService
 {
@@ -192,7 +196,12 @@ class ReportService
     {
         DB::transaction(function () use ($user, $report, $reason) {
             $report = $this->lock($report);
-            $this->assertTransition($report, ReportStatus::Returned);
+            // A published report is reopened instead: see reopen().
+            if ($report->status !== ReportStatus::Submitted) {
+                throw ValidationException::withMessages([
+                    'report' => ["A {$report->status->value} report cannot be returned."],
+                ]);
+            }
 
             $report->status = ReportStatus::Returned;
             $report->returned_by = $user->id;
@@ -203,24 +212,56 @@ class ReportService
         });
     }
 
+    /**
+     * Reopen a published report for correction. Teachers can then change its
+     * marks and comments and submit it again. Families keep seeing the
+     * published version until the correction is published.
+     */
+    public function reopen(User $user, MonthlyReport $report, string $reason): void
+    {
+        DB::transaction(function () use ($user, $report, $reason) {
+            $report = $this->lock($report);
+            if ($report->status !== ReportStatus::Published) {
+                throw ValidationException::withMessages([
+                    'report' => ['Only a published report can be reopened for correction.'],
+                ]);
+            }
+
+            $report->status = ReportStatus::Returned;
+            $report->returned_by = $user->id;
+            $report->returned_at = now();
+            $report->return_reason = $reason;
+            $report->correction_reason = $reason;
+            $report->save();
+            $this->audit->updated('monthly_report', $report, 'reopened');
+        });
+    }
+
     public function publish(User $user, MonthlyReport $report): void
     {
         DB::transaction(function () use ($user, $report) {
             $report = $this->lock($report);
             $this->assertTransition($report, ReportStatus::Published);
 
+            // A report published before is being corrected: link the versions.
+            $previous = $report->publications()->orderByDesc('revision')->first();
+            $correctionReason = $previous ? $report->correction_reason : null;
+
             $report->status = ReportStatus::Published;
             $report->revision++;
             $report->published_by = $user->id;
             $report->published_at = now();
+            $report->correction_reason = null;
             $report->save();
 
             $publication = ReportPublication::create([
                 'monthly_report_id' => $report->id,
                 'revision' => $report->revision,
+                'supersedes_id' => $previous?->id,
+                'correction_reason' => $correctionReason,
                 'published_by' => $user->id,
                 'published_at' => $report->published_at,
-                'snapshot' => $this->snapshot($report, $user),
+                'snapshot' => $this->snapshot($report, $user, $previous, $correctionReason),
             ]);
 
             $this->audit->updated('monthly_report', $report, 'published');
@@ -233,7 +274,7 @@ class ReportService
      *
      * @return array<string, mixed>
      */
-    public function snapshot(MonthlyReport $report, User $publisher): array
+    public function snapshot(MonthlyReport $report, User $publisher, ?ReportPublication $supersedes = null, ?string $correctionReason = null): array
     {
         $section = $report->section;
         $period = $report->examPeriod;
@@ -268,6 +309,12 @@ class ReportService
             ], $this->subjectRows($report)),
             'general_comment' => $general?->body,
             'attendance' => $this->attendance($report),
+            // Set when this version corrects an earlier one; families see why.
+            'correction' => $supersedes ? [
+                'reason' => $correctionReason,
+                'replaces_revision' => $supersedes->revision,
+                'replaces_published_at' => $supersedes->published_at->toIso8601String(),
+            ] : null,
         ];
     }
 

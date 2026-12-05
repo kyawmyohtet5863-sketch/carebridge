@@ -369,6 +369,15 @@ export const enStaff = {
   'review.returnTitle': 'Return to teachers',
   'review.returnHint': 'What needs to be corrected?',
   'review.returnButton': 'Return for correction',
+  'review.correcting': 'Correcting published version {revision}',
+  'review.correctingText':
+    'Families still see version {revision} until the correction is published. Then they see the corrected version with this reason.',
+  'review.reopenTitle': 'Correct this published report',
+  'review.reopenHelp':
+    'The report goes back to the teachers. Families keep seeing the published version until the correction is published.',
+  'review.reopenHint': 'What is wrong? Families will see this reason with the corrected version.',
+  'review.reopenButton': 'Reopen for correction',
+  'review.correctionReason': 'Correction: {reason}',
   'review.history': 'History',
   'review.submittedBy': 'Submitted by {name} on {date}',
   'review.returnedOn': 'Returned by {name} on {date}',

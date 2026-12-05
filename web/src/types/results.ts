@@ -99,7 +99,9 @@ export interface ReportDetail {
   return_reason: string | null
   published_by: string | null
   published_at: string | null
-  publications: { revision: number; published_at: string; published_by: string }[]
+  /** Set while a published report is reopened for correction. */
+  correction_reason: string | null
+  publications: { revision: number; published_at: string; published_by: string; correction_reason: string | null }[]
   /** What the signed-in user may do now. The server checks again on every action. */
-  can: { edit: boolean; submit: boolean; return: boolean; publish: boolean }
+  can: { edit: boolean; submit: boolean; return: boolean; reopen: boolean; publish: boolean }
 }
