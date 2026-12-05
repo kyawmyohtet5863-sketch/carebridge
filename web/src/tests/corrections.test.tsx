@@ -42,6 +42,7 @@ const markRow = (id: string, name: string, overrides: Partial<MarkSheetStudent> 
   student_number: id.toUpperCase(),
   name,
   mark: null,
+  not_assessed: false,
   comment: null,
   entered_by: null,
   report_status: null,
@@ -172,7 +173,7 @@ describe('record corrections', () => {
         subject_id: 1,
         exam_period_id: 5,
         reason: 'Marked the wrong paper',
-        records: [{ student_id: 's-1', mark: 65, comment: null, version: 'v1' }],
+        records: [{ student_id: 's-1', mark: 65, not_assessed: false, comment: null, version: 'v1' }],
       },
     ])
   })

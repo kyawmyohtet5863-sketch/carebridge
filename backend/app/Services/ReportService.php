@@ -20,7 +20,8 @@ use Illuminate\Validation\ValidationException;
 /**
  * The monthly report workflow:
  * - Teachers of the section (or administrators with `assessments.edit`) submit
- *   a report once every subject taught in the section has a mark.
+ *   a report once every subject taught in the section has a mark, or is
+ *   recorded as not assessed.
  * - Administrators with `reports.publish` publish a submitted report; those
  *   with `reports.review` return it with a reason.
  * - A returned report can be corrected and submitted again.
@@ -71,8 +72,8 @@ class ReportService
     }
 
     /**
-     * Subjects taught in the section (active assignments): each needs a mark
-     * before the report can be submitted.
+     * Subjects taught in the section (active assignments): each needs a mark,
+     * or to be recorded as not assessed, before the report can be submitted.
      *
      * @return Collection<int, Subject>
      */
@@ -114,7 +115,8 @@ class ReportService
 
             return [
                 'subject' => ['id' => $subject->id, 'code' => $subject->code, 'name' => $subject->name],
-                'mark' => $result ? (float) $result->mark : null,
+                'mark' => $result?->markValue(),
+                'not_assessed' => (bool) $result?->not_assessed,
                 'max_mark' => $result ? (float) $result->max_mark : $periodMax,
                 'entered_by' => $result?->enteredBy->name,
                 'comment' => $comment?->body,
@@ -128,7 +130,7 @@ class ReportService
         return $report->comments()->with('author')->whereNull('subject_id')->first();
     }
 
-    /** @return list<string> names of required subjects without a mark */
+    /** @return list<string> names of required subjects with nothing recorded (no mark, not marked as not assessed) */
     public function missingSubjects(MonthlyReport $report): array
     {
         $marked = AssessmentResult::query()
@@ -260,6 +262,7 @@ class ReportService
                 'code' => $row['subject']['code'],
                 'name' => $row['subject']['name'],
                 'mark' => $row['mark'],
+                'not_assessed' => $row['not_assessed'],
                 'max_mark' => $row['max_mark'],
                 'comment' => $row['comment'],
             ], $this->subjectRows($report)),

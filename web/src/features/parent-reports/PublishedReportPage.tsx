@@ -73,7 +73,15 @@ export function PublishedReportPage() {
                   <th scope="row" className="py-2 pr-4 font-medium text-slate-900">
                     {s.name}
                   </th>
-                  <td className="py-2 pr-4 text-slate-800">{s.mark === null ? '—' : `${s.mark} / ${s.max_mark}`}</td>
+                  <td className="py-2 pr-4 text-slate-800">
+                    {s.not_assessed ? (
+                      <span className="text-slate-600 italic">{t('report.notAssessed')}</span>
+                    ) : s.mark === null ? (
+                      '—'
+                    ) : (
+                      `${s.mark} / ${s.max_mark}`
+                    )}
+                  </td>
                   <td className="py-2 text-slate-800">{s.comment ?? '—'}</td>
                 </tr>
               ))}

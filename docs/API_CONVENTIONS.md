@@ -56,7 +56,7 @@ Every error response carries a stable `code` so clients can show the message in 
 | 429 | `too_many_requests` |
 | Other | `server_error` |
 
-A `422` also carries `error_codes`: for each field, one code per failed rule, named after the Laravel rule in snake case (`required`, `max`, `date`, `in`, ...). Custom rule classes give `invalid`. Some errors have their own code, for example `auth.failed` for wrong sign-in details, or `correction_reason_required` on `reason` when a save corrects a value from an earlier day.
+A `422` also carries `error_codes`: for each field, one code per failed rule, named after the Laravel rule in snake case (`required`, `max`, `date`, `in`, ...). Custom rule classes give `invalid`. Some errors have their own code, for example `auth.failed` for wrong sign-in details, `correction_reason_required` on `reason` when a save corrects a value from an earlier day, or `not_assessed_with_mark` when a record is both not assessed and marked.
 
 Some errors replace the status code with their own:
 
