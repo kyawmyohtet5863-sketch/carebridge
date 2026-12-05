@@ -19,6 +19,7 @@ import { ParentHomePage } from '../features/parent-reports/ParentHomePage'
 import { PublishedReportPage } from '../features/parent-reports/PublishedReportPage'
 import { PortfolioStudentsPage } from '../features/portfolio/PortfolioStudentsPage'
 import { StudentPortfolioPage } from '../features/portfolio/StudentPortfolioPage'
+import { SupportGoalsPage } from '../features/support/SupportGoalsPage'
 import { LinkRequestDetailPage } from '../features/guardian-links/LinkRequestDetailPage'
 import { LinkRequestsPage } from '../features/guardian-links/LinkRequestsPage'
 import { GuardiansPage } from '../features/people/GuardiansPage'
@@ -218,6 +219,10 @@ export function AppRoutes() {
             path="portfolio/:studentId"
             element={<StudentPortfolioPage backTo="/teacher/portfolio" backLabel="portfolio.allStudents" />}
           />
+          <Route
+            path="support/:studentId"
+            element={<SupportGoalsPage backTo="/teacher/portfolio" backLabel="portfolio.allStudents" />}
+          />
         </Route>
         <Route
           path="parent"
@@ -235,6 +240,10 @@ export function AppRoutes() {
           <Route
             path="children/:studentId/portfolio"
             element={<StudentPortfolioPage backTo="/parent" backLabel="parent.title" />}
+          />
+          <Route
+            path="children/:studentId/support"
+            element={<SupportGoalsPage backTo="/parent" backLabel="parent.title" />}
           />
         </Route>
 

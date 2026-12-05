@@ -133,6 +133,11 @@ Four roles ([planning report v1.1](../docs/PANELS_AND_PERMISSIONS_PLAN.md), sect
 | PATCH, DELETE | `/api/v1/portfolio/entries/{uuid}` | The author (`reason` needed once shared; only never-shared drafts can be deleted) |
 | POST | `/api/v1/portfolio/entries/{uuid}/share` | The author (`{ audience: [user uuids], student_agreed: true }`) |
 | POST | `/api/v1/portfolio/entries/{uuid}/withdraw` | The author (`{ reason? }`) |
+| GET | `/api/v1/support/students/{uuid}` | Teacher or guardian in the student's circle (goals with their timelines, `can` flags per goal) |
+| POST | `/api/v1/support/students/{uuid}/goals` | Teacher in the circle (`{ title, student_preference?, action, responsible, follow_up_on }`) |
+| POST | `/api/v1/support/goals/{uuid}/agree` | Guardian in the circle (`{ note? }`), or teacher recording an agreement given in person (`{ note }` required) |
+| POST | `/api/v1/support/goals/{uuid}/comment` | Anyone in the circle (`{ body }`) |
+| POST | `/api/v1/support/goals/{uuid}/start`, `.../review`, `.../continue`, `.../complete`, `.../revise`, `.../close` | Teacher in the circle (see below) |
 
 Rules:
 
@@ -194,6 +199,17 @@ Growth portfolio rules ([PortfolioService](app/Services/PortfolioService.php), p
 - Changing an entry after it was first shared is a **revision**: it needs `reason` (otherwise `422` with `portfolio_revision_reason_required`), raises `revision`, and readers see when and why. The audit log keeps what it replaced.
 - **Withdrawing** hides a shared entry from its readers; the author keeps it and can share it again. Withdrawing does not undo what readers already read or saved, and the screen says so. A shared entry can no longer be deleted (`409`).
 - Audited as `portfolio_entry.created`, `.updated`, `.revised`, `.shared`, `.withdrawn` and `.deleted`.
+
+Support goals ([SupportService](app/Services/SupportService.php), planning report v1.1, section 5):
+
+- Shared with the student's whole circle ([StudentCircle](app/Services/StudentCircle.php): verified guardians and the teachers of the student's current section). Anyone else gets `404`; administrators have no routes yet.
+- Teachers propose a goal: the student's preference, one realistic action, a responsible adult chosen from the circle (`422` `support_responsible_not_allowed` otherwise) and a follow-up date (today or later).
+- `proposed -> agreed`: a guardian agrees. A teacher may record an agreement the family gave in person, with a `note` saying how (`422` `support_agreement_note_required`). Each person agrees once per version (`409` otherwise).
+- Acknowledgement is not agreement: anyone in the circle can comment on an open goal to add context or disagree respectfully. A comment never changes the status.
+- `agreed -> active` (start) -> `reviewed` (review: `evidence` required) -> `completed` (`reflection` required) or back to `active` (continue: a new `follow_up_on`, optional `note`). An active goal on or after its follow-up date has `follow_up_due: true`.
+- Revise (any open goal): change any part of the plan with a `reason`. The goal goes back to `proposed` with the next `revision`, so the family agrees to the new version; the event keeps what it replaced. A revision that changes nothing gives `422` `support_revision_unchanged`.
+- Close (any open goal) needs a `reason`. Screens present it as a change of direction, never as failure.
+- A step that no longer fits the goal's status (someone else moved it on) gives `409`. Every step is an event in `support_goal_events` (only ever added) and is audited as `support_goal.<step>`.
 
 Parent portal rules ([ParentPortalController](app/Http/Controllers/Api/V1/ParentPortalController.php)):
 

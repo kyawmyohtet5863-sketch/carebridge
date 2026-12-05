@@ -79,6 +79,10 @@ describe('parent portal', () => {
       'href',
       '/parent/children/s-1/portfolio',
     )
+    expect(screen.getByRole('link', { name: 'Support goals for Demo Student One' })).toHaveAttribute(
+      'href',
+      '/parent/children/s-1/support',
+    )
   })
 
   it('explains when no children are linked', async () => {

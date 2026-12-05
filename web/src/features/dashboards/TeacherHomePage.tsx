@@ -25,7 +25,7 @@ export function TeacherHomePage() {
           to="/teacher/portfolio"
           className="rounded-md border border-primary-700 px-3 py-1.5 text-sm font-medium text-primary-800 hover:bg-primary-50"
         >
-          {t('portfolio.title')}
+          {t('growth.title')}
         </Link>
       </div>
 
