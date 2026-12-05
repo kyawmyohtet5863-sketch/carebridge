@@ -9,10 +9,10 @@ import type { LinkRequestStatus, MyLinkRequest } from '../../types/links'
 const emptyForm = { student_number: '', student_name: '', date_of_birth: '', relationship: '', note: '' }
 
 const statusClass: Record<LinkRequestStatus, string> = {
-  pending: 'bg-amber-50 text-amber-800',
-  approved: 'bg-teal-50 text-teal-800',
-  rejected: 'bg-slate-100 text-slate-700',
-  withdrawn: 'bg-slate-100 text-slate-700',
+  pending: 'bg-warning-50 text-warning-800',
+  approved: 'bg-primary-50 text-primary-800',
+  rejected: 'bg-neutral-100 text-neutral-700',
+  withdrawn: 'bg-neutral-100 text-neutral-700',
 }
 
 /**
@@ -53,14 +53,14 @@ export function AddChildPage() {
   return (
     <section className="space-y-8 py-10">
       <div>
-        <Link to="/parent" className="text-sm text-teal-700 hover:underline">
+        <Link to="/parent" className="text-sm text-primary-700 hover:underline">
           {t('parent.backToChildren')}
         </Link>
-        <h1 className="mt-2 text-2xl font-semibold text-slate-900">{t('addChild.title')}</h1>
-        <p className="mt-2 max-w-2xl text-slate-600">{t('addChild.intro')}</p>
+        <h1 className="mt-2 text-2xl font-semibold text-neutral-900">{t('addChild.title')}</h1>
+        <p className="mt-2 max-w-2xl text-neutral-600">{t('addChild.intro')}</p>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-4 rounded-lg border border-slate-200 bg-white p-4">
+      <form onSubmit={handleSubmit} className="space-y-4 rounded-lg border border-neutral-200 bg-white p-4">
         <div className="grid gap-4 sm:grid-cols-2">
           <TextField
             label={t('addChild.studentNumber')}
@@ -105,7 +105,7 @@ export function AddChildPage() {
             {t('addChild.send')}
           </PrimaryButton>
           {sent && (
-            <p role="status" className="text-sm text-teal-800">
+            <p role="status" className="text-sm text-primary-800">
               {t('addChild.sent')}
             </p>
           )}
@@ -114,26 +114,26 @@ export function AddChildPage() {
       </form>
 
       <div className="space-y-3">
-        <h2 className="text-lg font-medium text-slate-900">{t('addChild.yourRequests')}</h2>
+        <h2 className="text-lg font-medium text-neutral-900">{t('addChild.yourRequests')}</h2>
         <ErrorBanner message={requests.error ?? withdraw.error} />
         {requests.loading ? (
-          <p role="status" className="text-slate-600">
+          <p role="status" className="text-neutral-600">
             {t('common.loading')}
           </p>
         ) : requests.items.length === 0 ? (
-          <p className="text-slate-600">{t('addChild.noRequests')}</p>
+          <p className="text-neutral-600">{t('addChild.noRequests')}</p>
         ) : (
-          <ul className="divide-y divide-slate-100 rounded-lg border border-slate-200 bg-white">
+          <ul className="divide-y divide-neutral-100 rounded-lg border border-neutral-200 bg-white">
             {requests.items.map((r) => (
               <li key={r.id} className="flex flex-wrap items-start justify-between gap-3 px-4 py-3">
                 <div>
-                  <p className="font-medium text-slate-900">
-                    {r.student_name} <span className="font-mono text-sm text-slate-600">{r.student_number}</span>
+                  <p className="font-medium text-neutral-900">
+                    {r.student_name} <span className="font-mono text-sm text-neutral-600">{r.student_number}</span>
                   </p>
-                  <p className="text-sm text-slate-600">
+                  <p className="text-sm text-neutral-600">
                     {t('addChild.requestLine', { relationship: r.relationship, date: formatDate(r.submitted_at) })}
                   </p>
-                  <p className="mt-1 text-sm text-slate-700">{t(`addChild.message.${r.status}`)}</p>
+                  <p className="mt-1 text-sm text-neutral-700">{t(`addChild.message.${r.status}`)}</p>
                 </div>
                 <div className="flex items-center gap-2">
                   <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${statusClass[r.status]}`}>
@@ -145,7 +145,7 @@ export function AddChildPage() {
                       onClick={() => handleWithdraw(r)}
                       disabled={withdraw.submitting}
                       aria-label={t('addChild.withdrawAria', { name: r.student_name })}
-                      className="rounded-md px-2 py-1 text-sm font-medium text-slate-700 hover:bg-slate-100"
+                      className="rounded-md px-2 py-1 text-sm font-medium text-neutral-700 hover:bg-neutral-100"
                     >
                       {t('addChild.withdraw')}
                     </button>

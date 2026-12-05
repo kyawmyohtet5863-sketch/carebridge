@@ -13,31 +13,31 @@ export function ChildReportsPage() {
   return (
     <section className="space-y-6 py-8">
       <div>
-        <Link to="/parent" className="text-sm text-teal-700 hover:underline">
+        <Link to="/parent" className="text-sm text-primary-700 hover:underline">
           {t('parent.backToChildren')}
         </Link>
-        <h1 className="mt-2 text-2xl font-semibold text-slate-900">
+        <h1 className="mt-2 text-2xl font-semibold text-neutral-900">
           {t('childReports.title')}
           {list.data ? ` · ${list.data.student.name}` : ''}
         </h1>
       </div>
 
       {list.loading ? (
-        <p role="status" className="text-slate-600">
+        <p role="status" className="text-neutral-600">
           {t('common.loading')}
         </p>
       ) : !list.data ? (
         <ErrorBanner message={list.status === 404 ? t('parent.childNotLinked') : list.error} />
       ) : list.data.reports.length === 0 ? (
-        <p className="rounded-lg border border-slate-200 bg-white p-6 text-slate-600">{t('childReports.none')}</p>
+        <p className="rounded-lg border border-neutral-200 bg-white p-6 text-neutral-600">{t('childReports.none')}</p>
       ) : (
-        <ul className="divide-y divide-slate-100 rounded-lg border border-slate-200 bg-white">
+        <ul className="divide-y divide-neutral-100 rounded-lg border border-neutral-200 bg-white">
           {list.data.reports.map((r) => (
             <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
               <div>
                 {/* Exam period names are written by the school and shown as written. */}
-                <p className="font-medium text-slate-900">{r.exam_period.name}</p>
-                <p className="text-sm text-slate-500">
+                <p className="font-medium text-neutral-900">{r.exam_period.name}</p>
+                <p className="text-sm text-neutral-500">
                   {t('common.dateRange', { from: r.exam_period.starts_on, to: r.exam_period.ends_on })}
                   {r.revision > 1 && ` · ${t('childReports.corrected', { revision: r.revision })}`}
                 </p>
@@ -45,7 +45,7 @@ export function ChildReportsPage() {
               <Link
                 to={`/parent/children/${studentId}/reports/${r.id}`}
                 aria-label={t('childReports.viewAria', { period: r.exam_period.name })}
-                className="text-sm font-medium text-teal-700 hover:underline"
+                className="text-sm font-medium text-primary-700 hover:underline"
               >
                 {t('childReports.view')}
               </Link>

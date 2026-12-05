@@ -16,13 +16,13 @@ export function ParentHomePage() {
     <section className="space-y-6 py-10">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-sm font-medium text-teal-700">{t('parent.kicker')}</p>
-          <h1 className="mt-1 text-2xl font-semibold text-slate-900">{t('parent.title')}</h1>
-          <p className="mt-2 text-slate-600">{t('parent.welcome', { name: user?.name ?? '' })}</p>
+          <p className="text-sm font-medium text-primary-700">{t('parent.kicker')}</p>
+          <h1 className="mt-1 text-2xl font-semibold text-neutral-900">{t('parent.title')}</h1>
+          <p className="mt-2 text-neutral-600">{t('parent.welcome', { name: user?.name ?? '' })}</p>
         </div>
         <Link
           to="/parent/add-child"
-          className="rounded-md border border-teal-700 px-3 py-1.5 text-sm font-medium text-teal-800 hover:bg-teal-50"
+          className="rounded-md border border-primary-700 px-3 py-1.5 text-sm font-medium text-primary-800 hover:bg-primary-50"
         >
           {t('parent.addChild')}
         </Link>
@@ -31,13 +31,13 @@ export function ParentHomePage() {
       <ErrorBanner message={children.error} />
 
       {children.loading ? (
-        <p role="status" className="text-slate-600">
+        <p role="status" className="text-neutral-600">
           {t('common.loading')}
         </p>
       ) : children.items.length === 0 ? (
-        <p className="rounded-lg border border-slate-200 bg-white p-6 text-slate-600">
+        <p className="rounded-lg border border-neutral-200 bg-white p-6 text-neutral-600">
           {t('parent.empty')}{' '}
-          <Link to="/parent/add-child" className="text-teal-700 underline">
+          <Link to="/parent/add-child" className="text-primary-700 underline">
             {t('parent.emptyLink')}
           </Link>
           .
@@ -45,13 +45,13 @@ export function ParentHomePage() {
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2">
           {children.items.map((child) => (
-            <li key={child.id} className="rounded-lg border border-slate-200 bg-white p-5">
-              <h2 className="text-lg font-semibold text-slate-900">{child.name}</h2>
-              <p className="text-sm text-slate-600">
+            <li key={child.id} className="rounded-lg border border-neutral-200 bg-white p-5">
+              <h2 className="text-lg font-semibold text-neutral-900">{child.name}</h2>
+              <p className="text-sm text-neutral-600">
                 {child.section ? sectionLabel(child.section) : t('parent.notEnrolled')}
                 {!child.is_active && ` · ${t('parent.noLongerEnrolled')}`}
               </p>
-              <p className="mt-3 text-sm text-slate-600">
+              <p className="mt-3 text-sm text-neutral-600">
                 {child.published_reports_count === 0
                   ? t('parent.noReports')
                   : child.published_reports_count === 1
@@ -62,14 +62,14 @@ export function ParentHomePage() {
                 <Link
                   to={`/parent/children/${child.id}/reports`}
                   aria-label={t('parent.reportsFor', { name: child.name })}
-                  className="rounded-md bg-teal-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-teal-800"
+                  className="rounded-md bg-primary-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-primary-800"
                 >
                   {t('parent.reports')}
                 </Link>
                 <Link
                   to={`/parent/children/${child.id}/attendance`}
                   aria-label={t('parent.attendanceFor', { name: child.name })}
-                  className="rounded-md border border-teal-700 px-3 py-1.5 text-sm font-medium text-teal-800 hover:bg-teal-50"
+                  className="rounded-md border border-primary-700 px-3 py-1.5 text-sm font-medium text-primary-800 hover:bg-primary-50"
                 >
                   {t('parent.attendance')}
                 </Link>

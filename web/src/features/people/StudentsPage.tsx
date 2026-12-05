@@ -45,9 +45,9 @@ export function StudentsPage() {
 
   return (
     <section className="space-y-6">
-      <h1 className="text-2xl font-semibold text-slate-900">{t('nav.students')}</h1>
+      <h1 className="text-2xl font-semibold text-neutral-900">{t('nav.students')}</h1>
 
-      <form onSubmit={handleSubmit} className="grid gap-4 rounded-lg border border-slate-200 bg-white p-4 sm:grid-cols-5">
+      <form onSubmit={handleSubmit} className="grid gap-4 rounded-lg border border-neutral-200 bg-white p-4 sm:grid-cols-5">
         <TextField
           label={t('common.studentNumber')}
           placeholder="S-0100"
@@ -113,7 +113,7 @@ export function StudentsPage() {
           {
             header: t('common.name'),
             cell: (s) => (
-              <Link to={`/admin/students/${s.id}`} className="font-medium text-teal-800 hover:underline">
+              <Link to={`/admin/students/${s.id}`} className="font-medium text-primary-800 hover:underline">
                 {s.name}
               </Link>
             ),

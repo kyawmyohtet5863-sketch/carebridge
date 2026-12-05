@@ -22,7 +22,7 @@ export function LinkRequestDetailPage() {
 
   if (request.loading) {
     return (
-      <p role="status" className="text-slate-600">
+      <p role="status" className="text-neutral-600">
         {t('common.loading')}
       </p>
     )
@@ -31,7 +31,7 @@ export function LinkRequestDetailPage() {
     return (
       <section className="space-y-4">
         <ErrorBanner message={request.status === 404 ? t('linkRequest.notFound') : request.error} />
-        <Link to="/admin/link-requests" className="text-teal-700 underline">
+        <Link to="/admin/link-requests" className="text-primary-700 underline">
           {t('linkRequest.backToList')}
         </Link>
       </section>
@@ -86,23 +86,23 @@ function RequestReview({ request, onDecided }: { request: LinkRequest; onDecided
   return (
     <section className="space-y-8">
       <div>
-        <Link to="/admin/link-requests" className="text-sm text-teal-700 hover:underline">
+        <Link to="/admin/link-requests" className="text-sm text-primary-700 hover:underline">
           {t('linkRequest.back')}
         </Link>
-        <h1 className="mt-2 text-2xl font-semibold text-slate-900">
+        <h1 className="mt-2 text-2xl font-semibold text-neutral-900">
           {t('linkRequest.title', { guardian: request.guardian.name, student: request.claim.student_name })}
         </h1>
-        <p className="mt-1 text-slate-600">
+        <p className="mt-1 text-neutral-600">
           {t('linkRequest.sent', { date: formatDate(request.submitted_at) })} · {request.guardian.email}
           {request.guardian.phone && ` · ${request.guardian.phone}`}
           {!request.guardian.is_active && ` · ${t('linkRequest.deactivated')}`}
         </p>
       </div>
 
-      <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+      <div className="overflow-x-auto rounded-lg border border-neutral-200 bg-white">
         <table className="w-full text-left text-sm">
           <caption className="sr-only">{t('linkRequest.caption')}</caption>
-          <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
+          <thead className="border-b border-neutral-200 bg-neutral-50 text-neutral-600">
             <tr>
               <th scope="col" className="px-4 py-2 font-medium" />
               <th scope="col" className="px-4 py-2 font-medium">
@@ -113,7 +113,7 @@ function RequestReview({ request, onDecided }: { request: LinkRequest; onDecided
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-neutral-100">
             <Row
               label={t('common.studentNumber')}
               claim={request.claim.student_number}
@@ -137,14 +137,14 @@ function RequestReview({ request, onDecided }: { request: LinkRequest; onDecided
         </table>
       </div>
       {request.claim.note && (
-        <p className="text-slate-700">
+        <p className="text-neutral-700">
           <span className="font-medium">{t('linkRequest.note')}</span> {request.claim.note}
         </p>
       )}
-      <p className="text-sm text-slate-600">{t('linkRequest.notProof')}</p>
+      <p className="text-sm text-neutral-600">{t('linkRequest.notProof')}</p>
 
       {request.decision && <Decision request={request} />}
-      {!pending && !request.decision && <p className="text-slate-600">{t('linkRequest.withdrawn')}</p>}
+      {!pending && !request.decision && <p className="text-neutral-600">{t('linkRequest.withdrawn')}</p>}
 
       {pending && (
         <>
@@ -160,12 +160,12 @@ function RequestReview({ request, onDecided }: { request: LinkRequest; onDecided
             <button
               type="submit"
               disabled={lookup.submitting || !lookupNumber}
-              className="rounded-md border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-60"
+              className="rounded-md border border-neutral-300 px-3 py-2 text-sm font-medium text-neutral-700 hover:bg-neutral-100 disabled:opacity-60"
             >
               {t('linkRequest.find')}
             </button>
             {chosen && (
-              <button type="button" onClick={() => setChosen(null)} className="px-2 py-2 text-sm text-slate-600">
+              <button type="button" onClick={() => setChosen(null)} className="px-2 py-2 text-sm text-neutral-600">
                 {t('linkRequest.useOriginal')}
               </button>
             )}
@@ -174,8 +174,8 @@ function RequestReview({ request, onDecided }: { request: LinkRequest; onDecided
             </div>
           </form>
 
-          <form onSubmit={handleApprove} className="space-y-4 rounded-lg border border-slate-200 bg-white p-4">
-            <h2 className="text-lg font-medium text-slate-900">{t('linkRequest.approve')}</h2>
+          <form onSubmit={handleApprove} className="space-y-4 rounded-lg border border-neutral-200 bg-white p-4">
+            <h2 className="text-lg font-medium text-neutral-900">{t('linkRequest.approve')}</h2>
             <div className="grid gap-4 sm:grid-cols-2">
               <SelectField
                 label={t('links.howChecked')}
@@ -220,7 +220,7 @@ function RequestReview({ request, onDecided }: { request: LinkRequest; onDecided
               errors={approve.fieldErrors.reason}
             />
             {student ? (
-              <p role="note" className="rounded-md bg-teal-50 p-3 text-sm text-teal-900">
+              <p role="note" className="rounded-md bg-primary-50 p-3 text-sm text-primary-900">
                 {t('linkRequest.preview', {
                   guardian: request.guardian.name,
                   student: student.name,
@@ -236,7 +236,7 @@ function RequestReview({ request, onDecided }: { request: LinkRequest; onDecided
                 })}
               </p>
             ) : (
-              <p role="note" className="rounded-md bg-amber-50 p-3 text-sm text-amber-900">
+              <p role="note" className="rounded-md bg-warning-50 p-3 text-sm text-warning-900">
                 {t('linkRequest.noStudent')}
               </p>
             )}
@@ -246,8 +246,8 @@ function RequestReview({ request, onDecided }: { request: LinkRequest; onDecided
             </PrimaryButton>
           </form>
 
-          <form onSubmit={handleReject} className="space-y-4 rounded-lg border border-slate-200 bg-white p-4">
-            <h2 className="text-lg font-medium text-slate-900">{t('linkRequest.reject')}</h2>
+          <form onSubmit={handleReject} className="space-y-4 rounded-lg border border-neutral-200 bg-white p-4">
+            <h2 className="text-lg font-medium text-neutral-900">{t('linkRequest.reject')}</h2>
             <TextField
               label={t('linkRequest.rejectReason')}
               required
@@ -255,7 +255,7 @@ function RequestReview({ request, onDecided }: { request: LinkRequest; onDecided
               onChange={(e) => setRejectReason(e.target.value)}
               errors={reject.fieldErrors.reason}
             />
-            <p className="text-sm text-slate-600">{t('linkRequest.rejectHint')}</p>
+            <p className="text-sm text-neutral-600">{t('linkRequest.rejectHint')}</p>
             <ErrorBanner message={reject.error} />
             <DangerButton type="submit" disabled={reject.submitting}>
               {t('linkRequest.rejectButton')}
@@ -271,11 +271,11 @@ function Row({ label, claim, record, differs }: { label: string; claim: ReactNod
   const { t } = useI18n()
   return (
     <tr>
-      <th scope="row" className="px-4 py-2 font-medium text-slate-700">
+      <th scope="row" className="px-4 py-2 font-medium text-neutral-700">
         {label}
       </th>
-      <td className="px-4 py-2 text-slate-800">{claim}</td>
-      <td className={`px-4 py-2 ${differs ? 'font-medium text-amber-800' : 'text-slate-800'}`}>
+      <td className="px-4 py-2 text-neutral-800">{claim}</td>
+      <td className={`px-4 py-2 ${differs ? 'font-medium text-warning-800' : 'text-neutral-800'}`}>
         {record}
         {differs && t('linkRequest.differs')}
       </td>
@@ -290,13 +290,13 @@ function Decision({ request }: { request: LinkRequest }) {
   const vars = { name: d.by ?? '', date: d.at ? formatDate(d.at) : '—' }
   const methodLabel = codeLabel(t, 'verification.', d.verification_method, d.verification_method_label)
   return (
-    <div className={`rounded-lg border p-4 ${approved ? 'border-teal-200 bg-teal-50' : 'border-slate-200 bg-slate-50'}`}>
-      <h2 className="font-medium text-slate-900">
+    <div className={`rounded-lg border p-4 ${approved ? 'border-primary-200 bg-primary-50' : 'border-neutral-200 bg-neutral-50'}`}>
+      <h2 className="font-medium text-neutral-900">
         {t(approved ? 'linkRequest.approvedBy' : 'linkRequest.rejectedBy', vars)}
       </h2>
-      {methodLabel && <p className="text-sm text-slate-700">{t('linkRequest.checkedBy', { method: methodLabel })}</p>}
-      {d.evidence_note && <p className="text-sm text-slate-700">{t('linkRequest.evidenceText', { note: d.evidence_note })}</p>}
-      <p className="text-sm text-slate-700">{t('linkRequest.reasonText', { reason: d.reason ?? '' })}</p>
+      {methodLabel && <p className="text-sm text-neutral-700">{t('linkRequest.checkedBy', { method: methodLabel })}</p>}
+      {d.evidence_note && <p className="text-sm text-neutral-700">{t('linkRequest.evidenceText', { note: d.evidence_note })}</p>}
+      <p className="text-sm text-neutral-700">{t('linkRequest.reasonText', { reason: d.reason ?? '' })}</p>
     </div>
   )
 }

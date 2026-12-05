@@ -38,6 +38,7 @@ carebridge/
 ├── backend/                  Laravel REST API
 ├── web/                      React and TypeScript web application
 ├── mobile/                   Flutter parent mobile application
+├── design/                   Design tokens shared by web and mobile
 ├── docs/                     Architecture and project documentation
 ├── .github/                  Pull request and CI configuration
 ├── docker-compose.yml        Local PostgreSQL environment

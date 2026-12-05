@@ -13,11 +13,11 @@ export function HomePage() {
 
   return (
     <section className="mx-auto max-w-2xl py-16 text-center">
-      <h1 className="text-3xl font-bold text-slate-900">{t('app.name')}</h1>
-      <p className="mt-4 text-slate-600">{t('app.tagline')}</p>
+      <h1 className="text-3xl font-bold text-neutral-900">{t('app.name')}</h1>
+      <p className="mt-4 text-neutral-600">{t('app.tagline')}</p>
       <Link
         to="/login"
-        className="mt-8 inline-block rounded-md bg-teal-700 px-5 py-2.5 font-medium text-white hover:bg-teal-800"
+        className="mt-8 inline-block rounded-md bg-primary-700 px-5 py-2.5 font-medium text-white hover:bg-primary-800"
       >
         {t('home.signIn')}
       </Link>
