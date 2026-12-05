@@ -6,11 +6,14 @@ namespace App\Enums;
  * Monthly report workflow (README "Core report workflow"):
  *
  *   draft -> submitted -> published -> archived
- *               |
+ *               |            |
+ *               |            +-> returned (reopened for correction)
  *               +-> returned -> (corrected) -> submitted
  *
  * A returned report stays "returned" while the teacher corrects it, so the
- * reason remains visible, and is then submitted again.
+ * reason remains visible, and is then submitted again. A published report is
+ * reopened the same way; families keep seeing the published version until
+ * the correction is published as a new version.
  */
 enum ReportStatus: string
 {
@@ -27,7 +30,7 @@ enum ReportStatus: string
             self::Draft => [self::Submitted],
             self::Submitted => [self::Published, self::Returned],
             self::Returned => [self::Draft, self::Submitted],
-            self::Published => [self::Archived],
+            self::Published => [self::Archived, self::Returned],
             self::Archived => [],
         };
     }
@@ -41,17 +44,5 @@ enum ReportStatus: string
     public function isEditableByTeacher(): bool
     {
         return in_array($this, [self::Draft, self::Returned], true);
-    }
-
-    /** Guardians may only see published and historical archived reports. */
-    public function isVisibleToGuardians(): bool
-    {
-        return in_array($this, [self::Published, self::Archived], true);
-    }
-
-    /** @return list<string> */
-    public static function guardianVisibleValues(): array
-    {
-        return [self::Published->value, self::Archived->value];
     }
 }

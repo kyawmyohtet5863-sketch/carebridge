@@ -81,8 +81,9 @@ const report = (overrides: Partial<ReportDetail> = {}): ReportDetail => ({
   return_reason: null,
   published_by: null,
   published_at: null,
+  correction_reason: null,
   publications: [],
-  can: { edit: true, submit: true, return: false, publish: false },
+  can: { edit: true, submit: true, return: false, reopen: false, publish: false },
   ...overrides,
 })
 
@@ -268,7 +269,7 @@ describe('monthly reports', () => {
           data: report({
             missing_subjects: ['English'],
             subjects: [{ ...report().subjects[0], mark: null }, report().subjects[1]],
-            can: { edit: true, submit: false, return: false, publish: false },
+            can: { edit: true, submit: false, return: false, reopen: false, publish: false },
           }),
         }),
     })
@@ -308,7 +309,7 @@ describe('monthly reports', () => {
           status: 'submitted',
           submitted_by: 'Demo Math Teacher',
           submitted_at: '2026-12-01T09:00:00+00:00',
-          can: { edit: false, submit: false, return: false, publish: false },
+          can: { edit: false, submit: false, return: false, reopen: false, publish: false },
         }
         return json(200, { data: current })
       },
@@ -350,7 +351,7 @@ describe('administrator review', () => {
     status: 'submitted',
     submitted_by: 'Demo Math Teacher',
     submitted_at: '2026-12-01T09:00:00+00:00',
-    can: { edit: false, submit: false, return: true, publish: true },
+    can: { edit: false, submit: false, return: true, reopen: false, publish: true },
   })
 
   it('publishes a submitted report after confirming', async () => {
@@ -364,8 +365,8 @@ describe('administrator review', () => {
           ...current,
           status: 'published',
           revision: 1,
-          publications: [{ revision: 1, published_at: '2026-12-02T09:00:00+00:00', published_by: 'Demo Admin' }],
-          can: { edit: false, submit: false, return: false, publish: false },
+          publications: [{ revision: 1, published_at: '2026-12-02T09:00:00+00:00', published_by: 'Demo Admin', correction_reason: null }],
+          can: { edit: false, submit: false, return: false, reopen: false, publish: false },
         }
         return json(200, { data: current })
       },
@@ -378,6 +379,68 @@ describe('administrator review', () => {
     expect(await screen.findByText('Published')).toBeInTheDocument()
     expect(screen.getByText(/Revision 1 published by Demo Admin/)).toBeInTheDocument()
     expect(postBodies(fetchMock).map((c) => c.url)).toEqual(['/monthly-reports/r-1/publish'])
+  })
+
+  it('reopens a published report for correction with a reason', async () => {
+    const published = report({
+      status: 'published',
+      revision: 1,
+      can: { edit: false, submit: false, return: false, reopen: true, publish: false },
+    })
+    let current = published
+    const fetchMock = mockApi({
+      ...signInAs(adminUser),
+      'GET /monthly-reports/r-1': () => json(200, { data: current }),
+      'POST /monthly-reports/r-1/reopen': (init) => {
+        const { reason } = JSON.parse(init!.body as string)
+        current = report({
+          status: 'returned',
+          revision: 1,
+          return_reason: reason,
+          returned_by: 'Demo Admin',
+          correction_reason: reason,
+          can: { edit: false, submit: false, return: false, reopen: false, publish: false },
+        })
+        return json(200, { data: current })
+      },
+    })
+    renderAt('/admin/reports/r-1')
+    const user = userEvent.setup()
+
+    expect(await screen.findByText('Correct this published report')).toBeInTheDocument()
+    await user.type(screen.getByLabelText('Correct this published report'), 'The Mathematics mark was typed as 88 instead of 68.')
+    await user.click(screen.getByRole('button', { name: 'Reopen for correction' }))
+
+    expect(await screen.findByText('Correcting published version 1')).toBeInTheDocument()
+    expect(screen.getByText(/Families still see version 1/)).toBeInTheDocument()
+    // The reason is shown once, not again as a return note.
+    expect(screen.getAllByText('The Mathematics mark was typed as 88 instead of 68.')).toHaveLength(1)
+    expect(screen.queryByRole('button', { name: 'Reopen for correction' })).not.toBeInTheDocument()
+    expect(postBodies(fetchMock)).toEqual([
+      { url: '/monthly-reports/r-1/reopen', body: { reason: 'The Mathematics mark was typed as 88 instead of 68.' } },
+    ])
+  })
+
+  it('lists the reason with each corrected publication', async () => {
+    mockApi({
+      ...signInAs(adminUser),
+      'GET /monthly-reports/r-1': () =>
+        json(200, {
+          data: report({
+            status: 'published',
+            revision: 2,
+            publications: [
+              { revision: 2, published_at: '2026-12-04T09:00:00Z', published_by: 'Demo Admin', correction_reason: 'Wrong mark' },
+              { revision: 1, published_at: '2026-12-02T09:00:00Z', published_by: 'Demo Admin', correction_reason: null },
+            ],
+            can: { edit: false, submit: false, return: false, reopen: true, publish: false },
+          }),
+        }),
+    })
+    renderAt('/admin/reports/r-1')
+
+    expect(await screen.findByText('Correction: Wrong mark')).toBeInTheDocument()
+    expect(screen.getAllByText(/^Correction:/)).toHaveLength(1)
   })
 
   it('requires a reason to return a report', async () => {

@@ -146,6 +146,13 @@ export const my: Partial<Record<MessageKey, string>> = {
   'report.generalComment': 'ယေဘုယျ မှတ်ချက်',
   'report.publishedBy': '{date} တွင် {name} က ထုတ်ပြန်သည်',
   'report.correctedVersion': 'မူ {revision} (ပြင်ဆင်ထားသည်)',
+  'report.correctionTitle': 'ဤအစီရင်ခံစာကို ပြင်ဆင်ထားပါသည်',
+  'report.correctionText': '{date} တွင် ထုတ်ပြန်ခဲ့သော မူကို အစားထိုးပါသည်။',
+  'report.correctionReason': 'အကြောင်းရင်း- {reason}',
+  'report.seeEarlier': 'ယခင်မူကို ကြည့်ရန်',
+  'report.earlierTitle': 'ဤသည်မှာ ယခင်မူ ဖြစ်ပါသည်',
+  'report.earlierText': 'ကျောင်းက ဤအစီရင်ခံစာကို ပြင်ဆင်ခဲ့ပါသည်။ နှိုင်းယှဉ်ကြည့်နိုင်ရန် ယခင်မူကို သိမ်းထားပါသည်။',
+  'report.seeCurrent': 'လက်ရှိမူကို ကြည့်ရန်',
 
   'childAttendance.title': 'ကျောင်းတက်ရောက်မှု',
   'childAttendance.month': 'လ',
