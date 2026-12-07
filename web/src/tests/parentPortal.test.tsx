@@ -18,6 +18,7 @@ const one: Child = {
   is_active: true,
   section: section7A,
   published_reports_count: 1,
+  new_reports_count: 1,
 }
 const summary = { id: 's-1', student_number: 'S-0001', name: 'Demo Student One' }
 
@@ -36,6 +37,7 @@ const published: PublishedReport = {
   general_comment: 'A settled month.',
   attendance: { present: 18, absent: 1, late: 2, leave: 0 },
   correction: null,
+  received_at: null,
   latest_revision: 1,
   revisions: [{ revision: 1, published_at: '2026-12-02T09:00:00+00:00', correction_reason: null }],
 }
@@ -54,7 +56,7 @@ function parentApi(extra: Parameters<typeof mockApi>[0] = {}) {
   return mockApi({
     ...signInAs(guardian),
     'GET /my/children': () =>
-      json(200, { data: [one, { ...one, id: 's-3', name: 'Demo Student Three', published_reports_count: 0 }] }),
+      json(200, { data: [one, { ...one, id: 's-3', name: 'Demo Student Three', published_reports_count: 0, new_reports_count: 0 }] }),
     ...extra,
   })
 }
@@ -66,6 +68,7 @@ describe('parent portal', () => {
 
     expect(await screen.findByRole('heading', { name: 'Demo Student One' })).toBeInTheDocument()
     expect(screen.getByText('1 published report')).toBeInTheDocument()
+    expect(screen.getAllByText(/^\d+ new$/)).toHaveLength(1)
     expect(screen.getByText('No published reports yet.')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Reports for Demo Student One' })).toHaveAttribute(
       'href',
@@ -101,6 +104,7 @@ describe('parent portal', () => {
           exam_period: published.exam_period,
           revision: 1,
           published_at: published.published_at,
+          received_at: null,
         },
       ],
     }
@@ -119,6 +123,60 @@ describe('parent portal', () => {
     expect(within(maths).getByText('Strong algebra work.')).toBeInTheDocument()
     expect(screen.getByText('A settled month.')).toBeInTheDocument()
     expect(screen.getByText(/Published by Demo Administrator/)).toBeInTheDocument()
+  })
+
+  it('confirms receiving the version on screen, without suggesting agreement', async () => {
+    let received_at: string | null = null
+    const fetchMock = parentApi({
+      'GET /my/children/s-1/reports/r-1': () => json(200, { data: { ...published, received_at } }),
+      'POST /my/children/s-1/reports/r-1/receipt': () => {
+        received_at = '2026-12-03T09:00:00+00:00'
+        return json(200, { data: { received_at } })
+      },
+    })
+    renderAt('/parent/children/s-1/reports/r-1')
+    const user = userEvent.setup()
+
+    expect(await screen.findByText(/does not mean that you agree/)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Something is wrong/ })).toHaveAttribute(
+      'href',
+      '/parent/requests?child=s-1&topic=report&about=November%202026',
+    )
+    await user.click(screen.getByRole('button', { name: 'I have received this report' }))
+
+    expect(await screen.findByText(/You confirmed receiving this version/)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'I have received this report' })).not.toBeInTheDocument()
+    const post = fetchMock.mock.calls.find(([, init]) => init?.method === 'POST')!
+    expect(JSON.parse(String(post[1]?.body))).toEqual({ revision: 1 })
+  })
+
+  it('shows the correction when one was published while the report was open', async () => {
+    let data = published
+    parentApi({
+      'GET /my/children/s-1/reports/r-1': () => json(200, { data }),
+      'GET /my/children/s-1/reports/r-1?revision=1': () => json(200, { data: { ...published, latest_revision: 2 } }),
+      'POST /my/children/s-1/reports/r-1/receipt': () => {
+        data = {
+          ...published,
+          revision: 2,
+          latest_revision: 2,
+          correction: { reason: 'Typing mistake.', replaces_revision: 1, replaces_published_at: published.published_at },
+        }
+        return json(409, { message: 'The school has published a newer version of this report. Please read it first.', code: 'conflict' })
+      },
+    })
+    renderAt('/parent/children/s-1/reports/r-1')
+    const user = userEvent.setup()
+
+    await user.click(await screen.findByRole('button', { name: 'I have received this report' }))
+    expect(await screen.findByText('This report was corrected')).toBeInTheDocument()
+    expect(screen.getByRole('alert')).toHaveTextContent('newer version')
+    expect(screen.getByRole('button', { name: 'I have received this report' })).toBeInTheDocument()
+
+    // An earlier version is only there to compare.
+    await user.click(screen.getByRole('link', { name: 'See the earlier version' }))
+    expect(await screen.findByText('This is an earlier version')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'I have received this report' })).not.toBeInTheDocument()
   })
 
   it('shows a subject the child was not assessed in, not as a missing mark', async () => {

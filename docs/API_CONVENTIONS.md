@@ -119,6 +119,7 @@ POST   /api/v1/support/goals/{goal}/{agree|comment|start|review|continue|complet
 
 GET    /api/v1/my/requests
 POST   /api/v1/my/children/{student}/requests
+POST   /api/v1/my/children/{student}/reports/{report}/receipt
 GET    /api/v1/family-requests
 POST   /api/v1/family-requests/{request}/{take|resolve}
 

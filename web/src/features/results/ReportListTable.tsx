@@ -57,6 +57,15 @@ export function ReportListTable({ sectionId, periodId, reportPath }: ReportListT
           { header: t('reportList.marks'), cell: (s) => t('reportList.marksCell', { entered: s.marks_entered, required }) },
           { header: t('common.status'), cell: (s) => <ReportStatusBadge status={s.report?.status ?? null} /> },
           {
+            header: t('receipt.column'),
+            cell: (s) =>
+              !s.receipts
+                ? '—'
+                : s.receipts.guardians === 0
+                  ? t('receipt.noGuardians')
+                  : t('receipt.count', s.receipts),
+          },
+          {
             header: t('marks.report'),
             cell: (s) =>
               s.report ? (

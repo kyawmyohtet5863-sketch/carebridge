@@ -354,6 +354,13 @@ export const en = {
 
   // Family requests
   'childAttendance.reportError': 'Report an error in this attendance',
+  'receipt.explain': 'Let the school know you have received this report. This does not mean that you agree with everything in it.',
+  'receipt.confirm': 'I have received this report',
+  'receipt.disagree': 'Something is wrong, or I want to talk about it',
+  'receipt.confirmed': 'You confirmed receiving this version on {date}.',
+  'receipt.new': 'New',
+  'receipt.newCount': '{count} new',
+  'receipt.receivedOn': 'Received {date}',
   'report.ask': 'Ask about this report',
   'myRequests.title': 'Requests to the school',
   'myRequests.intro': 'Ask the school to correct something, or to talk with you. The answer appears on this page. The school may need some days, and you will not get a message when it answers, so please check back here.',

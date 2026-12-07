@@ -466,5 +466,10 @@ export const myStaff: Partial<Record<keyof typeof enStaff, string>> = {
   'review.submittedBy': '{date} တွင် {name} က တင်သွင်းခဲ့သည်',
   'review.returnedOn': '{date} တွင် {name} က ပြန်ပို့ခဲ့သည်',
   'review.publishedBy': '{date} တွင် {name} က မူ {revision} ကို ထုတ်ပြန်ခဲ့သည်',
+  'receipt.column': 'မိသားစု လက်ခံရရှိမှု',
+  'receipt.count': '{guardians} ဦးတွင် {confirmed} ဦး',
+  'receipt.noGuardians': 'ချိတ်ဆက်ထားသော အုပ်ထိန်းသူ မရှိပါ',
+  'receipt.by': '{name} က {date} တွင် လက်ခံရရှိသည်',
+  'receipt.waiting': 'မအတည်ပြုရသေးသူများ - {names}။ ဖတ်ပြီး ဖြစ်နိုင်ပါသည်။',
   'review.notSubmitted': 'မတင်သွင်းရသေးပါ။',
 }
