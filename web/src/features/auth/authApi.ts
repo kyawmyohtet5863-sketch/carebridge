@@ -1,5 +1,6 @@
 import { apiRequest } from '../../api/client'
 import type { User } from '../../types/user'
+import { deviceName } from './deviceName'
 
 export interface LoginResponse {
   data: { token: string; user: User }
@@ -8,7 +9,7 @@ export interface LoginResponse {
 export function login(email: string, password: string) {
   return apiRequest<LoginResponse>('/auth/login', {
     method: 'POST',
-    body: { email, password, device_name: 'web' },
+    body: { email, password, device_name: deviceName() },
   })
 }
 

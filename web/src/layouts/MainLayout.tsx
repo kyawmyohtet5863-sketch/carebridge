@@ -32,9 +32,9 @@ export function MainLayout() {
             <LanguageSwitch />
             {user && (
               <>
-                <span className="text-sm text-neutral-600">
+                <Link to="/account" title={t('account.title')} className="text-sm text-neutral-600 underline-offset-2 hover:underline">
                   {user.name} <span className="text-neutral-500">· {t(`role.${user.role}`)}</span>
-                </span>
+                </Link>
                 <button
                   type="button"
                   onClick={handleSignOut}
