@@ -12,6 +12,8 @@ export type Capability =
   | 'reports.publish'
   | 'requests.manage'
   | 'settings.language'
+  | 'branding.edit'
+  | 'branding.publish'
 
 /** "school" = every section; otherwise the section ids it is granted for. */
 export type AccessScope = 'school' | number[]

@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\AcademicYearController;
 use App\Http\Controllers\Api\V1\AttendanceController;
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\BrandingController;
 use App\Http\Controllers\Api\V1\ExamPeriodController;
 use App\Http\Controllers\Api\V1\FamilyRequestController;
 use App\Http\Controllers\Api\V1\GuardianController;
@@ -35,8 +36,9 @@ Route::prefix('v1')->group(function () {
     // Public. Rate limited to slow down password guessing.
     Route::post('auth/login', [AuthController::class, 'login'])
         ->middleware('throttle:10,1');
-    // The school's default language, for the sign-in page. Nothing private.
+    // The school's default language and published branding, for the sign-in page. Nothing private.
     Route::get('school', [SchoolSettingsController::class, 'show']);
+    Route::get('school/logo/{hash}', [SchoolSettingsController::class, 'logo'])->where('hash', '[0-9a-f]{64}');
 
     // Everything below requires a valid bearer token.
     Route::middleware('auth:sanctum')->group(function () {
@@ -55,6 +57,16 @@ Route::prefix('v1')->group(function () {
             Route::apiResource('sections', SectionController::class)->only(['index', 'show']);
             Route::apiResource('subjects', SubjectController::class)->only(['index', 'show']);
             Route::patch('school', [SchoolSettingsController::class, 'update'])->middleware('capability:settings.language');
+
+            // Branding: editing the draft and publishing it are separate grants.
+            Route::get('branding', [BrandingController::class, 'show']);
+            Route::middleware('capability:branding.edit')->group(function () {
+                Route::put('branding/draft', [BrandingController::class, 'update']);
+                Route::post('branding/draft/logo', [BrandingController::class, 'storeLogo'])->middleware('throttle:20,1');
+                Route::delete('branding/draft/logo', [BrandingController::class, 'destroyLogo']);
+                Route::post('branding/draft/restore', [BrandingController::class, 'restore']);
+            });
+            Route::post('branding/publish', [BrandingController::class, 'publish'])->middleware('capability:branding.publish');
 
             Route::middleware('capability:settings.academic')->group(function () {
                 Route::apiResource('academic-years', AcademicYearController::class)->only(['store', 'update', 'destroy']);
