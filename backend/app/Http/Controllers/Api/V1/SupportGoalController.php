@@ -7,9 +7,9 @@ use App\Models\Student;
 use App\Models\SupportGoal;
 use App\Models\SupportGoalEvent;
 use App\Models\User;
+use App\Services\AttendanceService;
 use App\Services\StudentCircle;
 use App\Services\SupportService;
-use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -23,6 +23,7 @@ class SupportGoalController extends Controller
     public function __construct(
         private readonly SupportService $support,
         private readonly StudentCircle $circle,
+        private readonly AttendanceService $attendance, // the school's "today"
     ) {}
 
     /** GET /support/students/{student}: the student's goals and who can be responsible. */
@@ -51,13 +52,16 @@ class SupportGoalController extends Controller
         return response()->json(['data' => $this->goal($goal, $request->user())], 201);
     }
 
-    /** POST /support/goals/{goal}/agree { note? } */
+    /** POST /support/goals/{goal}/agree { revision, note? }: `revision` is the version the user read. */
     public function agree(Request $request, string $goal): JsonResponse
     {
         $found = $this->findGoal($request, $goal);
-        $data = $request->validate(['note' => ['sometimes', 'nullable', 'string', 'max:1000']]);
+        $data = $request->validate([
+            'revision' => ['required', 'integer', 'min:1'],
+            'note' => ['sometimes', 'nullable', 'string', 'max:1000'],
+        ]);
 
-        return $this->respond($request, $this->support->agree($request->user(), $found, $data['note'] ?? null));
+        return $this->respond($request, $this->support->agree($request->user(), $found, (int) $data['revision'], $data['note'] ?? null));
     }
 
     /** POST /support/goals/{goal}/comment { body } */
@@ -89,7 +93,7 @@ class SupportGoalController extends Controller
     {
         $found = $this->findGoal($request, $goal);
         $data = $request->validate([
-            'follow_up_on' => ['required', 'date_format:Y-m-d', 'after_or_equal:today'],
+            'follow_up_on' => ['required', 'date_format:Y-m-d', 'after_or_equal:'.$this->attendance->today()->toDateString()],
             'note' => ['sometimes', 'nullable', 'string', 'max:1000'],
         ]);
 
@@ -137,7 +141,7 @@ class SupportGoalController extends Controller
             'student_preference' => ['sometimes', 'nullable', 'string', 'max:1000'],
             'action' => [$rule, 'string', 'max:1000'],
             'responsible' => [$rule, 'string', 'uuid'],
-            'follow_up_on' => [$rule, 'date_format:Y-m-d', 'after_or_equal:today'],
+            'follow_up_on' => [$rule, 'date_format:Y-m-d', 'after_or_equal:'.$this->attendance->today()->toDateString()],
         ];
     }
 
@@ -173,7 +177,6 @@ class SupportGoalController extends Controller
     {
         $goal->loadMissing('proposer', 'responsible', 'events.user');
         $person = fn (?User $u) => $u ? ['id' => $u->public_id, 'name' => $u->name, 'role' => $u->role->value] : null;
-        $today = CarbonImmutable::today();
 
         return [
             'id' => $goal->public_id,
@@ -183,7 +186,7 @@ class SupportGoalController extends Controller
             'responsible' => $person($goal->responsible),
             'follow_up_on' => $goal->follow_up_on->toDateString(),
             // An active goal past its follow-up date is waiting for a review.
-            'follow_up_due' => $goal->status->value === 'active' && $goal->follow_up_on->lte($today),
+            'follow_up_due' => $goal->status->value === 'active' && $goal->follow_up_on->toDateString() <= $this->attendance->today()->toDateString(),
             'status' => $goal->status->value,
             'revision' => $goal->revision,
             'proposed_by' => $person($goal->proposer),

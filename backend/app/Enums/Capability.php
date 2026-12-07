@@ -19,6 +19,7 @@ enum Capability: string
     case AssessmentsEdit = 'assessments.edit';
     case ReportsReview = 'reports.review';
     case ReportsPublish = 'reports.publish';
+    case RequestsManage = 'requests.manage';
     case SettingsLanguage = 'settings.language';
 
     public function label(): string
@@ -32,6 +33,7 @@ enum Capability: string
             self::AssessmentsEdit => 'Enter and correct marks',
             self::ReportsReview => 'Review reports and return them',
             self::ReportsPublish => 'Publish reports',
+            self::RequestsManage => 'Handle family requests',
             self::SettingsLanguage => 'Change the school language',
         };
     }
@@ -47,6 +49,7 @@ enum Capability: string
             self::AssessmentsEdit => 'Marks and subject comments for any subject, while reports are not submitted.',
             self::ReportsReview => 'Read monthly reports and return submitted ones for correction.',
             self::ReportsPublish => 'Make submitted reports visible to families.',
+            self::RequestsManage => 'Read and answer correction and conversation requests from families.',
             self::SettingsLanguage => 'The default display language (English or Myanmar) for accounts that have not chosen their own.',
         };
     }

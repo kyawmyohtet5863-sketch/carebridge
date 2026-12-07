@@ -23,6 +23,7 @@ export const adminUser: User = {
     'assessments.edit': 'school',
     'reports.review': 'school',
     'reports.publish': 'school',
+    'requests.manage': 'school',
     'settings.language': 'school',
   },
 }

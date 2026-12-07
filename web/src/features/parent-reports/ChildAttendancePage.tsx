@@ -80,6 +80,12 @@ export function ChildAttendancePage() {
               ))}
             </ul>
           )}
+          <Link
+            to={`/parent/requests?child=${studentId}&topic=attendance`}
+            className="inline-block text-sm text-primary-700 hover:underline"
+          >
+            {t('childAttendance.reportError')}
+          </Link>
         </>
       )}
     </section>
