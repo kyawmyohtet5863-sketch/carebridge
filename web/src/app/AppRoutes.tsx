@@ -20,6 +20,9 @@ import { PublishedReportPage } from '../features/parent-reports/PublishedReportP
 import { PortfolioStudentsPage } from '../features/portfolio/PortfolioStudentsPage'
 import { StudentPortfolioPage } from '../features/portfolio/StudentPortfolioPage'
 import { SupportGoalsPage } from '../features/support/SupportGoalsPage'
+import { FamilyRequestDetailPage } from '../features/family-requests/FamilyRequestDetailPage'
+import { FamilyRequestsPage } from '../features/family-requests/FamilyRequestsPage'
+import { MyRequestsPage } from '../features/family-requests/MyRequestsPage'
 import { LinkRequestDetailPage } from '../features/guardian-links/LinkRequestDetailPage'
 import { LinkRequestsPage } from '../features/guardian-links/LinkRequestsPage'
 import { GuardiansPage } from '../features/people/GuardiansPage'
@@ -136,6 +139,22 @@ export function AppRoutes() {
             }
           />
           <Route
+            path="family-requests"
+            element={
+              <RequireAccess allow={(a) => a.canAnywhere('requests.manage')}>
+                <FamilyRequestsPage />
+              </RequireAccess>
+            }
+          />
+          <Route
+            path="family-requests/:requestId"
+            element={
+              <RequireAccess allow={(a) => a.canAnywhere('requests.manage')}>
+                <FamilyRequestDetailPage />
+              </RequireAccess>
+            }
+          />
+          <Route
             path="assignments"
             element={
               <RequireAccess allow={(a) => a.canAnywhere('assignments.manage')}>
@@ -234,6 +253,7 @@ export function AppRoutes() {
         >
           <Route index element={<ParentHomePage />} />
           <Route path="add-child" element={<AddChildPage />} />
+          <Route path="requests" element={<MyRequestsPage />} />
           <Route path="children/:studentId/reports" element={<ChildReportsPage />} />
           <Route path="children/:studentId/reports/:reportId" element={<PublishedReportPage />} />
           <Route path="children/:studentId/attendance" element={<ChildAttendancePage />} />

@@ -10,6 +10,7 @@ export type Capability =
   | 'assessments.edit'
   | 'reports.review'
   | 'reports.publish'
+  | 'requests.manage'
   | 'settings.language'
 
 /** "school" = every section; otherwise the section ids it is granted for. */

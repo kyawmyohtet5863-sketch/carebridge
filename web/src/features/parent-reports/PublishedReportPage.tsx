@@ -35,6 +35,12 @@ export function PublishedReportPage() {
         </Link>
         {data && (
           <div className="flex flex-wrap items-start gap-2">
+            <Link
+              to={`/parent/requests?child=${studentId}&topic=report&about=${encodeURIComponent(data.exam_period.name)}`}
+              className="px-3 py-1.5 text-sm font-medium text-primary-700 hover:underline"
+            >
+              {t('report.ask')}
+            </Link>
             <DownloadPdfButton path={`${path}/pdf?revision=${data.revision}`} />
             <button
               type="button"

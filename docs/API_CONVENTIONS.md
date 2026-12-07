@@ -113,6 +113,11 @@ POST   /api/v1/portfolio/entries/{entry}/withdraw
 GET    /api/v1/support/students/{student}
 POST   /api/v1/support/students/{student}/goals
 POST   /api/v1/support/goals/{goal}/{agree|comment|start|review|continue|complete|revise|close}
+
+GET    /api/v1/my/requests
+POST   /api/v1/my/children/{student}/requests
+GET    /api/v1/family-requests
+POST   /api/v1/family-requests/{request}/{take|resolve}
 ```
 
 The final endpoint design must be represented in an OpenAPI document and tested against both React and Flutter clients.

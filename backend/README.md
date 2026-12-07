@@ -55,6 +55,7 @@ Four roles ([planning report v1.1](../docs/PANELS_AND_PERMISSIONS_PLAN.md), sect
 | `assessments.edit` | Section or school | Marks and comments; submitting reports |
 | `reports.review` | Section or school | Reading reports; returning them |
 | `reports.publish` | Section or school | Reading reports; publishing them |
+| `requests.manage` | Section or school | Reading and answering family requests |
 | `settings.language` | Whole school only | Changing the school's default language |
 
 - A Main Admin holds every capability for the whole school. Teacher, guardian and Sub-admin accounts, and grants are **Main Admin only**.
@@ -127,6 +128,12 @@ Four roles ([planning report v1.1](../docs/PANELS_AND_PERMISSIONS_PLAN.md), sect
 | GET | `/api/v1/my/children/{uuid}/reports/{report-uuid}?revision=` | Guardian (the latest published snapshot, or an earlier one) |
 | GET | `/api/v1/my/children/{uuid}/reports/{report-uuid}/pdf?revision=&lang=` | Guardian (that version as a PDF) |
 | GET | `/api/v1/my/children/{uuid}/attendance?month=YYYY-MM` | Guardian (day-by-day status, no teacher remarks) |
+| GET | `/api/v1/my/requests` | Guardian (own requests, for children linked now) |
+| POST | `/api/v1/my/children/{uuid}/requests` | Guardian (`{ type, topic, details, related_on? }`; 10 per minute) |
+| POST | `/api/v1/my/requests/{uuid}/withdraw` | Guardian (own open request) |
+| GET | `/api/v1/family-requests?status=`, `/api/v1/family-requests/{uuid}` | Administrator with `requests.manage` |
+| POST | `/api/v1/family-requests/{uuid}/take` | Administrator with `requests.manage` (`{ take_over? }`) |
+| POST | `/api/v1/family-requests/{uuid}/resolve` | The request's owner (`{ outcome, response }`) |
 | GET | `/api/v1/portfolio/students` | Teacher or guardian (students they may write about) |
 | GET | `/api/v1/portfolio/students/{uuid}` | Teacher or guardian in the student's circle (entries they may read, and who an entry can be shared with) |
 | POST | `/api/v1/portfolio/students/{uuid}/entries` | Teacher or guardian in the student's circle (a new private draft) |
@@ -210,6 +217,15 @@ Support goals ([SupportService](app/Services/SupportService.php), planning repor
 - Revise (any open goal): change any part of the plan with a `reason`. The goal goes back to `proposed` with the next `revision`, so the family agrees to the new version; the event keeps what it replaced. A revision that changes nothing gives `422` `support_revision_unchanged`.
 - Close (any open goal) needs a `reason`. Screens present it as a change of direction, never as failure.
 - A step that no longer fits the goal's status (someone else moved it on) gives `409`. Every step is an event in `support_goal_events` (only ever added) and is audited as `support_goal.<step>`.
+
+Family requests ([FamilyRequestService](app/Services/FamilyRequestService.php), planning report v1.1, section 5):
+
+- A guardian asks for a `correction` or a `conversation` about a child they are linked to now. They see only their own requests, not those of the child's other guardians, and only while the link is active.
+- Administrators with `requests.manage` for the student's current section handle them; a request outside their sections is a `404`. A student with no enrollment needs a school-wide grant.
+- `submitted -> in_progress`: someone **takes** the request and becomes its owner, shown to the family. Taking a request someone else owns needs `take_over: true` (`409` otherwise).
+- `in_progress -> resolved`: only the owner, with an `outcome` (`corrected` or `declined` for a correction, `arranged` or `declined` for a conversation) and a `response` the family sees. Resolving never changes a record: corrections are made on the record's own screen, with its own permissions and history.
+- The guardian can withdraw a request until it is resolved. A step on a closed request is a `409`.
+- No notifications are sent, and the screens say so. Steps are audited as `family_request.submitted`, `.taken`, `.resolved` and `.withdrawn`, without the text.
 
 Parent portal rules ([ParentPortalController](app/Http/Controllers/Api/V1/ParentPortalController.php)):
 
