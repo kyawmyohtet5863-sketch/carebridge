@@ -8,10 +8,12 @@ use App\Models\Section;
 use App\Models\Student;
 use App\Models\Subject;
 use App\Models\User;
+use App\Services\BrandPalette;
 use Database\Seeders\DemoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request as SentRequest;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Testing\TestResponse;
 use Tests\Concerns\SendsRecordVersions;
@@ -153,6 +155,30 @@ class ReportPdfTest extends TestCase
         $this->assertStringContainsString('Strong algebra work &lt;b&gt;&amp;&lt;/b&gt; steady effort.', $html);
 
         $this->assertDatabaseHas('audit_logs', ['action' => 'report_publication.exported', 'user_id' => $this->guardianOne->id]);
+    }
+
+    public function test_the_heading_uses_the_published_branding(): void
+    {
+        $this->fakePdfService();
+        $report = $this->publishedReport();
+        $this->actingAs($this->admin)->putJson('/api/v1/branding/draft', [
+            'revision' => 1, 'name' => 'Demo <i>Hill</i> School', 'primary_color' => '#7a1f5c', 'accent_color' => null,
+        ])->assertOk();
+        $this->actingAs($this->admin)->post('/api/v1/branding/draft/logo', [
+            'revision' => 2, 'logo' => UploadedFile::fake()->createWithContent('logo.png', BrandingTest::png()),
+        ])->assertOk();
+
+        // A draft never reaches a family.
+        $this->familyPdf($this->guardianOne, $report)->assertOk();
+        $this->assertStringContainsString('<span>CareBridge</span>', $this->sentHtml());
+        $this->assertStringNotContainsString('data:image/png', $this->sentHtml());
+
+        $this->actingAs($this->admin)->postJson('/api/v1/branding/publish', ['revision' => 3])->assertOk();
+        $this->familyPdf($this->guardianOne, $report)->assertOk();
+        $html = $this->sentHtml();
+        $this->assertStringContainsString('<span>Demo &lt;i&gt;Hill&lt;/i&gt; School</span>', $html);
+        $this->assertStringContainsString('<img src="data:image/png;base64,'.base64_encode(BrandingTest::png()).'"', $html);
+        $this->assertStringContainsString('color: '.BrandPalette::for('primary', '#7a1f5c')['800'], $html);
     }
 
     public function test_labels_follow_the_readers_language(): void

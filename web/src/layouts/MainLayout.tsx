@@ -1,12 +1,16 @@
 import { Link, Outlet, useNavigate } from 'react-router'
+import { API_URL } from '../api/client'
 import { useAuth } from '../features/auth/AuthContext'
 import { homePathFor } from '../features/auth/roles'
+import { useBranding } from '../features/branding/BrandingContext'
+import { BrandMark } from '../features/branding/BrandMark'
 import { useI18n } from '../i18n/I18nContext'
 import { LanguageSwitch } from '../i18n/LanguageSwitch'
 
 export function MainLayout() {
   const { user, signOut } = useAuth()
   const { t } = useI18n()
+  const { branding } = useBranding()
   const navigate = useNavigate()
 
   async function handleSignOut() {
@@ -18,13 +22,11 @@ export function MainLayout() {
     <div className="min-h-screen bg-neutral-50 print:bg-white">
       <header className="border-b border-neutral-200 bg-white print:hidden">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-          <Link
-            to={user ? homePathFor[user.role] : '/'}
-            className="flex items-center gap-2 text-lg font-semibold text-primary-800"
-          >
-            {/* Placeholder logo until an approved one replaces it (planning report v1.1, section 6). */}
-            <img src="/logo-placeholder.svg" alt="" width={28} height={28} className="h-7 w-7" />
-            {t('app.name')}
+          <Link to={user ? homePathFor[user.role] : '/'} className="min-w-0">
+            <BrandMark
+              name={branding?.name ?? t('app.name')}
+              logo={branding?.logo ? `${API_URL}${branding.logo}` : null}
+            />
           </Link>
           <div className="flex flex-wrap items-center gap-4">
             <LanguageSwitch />

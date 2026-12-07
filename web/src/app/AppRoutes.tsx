@@ -31,6 +31,7 @@ import { StudentsPage } from '../features/people/StudentsPage'
 import { TeachersPage } from '../features/people/TeachersPage'
 import { SubAdminDetailPage } from '../features/access/SubAdminDetailPage'
 import { SubAdminsPage } from '../features/access/SubAdminsPage'
+import { BrandingSettingsPage } from '../features/settings/BrandingSettingsPage'
 import { LanguageSettingsPage } from '../features/settings/LanguageSettingsPage'
 import { AdminReportsPage } from '../features/results/AdminReportsPage'
 import { ExamPeriodsPage } from '../features/results/ExamPeriodsPage'
@@ -191,6 +192,14 @@ export function AppRoutes() {
             element={
               <RequireAccess allow={(a) => a.canAnywhere('reports.review', 'reports.publish', 'assessments.edit')}>
                 <ReportDetailPage backTo="/admin/reports" backLabel="nav.reports" />
+              </RequireAccess>
+            }
+          />
+          <Route
+            path="settings/branding"
+            element={
+              <RequireAccess allow={(a) => a.can('branding.edit') || a.can('branding.publish')}>
+                <BrandingSettingsPage />
               </RequireAccess>
             }
           />

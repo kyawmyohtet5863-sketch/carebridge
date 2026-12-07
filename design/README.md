@@ -13,7 +13,7 @@
 | `warning` | amber | Needs attention, conflicts, locked records |
 | `danger` | red | Errors, absence, destructive actions |
 
-Each role is a scale from `50` (lightest) to `950` (darkest), plus `white` and `black`. Screens use roles, never raw colours, so school branding can later replace the values in a role without touching any screen. Branding must stay inside these controlled tokens: no arbitrary CSS.
+Each role is a scale from `50` (lightest) to `950` (darkest), plus `white` and `black`. Screens use roles, never raw colours, so school branding can replace the values in a role without touching any screen. A school can change `primary` and `accent` only (Administration > Settings > Branding): it picks shade `700` and the API makes the other shades. When you change the default `primary` or `accent`, change `backend/config/branding.php` too.
 
 ## Readable text
 
@@ -32,4 +32,4 @@ Text must reach WCAG AA contrast (4.5:1) on its background. On white and `neutra
 
 ## Logo
 
-`web/public/logo-placeholder.svg` is a clearly marked **placeholder** until an approved CareBridge logo replaces it.
+`web/public/logo-placeholder.svg` is a clearly marked **placeholder** until an approved CareBridge logo replaces it. A school can upload its own logo in its branding.

@@ -38,10 +38,8 @@ class LocalisationTest extends TestCase
     {
         $this->getJson('/api/v1/school')
             ->assertOk()
-            ->assertExactJson(['data' => [
-                'default_locale' => 'en',
-                'locales' => [['code' => 'en', 'name' => 'English'], ['code' => 'my', 'name' => 'မြန်မာ']],
-            ]]);
+            ->assertJsonPath('data.default_locale', 'en')
+            ->assertJsonPath('data.locales', [['code' => 'en', 'name' => 'English'], ['code' => 'my', 'name' => 'မြန်မာ']]);
     }
 
     public function test_the_main_admin_changes_the_school_default_and_it_is_audited(): void
