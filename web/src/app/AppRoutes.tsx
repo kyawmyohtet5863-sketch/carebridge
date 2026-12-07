@@ -3,6 +3,7 @@ import { AcademicYearsPage } from '../features/academic-structure/AcademicYearsP
 import { ClassesPage } from '../features/academic-structure/ClassesPage'
 import { SectionsPage } from '../features/academic-structure/SectionsPage'
 import { SubjectsPage } from '../features/academic-structure/SubjectsPage'
+import { AccountPage } from '../features/account/AccountPage'
 import { AdminAttendancePage } from '../features/attendance/AdminAttendancePage'
 import { TeacherAttendancePage } from '../features/attendance/TeacherAttendancePage'
 import { LoginPage } from '../features/auth/LoginPage'
@@ -49,6 +50,14 @@ export function AppRoutes() {
       <Route element={<MainLayout />}>
         <Route index element={<HomePage />} />
         <Route path="login" element={<LoginPage />} />
+        <Route
+          path="account"
+          element={
+            <RequireAuth>
+              <AccountPage />
+            </RequireAuth>
+          }
+        />
 
         <Route
           path="admin"

@@ -19,7 +19,7 @@ class LoginRequest extends FormRequest
         return [
             'email' => ['required', 'string', 'email', 'max:255'],
             'password' => ['required', 'string', 'max:255'],
-            // Lets users see and revoke tokens per device later, e.g. "Pixel 8" or "web".
+            // Shown in the account's list of signed-in devices, e.g. "Chrome, Android".
             'device_name' => ['sometimes', 'string', 'max:100'],
         ];
     }

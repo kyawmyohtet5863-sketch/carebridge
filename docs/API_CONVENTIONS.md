@@ -85,6 +85,9 @@ Examples:
 POST   /api/v1/auth/login
 POST   /api/v1/auth/logout
 GET    /api/v1/me
+PUT    /api/v1/me/password
+GET    /api/v1/me/sessions
+DELETE /api/v1/me/sessions/{session}
 
 GET    /api/v1/students
 GET    /api/v1/students/{student}

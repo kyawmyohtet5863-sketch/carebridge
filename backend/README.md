@@ -75,6 +75,9 @@ Four roles ([planning report v1.1](../docs/PANELS_AND_PERMISSIONS_PLAN.md), sect
 | POST | `/api/v1/auth/logout` | Bearer token |
 | GET | `/api/v1/me` | Bearer token (includes `locale`, the account's choice or null, and `school_locale`) |
 | PATCH | `/api/v1/me` | Bearer token (`{ locale: "en" \| "my" \| null }`; null follows the school default) |
+| PUT | `/api/v1/me/password` | Bearer token (`{ current_password, password, password_confirmation }`; 5 per minute) |
+| GET | `/api/v1/me/sessions` | Bearer token (the account's signed-in devices) |
+| DELETE | `/api/v1/me/sessions`, `/api/v1/me/sessions/{id}` | Bearer token (sign out all other devices, or one) |
 | GET | `/api/v1/school` | Public (`default_locale`, the available languages, and the published `branding`) |
 | GET | `/api/v1/school/logo/{hash}` | Public (a logo that is or was published; PNG) |
 | PATCH | `/api/v1/school` | Main Admin, or Sub-admin with `settings.language` (`{ default_locale }`) |
@@ -160,6 +163,8 @@ Rules:
 - Students and guardians are paginated (`data`, `links`, `meta`); 25 per page by default, up to 100.
 - `section_id` on a student enrolls them in that section for the section's academic year (one enrollment per student per year).
 - Students, and teachers, with academic history cannot be deleted (`409`); deactivate them with `is_active: false`.
+- Every account changes its own password with its current one. That signs out all its other devices and is audited as `user.password_changed`, without values.
+- A session is a Sanctum token, named by the client when signing in (`device_name`). No address or location is kept. Signing out other devices is audited as `user.sessions_revoked`. Tokens do not expire by themselves.
 - Deactivating an account or resetting its password deletes its tokens. Tokens of inactive users are also rejected on every request ([AppServiceProvider](app/Providers/AppServiceProvider.php)).
 - Account emails are stored in lower case. Passwords need at least 8 characters.
 - A malformed UUID in a URL returns `404` (route patterns in [AppServiceProvider](app/Providers/AppServiceProvider.php)).
