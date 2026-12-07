@@ -135,7 +135,7 @@ Four roles ([planning report v1.1](../docs/PANELS_AND_PERMISSIONS_PLAN.md), sect
 | POST | `/api/v1/portfolio/entries/{uuid}/withdraw` | The author (`{ reason? }`) |
 | GET | `/api/v1/support/students/{uuid}` | Teacher or guardian in the student's circle (goals with their timelines, `can` flags per goal) |
 | POST | `/api/v1/support/students/{uuid}/goals` | Teacher in the circle (`{ title, student_preference?, action, responsible, follow_up_on }`) |
-| POST | `/api/v1/support/goals/{uuid}/agree` | Guardian in the circle (`{ note? }`), or teacher recording an agreement given in person (`{ note }` required) |
+| POST | `/api/v1/support/goals/{uuid}/agree` | Guardian in the circle (`{ revision, note? }`), or teacher recording an agreement given in person (`note` required) |
 | POST | `/api/v1/support/goals/{uuid}/comment` | Anyone in the circle (`{ body }`) |
 | POST | `/api/v1/support/goals/{uuid}/start`, `.../review`, `.../continue`, `.../complete`, `.../revise`, `.../close` | Teacher in the circle (see below) |
 
@@ -204,7 +204,7 @@ Support goals ([SupportService](app/Services/SupportService.php), planning repor
 
 - Shared with the student's whole circle ([StudentCircle](app/Services/StudentCircle.php): verified guardians and the teachers of the student's current section). Anyone else gets `404`; administrators have no routes yet.
 - Teachers propose a goal: the student's preference, one realistic action, a responsible adult chosen from the circle (`422` `support_responsible_not_allowed` otherwise) and a follow-up date (today or later).
-- `proposed -> agreed`: a guardian agrees. A teacher may record an agreement the family gave in person, with a `note` saying how (`422` `support_agreement_note_required`). Each person agrees once per version (`409` otherwise).
+- `proposed -> agreed`: a guardian agrees. A teacher may record an agreement the family gave in person, with a `note` saying how (`422` `support_agreement_note_required`). Each person agrees once per version, and sends the `revision` they read: if the goal was revised meanwhile, it is a `409`.
 - Acknowledgement is not agreement: anyone in the circle can comment on an open goal to add context or disagree respectfully. A comment never changes the status.
 - `agreed -> active` (start) -> `reviewed` (review: `evidence` required) -> `completed` (`reflection` required) or back to `active` (continue: a new `follow_up_on`, optional `note`). An active goal on or after its follow-up date has `follow_up_due: true`.
 - Revise (any open goal): change any part of the plan with a `reason`. The goal goes back to `proposed` with the next `revision`, so the family agrees to the new version; the event keeps what it replaced. A revision that changes nothing gives `422` `support_revision_unchanged`.

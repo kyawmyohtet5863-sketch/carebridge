@@ -122,7 +122,7 @@ describe('support goals', () => {
     await user.click(screen.getByRole('button', { name: 'Agree: Read aloud with confidence' }))
     await user.click(screen.getByRole('button', { name: 'Agree' }))
     expect(await screen.findByText('Agreed')).toBeInTheDocument()
-    expect(bodyOf(fetchMock, 'POST', '/support/goals/goal-1/agree')).toEqual({ note: null })
+    expect(bodyOf(fetchMock, 'POST', '/support/goals/goal-1/agree')).toEqual({ note: null, revision: 1 })
   })
 
   it('asks a teacher how the family agreed when recording it', async () => {

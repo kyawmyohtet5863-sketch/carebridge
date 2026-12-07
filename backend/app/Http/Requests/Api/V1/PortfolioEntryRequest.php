@@ -4,6 +4,7 @@ namespace App\Http\Requests\Api\V1;
 
 use App\Enums\PortfolioContext;
 use App\Enums\PortfolioKind;
+use App\Services\AttendanceService;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -32,7 +33,7 @@ class PortfolioEntryRequest extends FormRequest
         return [
             'kind' => [$required, Rule::enum(PortfolioKind::class)],
             'context' => [$required, Rule::enum(PortfolioContext::class)],
-            'occurred_on' => [$required, 'date_format:Y-m-d', 'before_or_equal:today'],
+            'occurred_on' => [$required, 'date_format:Y-m-d', 'before_or_equal:'.app(AttendanceService::class)->today()->toDateString()],
             'title' => [$required, 'string', 'max:150'],
             'observation' => [$required, 'string', 'max:2000'],
             'interpretation' => ['sometimes', 'nullable', 'string', 'max:1000'],

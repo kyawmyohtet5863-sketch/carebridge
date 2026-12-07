@@ -82,10 +82,10 @@ class SupportGoalsTest extends TestCase
             ->assertJsonPath('data.goals.0.can.start', false);
         $this->step($this->mathTeacher, $goal, 'start')->assertConflict();
 
-        $this->step($this->guardianOne, $goal, 'agree', ['note' => 'Evenings suit us.'])->assertOk()
+        $this->step($this->guardianOne, $goal, 'agree', ['revision' => 1, 'note' => 'Evenings suit us.'])->assertOk()
             ->assertJsonPath('data.status', 'agreed')
             ->assertJsonPath('data.can.agree', false);
-        $this->step($this->guardianOne, $goal, 'agree')->assertConflict();
+        $this->step($this->guardianOne, $goal, 'agree', ['revision' => 1])->assertConflict();
 
         $this->step($this->englishTeacher, $goal, 'start')->assertOk()->assertJsonPath('data.status', 'active');
 
@@ -142,10 +142,10 @@ class SupportGoalsTest extends TestCase
     {
         $goal = $this->propose();
 
-        $this->step($this->mathTeacher, $goal, 'agree')
+        $this->step($this->mathTeacher, $goal, 'agree', ['revision' => 1])
             ->assertUnprocessable()
             ->assertJsonPath('error_codes.note', ['support_agreement_note_required']);
-        $this->step($this->mathTeacher, $goal, 'agree', ['note' => 'Agreed with her mother at the meeting on 4 December.'])
+        $this->step($this->mathTeacher, $goal, 'agree', ['revision' => 1, 'note' => 'Agreed with her mother at the meeting on 4 December.'])
             ->assertOk()
             ->assertJsonPath('data.status', 'agreed')
             ->assertJsonPath('data.events.1.by.role', 'teacher');
@@ -154,7 +154,7 @@ class SupportGoalsTest extends TestCase
     public function test_revising_a_goal_needs_a_reason_and_agreement_again(): void
     {
         $goal = $this->propose();
-        $this->step($this->guardianOne, $goal, 'agree')->assertOk();
+        $this->step($this->guardianOne, $goal, 'agree', ['revision' => 1])->assertOk();
         $this->step($this->mathTeacher, $goal, 'start')->assertOk();
 
         $this->step($this->mathTeacher, $goal, 'revise', ['action' => 'Two evenings a week.'])
@@ -177,13 +177,15 @@ class SupportGoalsTest extends TestCase
         // Agreeing to the first version does not count for the new one.
         $this->goalsFor($this->guardianOne)->assertJsonPath('data.goals.0.can.agree', true);
         $this->step($this->mathTeacher, $goal, 'start')->assertConflict();
-        $this->step($this->guardianOne, $goal, 'agree')->assertOk()->assertJsonPath('data.status', 'agreed');
+        // Nor does agreeing from a page opened before the revision.
+        $this->step($this->guardianOne, $goal, 'agree', ['revision' => 1])->assertConflict();
+        $this->step($this->guardianOne, $goal, 'agree', ['revision' => 2])->assertOk()->assertJsonPath('data.status', 'agreed');
     }
 
     public function test_continuing_sets_a_new_follow_up_and_due_goals_are_flagged(): void
     {
         $goal = $this->propose(['follow_up_on' => '2026-12-07']);
-        $this->step($this->guardianOne, $goal, 'agree')->assertOk();
+        $this->step($this->guardianOne, $goal, 'agree', ['revision' => 1])->assertOk();
         $this->step($this->mathTeacher, $goal, 'start')->assertOk()->assertJsonPath('data.follow_up_due', false);
 
         $this->travelTo('2026-12-07 10:00:00');
@@ -207,11 +209,30 @@ class SupportGoalsTest extends TestCase
         $this->step($this->mathTeacher, $goal, 'close', ['reason' => 'She is more interested in drawing now.'])
             ->assertOk()->assertJsonPath('data.status', 'closed');
 
-        $this->step($this->guardianOne, $goal, 'agree')->assertConflict();
+        $this->step($this->guardianOne, $goal, 'agree', ['revision' => 1])->assertConflict();
         $this->step($this->mathTeacher, $goal, 'revise', ['title' => 'Again', 'reason' => 'x'])->assertConflict();
 
         // Open goals are listed before finished ones.
         $second = $this->propose(['title' => 'Draw a comic each week']);
         $this->goalsFor($this->guardianOne)->assertJsonPath('data.goals.*.id', [$second, $goal]);
+    }
+
+    public function test_a_malformed_goal_id_is_not_found(): void
+    {
+        $this->step($this->mathTeacher, 'not-a-uuid', 'start')->assertNotFound();
+    }
+
+    public function test_follow_ups_use_the_schools_day_not_the_servers(): void
+    {
+        config(['school.timezone' => 'Asia/Yangon']);
+        $goal = $this->propose(['follow_up_on' => '2026-12-06']);
+        $this->step($this->guardianOne, $goal, 'agree', ['revision' => 1])->assertOk();
+        $this->step($this->mathTeacher, $goal, 'start')->assertOk()->assertJsonPath('data.follow_up_due', false);
+
+        // 02:30 on 6 December in Yangon, still 5 December in UTC.
+        $this->travelTo('2026-12-05 20:00:00');
+        $this->goalsFor($this->mathTeacher)->assertJsonPath('data.goals.0.follow_up_due', true);
+        $this->step($this->mathTeacher, $goal, 'revise', ['follow_up_on' => '2026-12-05', 'reason' => 'Sooner.'])
+            ->assertUnprocessable()->assertJsonValidationErrors('follow_up_on');
     }
 }
