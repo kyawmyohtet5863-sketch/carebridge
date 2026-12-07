@@ -15,6 +15,7 @@ const child = (id: string, name: string): Child => ({
   is_active: true,
   section: null,
   published_reports_count: 0,
+  new_reports_count: 0,
 })
 
 const mine: MyFamilyRequest = {

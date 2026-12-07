@@ -14,6 +14,7 @@ use App\Models\Teacher;
 use App\Services\AccessService;
 use App\Services\AccountService;
 use App\Services\AuditLogger;
+use App\Services\SafeDelete;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
@@ -103,12 +104,12 @@ class TeacherController extends Controller
             abort(409, 'This teacher has assignments, attendance, results, or report comments. Deactivate the account instead of deleting.');
         }
 
-        DB::transaction(function () use ($teacher) {
+        SafeDelete::run(function () use ($teacher) {
             $user = $teacher->user;
             $user->tokens()->delete();
             $user->delete(); // cascades to teachers
             $this->audit->deleted('user', $user);
-        });
+        }, 'This teacher has portfolio entries, support goals or other records. Deactivate the account instead of deleting.');
 
         return response()->noContent();
     }

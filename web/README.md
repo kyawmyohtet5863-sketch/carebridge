@@ -68,7 +68,7 @@ npm run dev            # http://localhost:5173
 | `/parent/add-child` | Parent / guardian | Ask the school to link a child; see and withdraw requests |
 | `/parent/requests` | Parent / guardian | Ask for a correction or a conversation, read answers, withdraw. `?child=&topic=&about=` fills in the form (linked from attendance and reports) |
 | `/parent/children/:id/reports` | Parent / guardian | Published reports, newest first |
-| `/parent/children/:id/reports/:reportId` | Parent / guardian | A published report, printable; a corrected one says why and links to the earlier version (`?revision=`) |
+| `/parent/children/:id/reports/:reportId` | Parent / guardian | A published report, printable; a corrected one says why and links to the earlier version (`?revision=`). Below it, the guardian confirms receiving it (not agreeing with it) |
 | `/parent/children/:id/attendance` | Parent / guardian | Attendance for one month at a time |
 | `/parent/children/:id/portfolio` | Parent / guardian | A child's growth portfolio: entries shared with them, and their own drafts |
 | `/parent/children/:id/support` | Parent / guardian | A child's support goals: agree, or comment to add context or disagree |

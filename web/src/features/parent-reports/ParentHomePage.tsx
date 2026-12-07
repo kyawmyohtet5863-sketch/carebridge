@@ -65,6 +65,11 @@ export function ParentHomePage() {
                   : child.published_reports_count === 1
                     ? t('parent.reportCount.one')
                     : t('parent.reportCount.other', { count: child.published_reports_count })}
+                {child.new_reports_count > 0 && (
+                  <span className="ml-2 rounded-full bg-accent-50 px-2 py-0.5 text-xs font-medium text-accent-900">
+                    {t('receipt.newCount', { count: child.new_reports_count })}
+                  </span>
+                )}
               </p>
               <div className="mt-4 flex flex-wrap gap-2">
                 <Link

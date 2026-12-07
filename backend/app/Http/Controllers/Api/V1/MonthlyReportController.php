@@ -17,6 +17,7 @@ use App\Models\Section;
 use App\Models\Student;
 use App\Models\User;
 use App\Services\ReportPdf;
+use App\Services\ReportReceipts;
 use App\Services\ReportService;
 use App\Services\ResultsService;
 use Illuminate\Http\JsonResponse;
@@ -30,6 +31,7 @@ class MonthlyReportController extends Controller
         private readonly ReportService $reports,
         private readonly ResultsService $results,
         private readonly ReportPdf $pdf,
+        private readonly ReportReceipts $receipts,
     ) {}
 
     /**
@@ -55,6 +57,8 @@ class MonthlyReportController extends Controller
 
         $students = $this->results->students($section);
         $reports = $this->results->reportsFor($students, $period);
+        $reports->loadMissing('latestPublication.receipts');
+        $students->loadMissing('guardians.user');
         $required = $this->reports->requiredSubjects($section)->pluck('id');
         $markCounts = AssessmentResult::query()
             ->selectRaw('student_id, COUNT(*) as total')
@@ -82,6 +86,10 @@ class MonthlyReportController extends Controller
                             'status' => $report->status->value,
                             'revision' => $report->revision,
                         ] : null,
+                        // How many current guardians confirmed the latest published version.
+                        'receipts' => $report?->latestPublication
+                            ? $this->receipts->count($student, $report->latestPublication)
+                            : null,
                     ];
                 })->values(),
             ],
@@ -198,6 +206,7 @@ class MonthlyReportController extends Controller
             'student', 'section.schoolClass', 'section.academicYear', 'examPeriod',
             'submitter', 'returner', 'publisher',
         ]);
+        $publications = $report->publications()->with('publisher', 'receipts.guardian.user')->orderByDesc('revision')->get();
         $status = $report->status;
         $section = $report->section;
         $general = $this->reports->generalComment($report);
@@ -229,13 +238,18 @@ class MonthlyReportController extends Controller
                 'published_at' => $report->published_at?->toIso8601String(),
                 // Set while a published report is being corrected.
                 'correction_reason' => $report->correction_reason,
-                'publications' => $report->publications()->with('publisher')->orderByDesc('revision')->get()
+                'publications' => $publications
                     ->map(fn (ReportPublication $p) => [
                         'revision' => $p->revision,
                         'published_at' => $p->published_at->toIso8601String(),
                         'published_by' => $p->publisher->name,
                         'correction_reason' => $p->correction_reason,
+                        'receipts' => $this->receipts->confirmations($p),
                     ])->values(),
+                // Current guardians who have not confirmed the latest version. They may well have read it.
+                'waiting_for_receipt' => $publications->isEmpty()
+                    ? []
+                    : $this->receipts->waitingFor($report->student, $publications->first()),
                 // What this user can do now; the server checks again on every action.
                 'can' => [
                     'edit' => $status->isEditableByTeacher() && $this->reports->canSubmit($user, $section),

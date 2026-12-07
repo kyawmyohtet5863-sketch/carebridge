@@ -138,6 +138,7 @@ Four roles ([planning report v1.1](../docs/PANELS_AND_PERMISSIONS_PLAN.md), sect
 | GET | `/api/v1/my/children/{uuid}/reports` | Guardian (published reports only) |
 | GET | `/api/v1/my/children/{uuid}/reports/{report-uuid}?revision=` | Guardian (the latest published snapshot, or an earlier one) |
 | GET | `/api/v1/my/children/{uuid}/reports/{report-uuid}/pdf?revision=&lang=` | Guardian (that version as a PDF) |
+| POST | `/api/v1/my/children/{uuid}/reports/{report-uuid}/receipt` | Guardian (`{ revision }`: confirm receiving the latest version) |
 | GET | `/api/v1/my/children/{uuid}/attendance?month=YYYY-MM` | Guardian (day-by-day status, no teacher remarks) |
 | GET | `/api/v1/my/requests` | Guardian (own requests, for children linked now) |
 | POST | `/api/v1/my/children/{uuid}/requests` | Guardian (`{ type, topic, details, related_on? }`; 10 per minute) |
@@ -245,6 +246,8 @@ Parent portal rules ([ParentPortalController](app/Http/Controllers/Api/V1/Parent
 - The guardian always comes from the token. Only children with an active link in `guardian_students` (verified, not revoked, not expired) are visible; any other child, and any unpublished report, is a `404`, so the response does not reveal that it exists.
 - Removing a link, or its expiry, ends access on the next request.
 - Guardians read the published snapshot (`report_publications`), never the live marks. A report is visible once it has been published, whatever its status now: while it is being corrected, families keep the last published version. `?revision=` opens an earlier version; `latest_revision` says whether a newer one exists.
+- A guardian confirms **receiving** a report, which never means agreeing with it ([ReportReceipts](app/Services/ReportReceipts.php)). Each guardian confirms for themselves, one exact version: a corrected report counts as new again, and confirming a version that has been replaced is a `409`. Confirming twice keeps the first time.
+- `new_reports_count` and `received_at` are the guardian's own; they never see another guardian's. Staff who may see the report see who confirmed each version and which current guardians have not.
 - Attendance shows status per day for one month (default: the current month in `SCHOOL_TIMEZONE`). Teachers' remarks are not shown.
 
 Guardian links ([planning report v1.1](../docs/PANELS_AND_PERMISSIONS_PLAN.md), section 5; [GuardianLinkService](app/Services/GuardianLinkService.php)). **Verifier** means the Main Admin, or a Sub-admin with `guardian_links.verify` for the student's current section:

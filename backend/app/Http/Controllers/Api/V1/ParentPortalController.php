@@ -12,6 +12,7 @@ use App\Models\ReportPublication;
 use App\Models\Student;
 use App\Services\AttendanceService;
 use App\Services\ReportPdf;
+use App\Services\ReportReceipts;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -19,7 +20,8 @@ use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Read-only views for parents and guardians (docs/ARCHITECTURE.md trust boundaries):
+ * What parents and guardians see, and their confirmation that they received a
+ * report (docs/ARCHITECTURE.md trust boundaries):
  * - The guardian always comes from the token, never from the request.
  * - Only children linked in guardian_students. Any other child is a 404, so
  *   the response does not reveal whether the student exists.
@@ -31,6 +33,7 @@ class ParentPortalController extends Controller
     public function __construct(
         private readonly AttendanceService $attendance,
         private readonly ReportPdf $pdf,
+        private readonly ReportReceipts $receipts,
     ) {}
 
     /** GET /my/children */
@@ -39,7 +42,13 @@ class ParentPortalController extends Controller
         $guardian = $this->guardian($request);
         $children = $guardian->students()
             ->with('latestEnrollment.section.schoolClass', 'latestEnrollment.section.academicYear')
-            ->withCount(['monthlyReports as published_reports_count' => fn ($q) => $q->visibleToGuardians()])
+            ->withCount([
+                'monthlyReports as published_reports_count' => fn ($q) => $q->visibleToGuardians(),
+                'monthlyReports as new_reports_count' => fn ($q) => $q->whereHas(
+                    'latestPublication',
+                    fn ($p) => $p->whereDoesntHave('receipts', fn ($r) => $r->where('guardian_id', $guardian->id)),
+                ),
+            ])
             ->orderBy('name')
             ->get();
 
@@ -54,6 +63,8 @@ class ParentPortalController extends Controller
                     ? new SectionResource($child->latestEnrollment->section)
                     : null,
                 'published_reports_count' => $child->published_reports_count,
+                // Their latest version is not yet confirmed by this guardian.
+                'new_reports_count' => $child->new_reports_count,
             ])->values(),
         ]);
     }
@@ -69,7 +80,7 @@ class ParentPortalController extends Controller
             ->join('exam_periods', 'exam_periods.id', '=', 'monthly_reports.exam_period_id')
             ->orderByDesc('exam_periods.starts_on')
             ->select('monthly_reports.*')
-            ->with('examPeriod')
+            ->with('examPeriod', 'latestPublication.receipts')
             ->get();
 
         return response()->json([
@@ -84,6 +95,7 @@ class ParentPortalController extends Controller
                     ],
                     'revision' => $report->revision,
                     'published_at' => $report->published_at?->toIso8601String(),
+                    'received_at' => $this->receipts->receivedAt($this->guardian($request), $report->latestPublication),
                 ])->values(),
             ],
         ]);
@@ -102,6 +114,8 @@ class ParentPortalController extends Controller
             'data' => [
                 'id' => $monthly->public_id,
                 ...$publication->presentedSnapshot(),
+                // When this guardian confirmed this version; never another guardian's.
+                'received_at' => $this->receipts->receivedAt($this->guardian($request), $publication),
                 // Earlier versions exist when a report was corrected and published again.
                 'latest_revision' => $monthly->publications()->max('revision'),
                 'revisions' => $monthly->publications()->orderByDesc('revision')->get()
@@ -112,6 +126,23 @@ class ParentPortalController extends Controller
                     ])->values(),
             ],
         ]);
+    }
+
+    /**
+     * POST /my/children/{student}/reports/{report}/receipt { revision }
+     * "I received this report": receipt, not agreement. `revision` is the version
+     * on screen; a 409 if the school has published a newer one.
+     */
+    public function confirmReceipt(Request $request, string $student, string $report): JsonResponse
+    {
+        $data = $request->validate(['revision' => ['required', 'integer', 'min:1']]);
+        $receipt = $this->receipts->confirm(
+            $this->guardian($request),
+            $this->visibleReport($request, $student, $report),
+            (int) $data['revision'],
+        );
+
+        return response()->json(['data' => ['received_at' => $receipt->received_at->toIso8601String()]]);
     }
 
     /**
@@ -134,15 +165,9 @@ class ParentPortalController extends Controller
      */
     private function publication(Request $request, string $student, string $report): array
     {
-        $child = $this->child($request, $student);
         $request->validate(['revision' => ['sometimes', 'integer', 'min:1']]);
-
-        $monthly = MonthlyReport::query()
-            ->visibleToGuardians()
-            ->where('student_id', $child->id)
-            ->where('public_id', $report)
-            ->first();
-        $publication = $monthly?->publications()
+        $monthly = $this->visibleReport($request, $student, $report);
+        $publication = $monthly->publications()
             ->when($request->has('revision'), fn ($q) => $q->where('revision', $request->integer('revision')))
             ->orderByDesc('revision')
             ->first();
@@ -152,6 +177,22 @@ class ParentPortalController extends Controller
         }
 
         return [$monthly, $publication];
+    }
+
+    /** A report of the guardian's own child that has been published, or 404. */
+    private function visibleReport(Request $request, string $student, string $report): MonthlyReport
+    {
+        $child = $this->child($request, $student);
+        $monthly = MonthlyReport::query()
+            ->visibleToGuardians()
+            ->where('student_id', $child->id)
+            ->where('public_id', $report)
+            ->first();
+        if (! $monthly) {
+            abort(404, 'Report not found.');
+        }
+
+        return $monthly;
     }
 
     /**

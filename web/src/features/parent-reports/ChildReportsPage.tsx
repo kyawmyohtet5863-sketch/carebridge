@@ -7,7 +7,7 @@ import type { ChildReports } from '../../types/parent'
 /** /parent/children/:studentId/reports: published reports, newest first. */
 export function ChildReportsPage() {
   const { studentId } = useParams()
-  const { t } = useI18n()
+  const { t, formatDate } = useI18n()
   const list = useResource<ChildReports>(`/my/children/${studentId}/reports`)
 
   return (
@@ -36,10 +36,18 @@ export function ChildReportsPage() {
             <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
               <div>
                 {/* Exam period names are written by the school and shown as written. */}
-                <p className="font-medium text-neutral-900">{r.exam_period.name}</p>
+                <p className="font-medium text-neutral-900">
+                  {r.exam_period.name}
+                  {!r.received_at && (
+                    <span className="ml-2 rounded-full bg-accent-50 px-2 py-0.5 text-xs font-medium text-accent-900">
+                      {t('receipt.new')}
+                    </span>
+                  )}
+                </p>
                 <p className="text-sm text-neutral-500">
                   {t('common.dateRange', { from: r.exam_period.starts_on, to: r.exam_period.ends_on })}
                   {r.revision > 1 && ` · ${t('childReports.corrected', { revision: r.revision })}`}
+                  {r.received_at && ` · ${t('receipt.receivedOn', { date: formatDate(r.received_at) })}`}
                 </p>
               </div>
               <Link

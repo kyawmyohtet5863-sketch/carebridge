@@ -315,12 +315,22 @@ function ReportView({ report, reload }: { report: ReportDetail; reload: () => Pr
           {report.returned_at && (
             <li>{t('review.returnedOn', { name: report.returned_by ?? '', date: formatDateTime(report.returned_at) })}</li>
           )}
-          {report.publications.map((p) => (
+          {report.publications.map((p, index) => (
             <li key={p.revision}>
               {t('review.publishedBy', { revision: p.revision, name: p.published_by, date: formatDateTime(p.published_at) })}
               {p.correction_reason && (
                 <span className="block text-xs text-neutral-500">
                   {t('review.correctionReason', { reason: p.correction_reason })}
+                </span>
+              )}
+              {p.receipts.map((r, i) => (
+                <span key={i} className="block text-xs">
+                  {t('receipt.by', { name: r.name, date: formatDateTime(r.received_at) })}
+                </span>
+              ))}
+              {index === 0 && report.waiting_for_receipt.length > 0 && (
+                <span className="block text-xs">
+                  {t('receipt.waiting', { names: report.waiting_for_receipt.join(t('common.listSeparator')) })}
                 </span>
               )}
             </li>
