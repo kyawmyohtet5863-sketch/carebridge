@@ -61,6 +61,7 @@ const groups: { heading: MessageKey | null; links: NavItem[] }[] = [
         label: 'nav.branding',
         show: (a) => a.can('branding.edit') || a.can('branding.publish'),
       },
+      { to: '/admin/audit', label: 'nav.audit', show: mainAdmin },
     ],
   },
 ]

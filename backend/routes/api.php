@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\V1\AcademicYearController;
 use App\Http\Controllers\Api\V1\AttendanceController;
+use App\Http\Controllers\Api\V1\AuditLogController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\BrandingController;
 use App\Http\Controllers\Api\V1\ExamPeriodController;
@@ -117,6 +118,9 @@ Route::prefix('v1')->group(function () {
 
         // Main Admin only: accounts and who may do what.
         Route::middleware('role:main_admin')->group(function () {
+            // Governance events (see the controller for what is left out, and why).
+            Route::get('audit-log', AuditLogController::class);
+
             Route::apiResource('teachers', TeacherController::class)->except(['index']);
             Route::apiResource('guardians', GuardianController::class);
 
