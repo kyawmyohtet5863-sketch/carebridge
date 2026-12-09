@@ -73,8 +73,8 @@ Four roles ([planning report v1.1](../docs/PANELS_AND_PERMISSIONS_PLAN.md), sect
 | --- | --- | --- |
 | POST | `/api/v1/auth/login` | Public, rate limited |
 | POST | `/api/v1/auth/logout` | Bearer token |
-| GET | `/api/v1/me` | Bearer token (includes `locale`, the account's choice or null, and `school_locale`) |
-| PATCH | `/api/v1/me` | Bearer token (`{ locale: "en" \| "my" \| null }`; null follows the school default) |
+| GET | `/api/v1/me` | Bearer token (includes `locale` and `theme`, the account's choices or null, and `school_locale`) |
+| PATCH | `/api/v1/me` | Bearer token (`{ locale?: "en" \| "my" \| null, theme?: "light" \| "dark" \| null }`; null follows the school default language, or the device's light or dark setting) |
 | PUT | `/api/v1/me/password` | Bearer token (`{ current_password, password, password_confirmation }`; 5 per minute) |
 | GET | `/api/v1/me/sessions` | Bearer token (the account's signed-in devices) |
 | DELETE | `/api/v1/me/sessions`, `/api/v1/me/sessions/{id}` | Bearer token (sign out all other devices, or one) |

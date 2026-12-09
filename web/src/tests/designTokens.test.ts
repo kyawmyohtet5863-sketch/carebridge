@@ -54,8 +54,9 @@ describe('design tokens', () => {
     expect(unknown).toEqual([])
   })
 
-  it('text is readable on its background (WCAG AA)', () => {
-    const pageSurfaces = [tokens.color.white, tokens.color.neutral['50']]
+  it.each(['light', 'dark'] as const)('text is readable on its background in %s mode (WCAG AA)', (theme) => {
+    const color = (name: string) => tokenColor(tokens, name, theme)
+    const pageSurfaces = [color('white')!, color('neutral-50')!]
     const failures: string[] = []
 
     for (const { path, text } of sources) {
@@ -69,7 +70,7 @@ describe('design tokens', () => {
         const byVariant = new Map<string, { text?: string; bg?: string }>()
         for (const match of literal.matchAll(colorClass)) {
           const [, variant, kind, name] = match
-          const hex = tokenColor(tokens, name)
+          const hex = color(name)
           if (!hex || (kind !== 'text' && kind !== 'bg')) continue
           // Disabled controls are exempt from contrast requirements.
           if (variant.includes('disabled:')) continue
@@ -81,9 +82,9 @@ describe('design tokens', () => {
         for (const [variant, { text: fg }] of byVariant) {
           if (!fg) continue
           const bg = byVariant.get(variant)?.bg ?? byVariant.get('')?.bg
-          const backgrounds = bg ? [tokenColor(tokens, bg)!] : pageSurfaces
+          const backgrounds = bg ? [color(bg)!] : pageSurfaces
           for (const background of backgrounds) {
-            const ratio = contrastRatio(tokenColor(tokens, fg)!, background)
+            const ratio = contrastRatio(color(fg)!, background)
             if (ratio < tokens.contrast.text) {
               failures.push(`${path}: ${variant}text-${fg} on ${bg ?? background} is ${ratio.toFixed(2)}:1`)
             }

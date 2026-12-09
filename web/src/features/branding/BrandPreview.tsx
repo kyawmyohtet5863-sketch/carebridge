@@ -1,13 +1,15 @@
 import { type Locale, translate, useI18n } from '../../i18n/I18nContext'
 import type { MessageKey } from '../../i18n/en'
 import type { BrandingSettings } from '../../types/branding'
+import type { Theme } from '../../types/user'
 import { colorVariables } from './BrandingContext'
 import { BrandMark } from './BrandMark'
 
 type Preview = BrandingSettings['draft']['preview']
 
 /**
- * The saved draft on a computer and a phone, in both languages. These are
+ * The saved draft on a computer and a phone, in both languages, light and
+ * dark, whatever the reader's own choice. These are
  * pictures of screens: the same classes as the real ones, with the draft's
  * colours set on the frame only, and nothing in them to click.
  */
@@ -18,23 +20,31 @@ export function BrandPreview({ preview }: { preview: Preview }) {
     <div className="flex flex-wrap items-start gap-6">
       <figure className="min-w-0 flex-1 basis-80">
         <figcaption className="mb-2 text-sm text-neutral-600">{t('branding.previewComputer')}</figcaption>
-        <Screen preview={preview} locale="en" wide />
+        <Screen preview={preview} locale="en" theme="light" wide />
       </figure>
       <figure className="w-64">
         <figcaption className="mb-2 text-sm text-neutral-600">{t('branding.previewPhone')}</figcaption>
-        <Screen preview={preview} locale="my" />
+        <Screen preview={preview} locale="my" theme="dark" />
       </figure>
     </div>
   )
 }
 
-function Screen({ preview, locale, wide = false }: { preview: Preview; locale: Locale; wide?: boolean }) {
+interface ScreenProps {
+  preview: Preview
+  locale: Locale
+  theme: Theme
+  wide?: boolean
+}
+
+function Screen({ preview, locale, theme, wide = false }: ScreenProps) {
   const text = (key: MessageKey) => translate(locale, key)
 
   return (
     <div
       aria-hidden="true"
       lang={locale}
+      data-theme={theme}
       data-testid={`preview-${locale}`}
       style={colorVariables(preview.colors)}
       className={`overflow-hidden rounded-lg border border-neutral-300 bg-neutral-50 text-sm ${locale === 'my' ? 'myanmar-page' : ''}`}

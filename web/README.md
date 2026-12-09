@@ -33,7 +33,7 @@ npm run dev            # http://localhost:5173
 | --- | --- | --- |
 | `/` | Everyone | Home (signed-in users go to their role's page) |
 | `/login` | Guests | Sign in |
-| `/account` | Everyone signed in | Change your password; see and sign out your other devices. Opened from your name in the header |
+| `/account` | Everyone signed in | Choose light or dark; change your password; see and sign out your other devices. Opened from your name in the header |
 | `/admin` | Administrator | Administration home (placeholder) |
 | `/admin/students` | Administrator | Search, page through, and add students |
 | `/admin/students/:id` | Administrator | Section, status, delete; verified guardians with history, removal with a reason |
@@ -95,15 +95,22 @@ Colours, fonts, type sizes, spacing and radius come from [design/tokens.json](..
 
 - `npm run tokens` writes `src/styles/tokens.css` (a Tailwind `@theme`). Never edit that file by hand.
 - Use colour roles: `bg-primary-700`, `text-neutral-600`, `border-danger-300`, `bg-warning-50`. Tailwind's default palette (`teal`, `slate`, ...) is switched off, so those classes produce nothing.
-- `src/tests/designTokens.test.ts` fails when the CSS is out of date, when a class names a colour that is not a token, or when text and its background do not reach WCAG AA contrast (4.5:1).
+- `src/tests/designTokens.test.ts` fails when the CSS is out of date, when a class names a colour that is not a token, or when text and its background do not reach WCAG AA contrast (4.5:1) in light or dark mode.
 - The header shows `public/logo-placeholder.svg`, a placeholder until the approved logo exists.
 
 ## School branding
 
-- `BrandingProvider` gets the published name, logo and colours from `GET /school` and sets the `primary` and `accent` CSS variables on `<html>`. Screens keep using `bg-primary-700` and friends.
+- `BrandingProvider` gets the published name, logo and colours from `GET /school` and sets them as `--brand-primary-*` and `--brand-accent-*` on `<html>`, which `tokens.css` uses in light and dark. Screens keep using `bg-primary-700` and friends.
 - The last version is kept on the device, so pages open in the school's colours and still do when the request fails. Without one, the app uses its own tokens, name and placeholder logo. Values are checked before use.
 - Use `useBranding()` and `SchoolName` for the school's name; `app.name` is only the fallback.
 - The preview shows the saved draft with shades made by the server: the same ones everyone gets after publishing.
+
+## Light and dark
+
+- **Which one:** the account's choice (`theme` from `GET /me`), or the device's setting when it has none. Before signing in, the last account's choice on this device. People choose on the My account page, which saves with `PATCH /me`.
+- `useTheme` sets `data-theme` on `<html>`. A small script in `index.html` does the same before the first paint.
+- **Writing screens:** nothing to do. In dark mode the same colour names get other values, so `bg-white` is a dark card and `text-white` on `bg-primary-700` is dark text on a light button. Do not use `dark:` classes or raw colours.
+- Printing is always light. A school's logo keeps a white background in dark mode.
 
 ## Language (English and Myanmar)
 
