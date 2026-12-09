@@ -15,6 +15,8 @@ export type Capability =
   | 'branding.edit'
   | 'branding.publish'
 
+export type Theme = 'light' | 'dark'
+
 /** "school" = every section; otherwise the section ids it is granted for. */
 export type AccessScope = 'school' | number[]
 
@@ -27,6 +29,8 @@ export interface User {
   locale?: 'en' | 'my' | null
   /** The school's default display language. */
   school_locale?: 'en' | 'my'
+  /** The account's own light or dark choice; null follows the device. */
+  theme?: Theme | null
   /** Administrators only: what they may do and where. The API still checks every request. */
   access?: Partial<Record<Capability, AccessScope>>
 }

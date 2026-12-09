@@ -104,6 +104,27 @@ class LocalisationTest extends TestCase
             ->assertUnprocessable()->assertJsonPath('error_codes.locale', ['in']);
     }
 
+    public function test_light_or_dark_is_a_personal_choice_next_to_the_language(): void
+    {
+        $guardian = User::where('email', 'guardian.one@carebridge.test')->first();
+        $school = $this->getJson('/api/v1/school')->json('data');
+
+        $this->actingAs($guardian)->getJson('/api/v1/me')->assertJsonPath('data.theme', null);
+        $this->actingAs($guardian)->patchJson('/api/v1/me', ['locale' => 'my'])->assertOk();
+        $this->actingAs($guardian)->patchJson('/api/v1/me', ['theme' => 'dark'])->assertOk()
+            ->assertJsonPath('data.theme', 'dark')
+            ->assertJsonPath('data.locale', 'my');
+        $this->actingAs($guardian)->patchJson('/api/v1/me', ['locale' => null])->assertJsonPath('data.theme', 'dark');
+
+        // Nobody else's screen changes, nor the school's branding.
+        $this->assertSame(1, User::whereNotNull('theme')->count());
+        $this->assertSame($school, $this->getJson('/api/v1/school')->json('data'));
+
+        $this->actingAs($guardian)->patchJson('/api/v1/me', ['theme' => 'sepia'])
+            ->assertUnprocessable()->assertJsonPath('error_codes.theme', ['in']);
+        $this->actingAs($guardian)->patchJson('/api/v1/me', ['theme' => null])->assertJsonPath('data.theme', null);
+    }
+
     public function test_language_does_not_change_what_an_administrator_may_do(): void
     {
         $before = $this->actingAs($this->office7A)->getJson('/api/v1/me')->json('data.access');
