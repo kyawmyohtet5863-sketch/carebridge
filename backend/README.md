@@ -113,6 +113,7 @@ Four roles ([planning report v1.1](../docs/PANELS_AND_PERMISSIONS_PLAN.md), sect
 | GET, PATCH, DELETE | `/api/v1/guardians/{uuid}` | Main Admin |
 | GET, POST | `/api/v1/teacher-assignments?teacher_id=&section_id=&academic_year_id=` | Administrator |
 | GET, PATCH, DELETE | `/api/v1/teacher-assignments/{id}` | Administrator (PATCH only changes `is_active`) |
+| GET | `/api/v1/audit-log?category=all\|accounts\|families\|school\|reports&page=` | Main Admin (governance events, newest first, 25 a page: who, what, which record, values before and after. Leaves out portfolio entries, which are private to their author, and attendance, marks, comments, family requests and support goals, which have their own history; and addresses and browsers) |
 | GET | `/api/v1/access/capabilities` | Main Admin |
 | GET, POST | `/api/v1/sub-admins` | Main Admin |
 | PATCH | `/api/v1/sub-admins/{uuid}` | Main Admin (deactivating signs them out) |
