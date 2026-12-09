@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useSearchParams } from 'react-router'
 import { ErrorBanner, SelectField } from '../../components/Form'
 import { useCollection } from '../../hooks/useCollection'
 import { useI18n } from '../../i18n/I18nContext'
@@ -8,11 +9,15 @@ import { sectionLabel } from '../academic-structure/sectionLabel'
 import { ExamPeriodPanel } from './ExamPeriodPanel'
 import { ReportListTable } from './ReportListTable'
 
-/** /admin/reports: review submitted reports, then publish or return them. */
+/**
+ * /admin/reports: review submitted reports, then publish or return them.
+ * `?section=&period=` opens one class and period, e.g. from the overview.
+ */
 export function AdminReportsPage() {
   const { t } = useI18n()
   const sections = useCollection<Section>('/sections')
-  const [sectionId, setSectionId] = useState('')
+  const [search] = useSearchParams()
+  const [sectionId, setSectionId] = useState(search.get('section') ?? '')
   const allowed = useAccess().sectionsFor(sections.items, 'reports.review', 'reports.publish', 'assessments.edit')
   const section = allowed.find((s) => String(s.id) === sectionId)
 
@@ -36,7 +41,11 @@ export function AdminReportsPage() {
       </div>
 
       {section && (
-        <ExamPeriodPanel key={section.id} academicYearId={section.academic_year.id}>
+        <ExamPeriodPanel
+          key={section.id}
+          academicYearId={section.academic_year.id}
+          initialPeriodId={String(section.id) === search.get('section') ? Number(search.get('period')) || undefined : undefined}
+        >
           {(period) => <ReportListTable sectionId={section.id} periodId={period.id} reportPath="/admin/reports" />}
         </ExamPeriodPanel>
       )}
