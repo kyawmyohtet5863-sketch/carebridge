@@ -34,7 +34,7 @@ npm run dev            # http://localhost:5173
 | `/` | Everyone | Home (signed-in users go to their role's page) |
 | `/login` | Guests | Sign in |
 | `/account` | Everyone signed in | Choose light or dark; change your password; see and sign out your other devices. Opened from your name in the header |
-| `/admin` | Administrator | Administration home (placeholder) |
+| `/admin` | Administrator | What is waiting for you, the longest waiting first: guardian links, family requests, submitted reports. Counts only, within your access |
 | `/admin/students` | Administrator | Search, page through, and add students |
 | `/admin/students/:id` | Administrator | Section, status, delete; verified guardians with history, removal with a reason |
 | `/admin/link-requests` | Verifier | Families waiting for a guardian link, oldest first |
@@ -45,7 +45,7 @@ npm run dev            # http://localhost:5173
 | `/admin/guardians` | Main Admin | Search, add, deactivate, and delete guardian accounts |
 | `/admin/assignments` | Administrator | Assign teachers to subjects in sections; deactivate or remove |
 | `/admin/attendance` | Administrator | View and correct any section's attendance for any date |
-| `/admin/reports` | Administrator | Each section's monthly report progress for an exam period |
+| `/admin/reports` | Administrator | Each section's monthly report progress for an exam period. `?section=&period=` opens one, as the overview does |
 | `/admin/reports/:id` | Administrator | Review a report; publish it or return it with a reason; reopen a published report for correction |
 | `/admin/exam-periods` | Administrator | List, add, and delete exam periods |
 | `/admin/sub-admins` | Main Admin | Sub-admin accounts and their current access |
