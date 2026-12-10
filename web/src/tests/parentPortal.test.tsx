@@ -46,6 +46,7 @@ const november: ChildAttendance = {
   student: summary,
   month: '2026-11',
   totals: { present: 1, absent: 1, late: 0, leave: 0 },
+  closures: [],
   days: [
     { date: '2026-11-02', status: 'present' },
     { date: '2026-11-03', status: 'absent' },
@@ -306,6 +307,18 @@ describe('parent portal', () => {
     renderAt('/parent/children/s-9/reports')
 
     expect(await screen.findByRole('alert')).toHaveTextContent('This child is not linked to your account.')
+  })
+
+  it("shows the month's holidays next to the attendance", async () => {
+    parentApi({
+      'GET /my/children/s-1/attendance': () =>
+        json(200, {
+          data: { ...november, closures: [{ name: 'Tazaungdaing holiday', starts_on: '2026-11-23', ends_on: '2026-11-24' }] },
+        }),
+    })
+    renderAt('/parent/children/s-1/attendance')
+
+    expect(await screen.findByText('No school: Tazaungdaing holiday, Nov 23, 2026 – Nov 24, 2026')).toBeInTheDocument()
   })
 
   it('shows a month of attendance and switches month', async () => {

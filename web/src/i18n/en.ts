@@ -87,6 +87,9 @@ export const en = {
   'error.server_error': 'Something went wrong on the server. Please try again later.',
   'validation.required': 'This field is required.',
   'validation.in': 'Choose one of the options.',
+  'validation.not_a_school_day': 'There is no school on this day.',
+  'validation.closure_overlap': 'These dates overlap another closure. Change or delete that one instead.',
+  'validation.closure_too_long': 'A closure can last one year at most.',
   'validation.max': 'This is too long.',
   'validation.min': 'This is too short.',
   'validation.email': 'Enter a valid email address.',
@@ -195,6 +198,7 @@ export const en = {
   'childAttendance.title': 'Attendance',
   'childAttendance.month': 'Month',
   'childAttendance.none': 'No attendance has been recorded for this month.',
+  'childAttendance.closed': 'No school: {name}, {dates}',
 
   'addChild.title': 'Add a child',
   'addChild.intro':

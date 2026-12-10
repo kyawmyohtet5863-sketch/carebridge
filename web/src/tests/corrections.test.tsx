@@ -33,6 +33,7 @@ const student = (id: string, name: string, overrides: Partial<RegisterStudent> =
 const register = (students: RegisterStudent[]): AttendanceRegister => ({
   section: section7A,
   date: '2026-11-10',
+  day_off: null,
   editable: true,
   students,
 })

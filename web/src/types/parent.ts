@@ -61,4 +61,6 @@ export interface ChildAttendance {
   month: string
   totals: AttendanceCounts
   days: { date: string; status: AttendanceStatus }[]
+  /** Holidays and closures this month. */
+  closures: { name: string; starts_on: string; ends_on: string }[]
 }

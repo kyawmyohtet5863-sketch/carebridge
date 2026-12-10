@@ -1,4 +1,5 @@
 import type { Section } from './academic'
+import type { DayOff } from './calendar'
 
 export type AttendanceStatus = 'present' | 'absent' | 'late' | 'leave'
 
@@ -33,5 +34,7 @@ export interface AttendanceRegister {
   date: string
   /** False when the signed-in user may no longer change this date. */
   editable: boolean
+  /** Why there is no school on this date, or null on a school day. */
+  day_off: DayOff | null
   students: RegisterStudent[]
 }

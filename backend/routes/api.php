@@ -18,6 +18,7 @@ use App\Http\Controllers\Api\V1\OverviewController;
 use App\Http\Controllers\Api\V1\ParentPortalController;
 use App\Http\Controllers\Api\V1\PortfolioController;
 use App\Http\Controllers\Api\V1\ResultsController;
+use App\Http\Controllers\Api\V1\SchoolCalendarController;
 use App\Http\Controllers\Api\V1\SchoolClassController;
 use App\Http\Controllers\Api\V1\SchoolSettingsController;
 use App\Http\Controllers\Api\V1\SectionController;
@@ -79,7 +80,12 @@ Route::prefix('v1')->group(function () {
             });
             Route::post('branding/publish', [BrandingController::class, 'publish'])->middleware('capability:branding.publish');
 
+            Route::get('calendar', [SchoolCalendarController::class, 'show']);
+
             Route::middleware('capability:settings.academic')->group(function () {
+                Route::put('calendar/weekly-days-off', [SchoolCalendarController::class, 'updateWeeklyDaysOff']);
+                Route::post('calendar/closures', [SchoolCalendarController::class, 'storeClosure']);
+                Route::delete('calendar/closures/{closure}', [SchoolCalendarController::class, 'destroyClosure'])->whereNumber('closure');
                 Route::apiResource('academic-years', AcademicYearController::class)->only(['store', 'update', 'destroy']);
                 Route::apiResource('classes', SchoolClassController::class)->only(['store', 'update', 'destroy']);
                 Route::apiResource('sections', SectionController::class)->only(['store', 'update', 'destroy']);
