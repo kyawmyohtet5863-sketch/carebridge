@@ -1,4 +1,4 @@
-import { Link, useParams } from 'react-router'
+import { Link, useParams, useSearchParams } from 'react-router'
 import { ErrorBanner } from '../../components/Form'
 import { useCollection } from '../../hooks/useCollection'
 import { useI18n } from '../../i18n/I18nContext'
@@ -7,11 +7,12 @@ import { sectionLabel } from '../academic-structure/sectionLabel'
 import { ExamPeriodPanel } from './ExamPeriodPanel'
 import { ReportListTable } from './ReportListTable'
 
-/** /teacher/sections/:sectionId/reports */
+/** /teacher/sections/:sectionId/reports, `?period=` to open one exam period */
 export function TeacherReportsPage() {
   const { t } = useI18n()
   const sectionId = Number(useParams().sectionId)
   const assignments = useCollection<TeacherAssignment>('/my/assignments')
+  const periodId = Number(useSearchParams()[0].get('period')) || undefined
   const section = assignments.items.find((a) => a.section.id === sectionId)?.section
 
   return (
@@ -36,7 +37,7 @@ export function TeacherReportsPage() {
       ) : !section ? (
         <ErrorBanner message={t('teacher.notAssignedSection')} />
       ) : (
-        <ExamPeriodPanel academicYearId={section.academic_year.id}>
+        <ExamPeriodPanel academicYearId={section.academic_year.id} initialPeriodId={periodId}>
           {(period) => <ReportListTable sectionId={sectionId} periodId={period.id} reportPath="/teacher/reports" />}
         </ExamPeriodPanel>
       )}

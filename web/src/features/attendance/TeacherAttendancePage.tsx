@@ -1,4 +1,4 @@
-import { Link, useParams } from 'react-router'
+import { Link, useParams, useSearchParams } from 'react-router'
 import { ErrorBanner } from '../../components/Form'
 import { useCollection } from '../../hooks/useCollection'
 import { useI18n } from '../../i18n/I18nContext'
@@ -6,10 +6,11 @@ import type { TeacherAssignment } from '../../types/assignments'
 import { sectionLabel } from '../academic-structure/sectionLabel'
 import { AttendanceSheet } from './AttendanceSheet'
 
-/** /teacher/attendance/:sectionId */
+/** /teacher/attendance/:sectionId, `?date=` to open another day */
 export function TeacherAttendancePage() {
   const { t } = useI18n()
   const { sectionId } = useParams()
+  const date = useSearchParams()[0].get('date')
   const id = Number(sectionId)
   const assignments = useCollection<TeacherAssignment>('/my/assignments')
   const section = assignments.items.find((a) => a.section.id === id)?.section
@@ -25,7 +26,7 @@ export function TeacherAttendancePage() {
           {section ? ` · ${sectionLabel(section)}` : ''}
         </h1>
       </div>
-      {Number.isInteger(id) ? <AttendanceSheet sectionId={id} /> : <ErrorBanner message={t('attendance.sectionNotFound')} />}
+      {Number.isInteger(id) ? <AttendanceSheet sectionId={id} initialDate={date && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : null} /> : <ErrorBanner message={t('attendance.sectionNotFound')} />}
     </section>
   )
 }
