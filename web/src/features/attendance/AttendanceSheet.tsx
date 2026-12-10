@@ -7,15 +7,17 @@ import { RegisterForm } from './RegisterForm'
 
 interface AttendanceSheetProps {
   sectionId: number
+  /** Open on this date instead of today, e.g. from the teacher's Today list. */
+  initialDate?: string | null
 }
 
 /**
  * Date picker plus the register for one section. Opens on "today" as the
  * server defines it (the school's timezone).
  */
-export function AttendanceSheet({ sectionId }: AttendanceSheetProps) {
+export function AttendanceSheet({ sectionId, initialDate = null }: AttendanceSheetProps) {
   const { t } = useI18n()
-  const [date, setDate] = useState<string | null>(null)
+  const [date, setDate] = useState<string | null>(initialDate)
   const path = `/attendance?section_id=${sectionId}${date ? `&date=${date}` : ''}`
   const register = useResource<AttendanceRegister>(path)
   // After a date change the previous day's register is still in memory until

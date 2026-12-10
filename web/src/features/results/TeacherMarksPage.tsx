@@ -1,4 +1,4 @@
-import { Link, useParams } from 'react-router'
+import { Link, useParams, useSearchParams } from 'react-router'
 import { ErrorBanner } from '../../components/Form'
 import { useCollection } from '../../hooks/useCollection'
 import { useResource } from '../../hooks/useResource'
@@ -9,13 +9,14 @@ import { sectionLabel } from '../academic-structure/sectionLabel'
 import { ExamPeriodPanel } from './ExamPeriodPanel'
 import { MarkSheetForm } from './MarkSheetForm'
 
-/** /teacher/results/:sectionId/:subjectId */
+/** /teacher/results/:sectionId/:subjectId, `?period=` to open one exam period */
 export function TeacherMarksPage() {
   const { t } = useI18n()
   const params = useParams()
   const sectionId = Number(params.sectionId)
   const subjectId = Number(params.subjectId)
   const assignments = useCollection<TeacherAssignment>('/my/assignments')
+  const periodId = Number(useSearchParams()[0].get('period')) || undefined
   const assignment = assignments.items.find((a) => a.section.id === sectionId && a.subject.id === subjectId)
 
   return (
@@ -39,7 +40,7 @@ export function TeacherMarksPage() {
       ) : !assignment ? (
         <ErrorBanner message={t('teacher.notAssignedSubject')} />
       ) : (
-        <ExamPeriodPanel academicYearId={assignment.section.academic_year.id}>
+        <ExamPeriodPanel academicYearId={assignment.section.academic_year.id} initialPeriodId={periodId}>
           {(period) => <MarkSheetLoader sectionId={sectionId} subjectId={subjectId} periodId={period.id} />}
         </ExamPeriodPanel>
       )}

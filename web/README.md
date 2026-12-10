@@ -58,10 +58,10 @@ npm run dev            # http://localhost:5173
 | `/admin/classes` | Administrator | List, add, and delete classes |
 | `/admin/sections` | Administrator | List, add, and delete sections |
 | `/admin/subjects` | Administrator | List, add, and delete subjects |
-| `/teacher` | Teacher | My classes: assigned sections and subjects with student counts |
-| `/teacher/attendance/:sectionId` | Teacher | Daily class register: mark, correct, and save attendance |
-| `/teacher/results/:sectionId/:subjectId` | Teacher | Enter marks and subject comments for an exam period |
-| `/teacher/sections/:sectionId/reports` | Teacher | Monthly report progress for every student in the section |
+| `/teacher` | Teacher | Today: unfinished attendance, marks and reports, each linking to the right day or period. Then My classes: assigned sections and subjects with student counts |
+| `/teacher/attendance/:sectionId` | Teacher | Daily class register: mark, correct, and save attendance. `?date=` opens another day |
+| `/teacher/results/:sectionId/:subjectId` | Teacher | Enter marks and subject comments for an exam period. `?period=` opens one |
+| `/teacher/sections/:sectionId/reports` | Teacher | Monthly report progress for every student in the section. `?period=` opens one |
 | `/teacher/reports/:id` | Teacher | A report: general comment and submit for approval |
 | `/teacher/portfolio` | Teacher | Growth and support: the students they teach, by section |
 | `/teacher/portfolio/:studentId` | Teacher | A student's growth portfolio (see below) |
