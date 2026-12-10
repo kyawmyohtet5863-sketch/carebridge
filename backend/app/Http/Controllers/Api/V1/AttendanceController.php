@@ -156,6 +156,8 @@ class AttendanceController extends Controller
                 'date' => $date->toDateString(),
                 // False when this user may no longer change this date (future, outside the year, or too old).
                 'editable' => $this->attendance->isEditable($user, $section, $date),
+                // Why there is no school on this date ({ type: weekly|closure, name }), or null.
+                'day_off' => $this->attendance->dayOff($date),
                 'students' => $students->map(function (Student $student) use ($records, $withHistory) {
                     $record = $records->get($student->id);
 

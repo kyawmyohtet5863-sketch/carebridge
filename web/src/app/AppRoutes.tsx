@@ -41,6 +41,7 @@ import { TeacherMarksPage } from '../features/results/TeacherMarksPage'
 import { TeacherReportsPage } from '../features/results/TeacherReportsPage'
 import { useTheme } from '../features/theme/useTheme'
 import { AuditLogPage } from '../features/audit/AuditLogPage'
+import { SchoolCalendarPage } from '../features/calendar/SchoolCalendarPage'
 import { AdminLayout } from '../layouts/AdminLayout'
 import { MainLayout } from '../layouts/MainLayout'
 import { HomePage } from './HomePage'
@@ -181,6 +182,14 @@ export function AppRoutes() {
             element={
               <RequireAccess allow={(a) => a.canAnywhere('attendance.correct')}>
                 <AdminAttendancePage />
+              </RequireAccess>
+            }
+          />
+          <Route
+            path="settings/calendar"
+            element={
+              <RequireAccess allow={(a) => a.can('settings.academic')}>
+                <SchoolCalendarPage />
               </RequireAccess>
             }
           />

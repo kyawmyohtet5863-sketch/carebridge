@@ -211,6 +211,26 @@ export const enStaff = {
   'audit.verb.reopened': 'reopened for correction',
   'audit.verb.exported': 'PDF downloaded',
 
+  // School calendar
+  'nav.calendar': 'School calendar',
+  'calendar.intro': 'Days without school. Attendance cannot be taken on them, so a holiday never looks like a missing register. Attendance already recorded on a day stays as it was.',
+  'calendar.weekly': 'Weekly days off',
+  'calendar.weeklyIntro': 'The days of the week when there is never school.',
+  'calendar.saveWeekly': 'Save days off',
+  'calendar.needOneDay': 'Leave at least one school day in the week.',
+  'calendar.closures': 'Holidays and closures',
+  'calendar.closuresIntro': 'Public holidays, school breaks and other days without school. Families see them on the attendance page.',
+  'calendar.noClosures': 'No holidays or closures yet.',
+  'calendar.name': 'Name',
+  'calendar.from': 'First day',
+  'calendar.to': 'Last day',
+  'calendar.add': 'Add',
+  'calendar.deleteConfirm': 'Delete "{name}"? Attendance can then be taken on those days.',
+  'calendar.deleteAria': 'Delete {name}',
+  'register.weeklyDayOff': 'There is no school on this day of the week, so there is no attendance to take.',
+  'register.closed': 'There is no school on this day ({name}), so there is no attendance to take.',
+  'audit.type.school_closure': 'Holiday or closure',
+
   // Overview
   'overview.waiting': 'Waiting for you',
   'overview.nothing': 'Nothing is waiting for you.',

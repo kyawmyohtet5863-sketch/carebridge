@@ -48,6 +48,7 @@ npm run dev            # http://localhost:5173
 | `/admin/reports` | Administrator | Each section's monthly report progress for an exam period. `?section=&period=` opens one, as the overview does |
 | `/admin/reports/:id` | Administrator | Review a report; publish it or return it with a reason; reopen a published report for correction |
 | `/admin/exam-periods` | Administrator | List, add, and delete exam periods |
+| `/admin/settings/calendar` | `settings.academic` | School calendar: weekly days off, and holidays and closures. The attendance register says when there is no school |
 | `/admin/sub-admins` | Main Admin | Sub-admin accounts and their current access |
 | `/admin/sub-admins/:id` | Main Admin | Give access (with a preview of the result) or remove it, always with a reason |
 | `/admin/settings/language` | Main Admin, or Sub-admin with `settings.language` | The school's default language |
