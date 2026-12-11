@@ -94,6 +94,8 @@ export const my: Partial<Record<MessageKey, string>> = {
   'validation.not_a_school_day': 'ဤနေ့တွင် ကျောင်းမဖွင့်ပါ။',
   'validation.closure_overlap': 'ဤရက်များသည် အခြား ပိတ်ရက်နှင့် ထပ်နေပါသည်။ ထိုပိတ်ရက်ကို ပြင်ပါ သို့မဟုတ် ဖျက်ပါ။',
   'validation.closure_too_long': 'ပိတ်ရက်သည် အများဆုံး တစ်နှစ်သာ ဖြစ်နိုင်ပါသည်။',
+  'validation.own_report': 'သင်သည် ဤအစီရင်ခံစာ၏ အစိတ်အပိုင်းကို ပြင်ဆင်ခဲ့သဖြင့် အခြားသူတစ်ဦးက ထုတ်ပြန်ရပါမည်။',
+  'validation.publication_policy_unchanged': '၎င်းသည် လက်ရှိ စည်းမျဉ်း ဖြစ်နေပါသည်။',
   'validation.max': 'ရှည်လွန်းနေပါသည်။',
   'validation.min': 'တိုလွန်းနေပါသည်။',
   'validation.email': 'မှန်ကန်သော အီးမေးလ်လိပ်စာ ထည့်ပါ။',

@@ -118,6 +118,7 @@ Four roles ([planning report v1.1](../docs/PANELS_AND_PERMISSIONS_PLAN.md), sect
 | GET, POST | `/api/v1/teacher-assignments?teacher_id=&section_id=&academic_year_id=` | Administrator |
 | GET, PATCH, DELETE | `/api/v1/teacher-assignments/{id}` | Administrator (PATCH only changes `is_active`) |
 | GET | `/api/v1/audit-log?category=all\|accounts\|families\|school\|reports&page=` | Main Admin (governance events, newest first, 25 a page: who, what, which record, values before and after. Leaves out portfolio entries, which are private to their author, and attendance, marks, comments, family requests and support goals, which have their own history; and addresses and browsers) |
+| GET, PUT | `/api/v1/publication-policy` | Main Admin (`{ allows_own_reports, reason }`: may someone publish a report they prepared themselves? Every change is kept) |
 | GET | `/api/v1/access/capabilities` | Main Admin |
 | GET, POST | `/api/v1/sub-admins` | Main Admin |
 | PATCH | `/api/v1/sub-admins/{uuid}` | Main Admin (deactivating signs them out) |
@@ -197,6 +198,8 @@ Results and report rules ([ResultsService](app/Services/ResultsService.php), [Re
 - Any teacher of the section may submit a report, but only once every subject taught in the section (active assignments) has a mark or is recorded as not assessed.
 - Submitted and published reports lock that student's marks and comments for the period, for administrators too.
 - Administrators publish a submitted report, or return it with a reason. A returned report is corrected and submitted again.
+- **Nobody publishes their own report** (planning report v1.1, section 5): someone who submitted it, or last saved any mark or comment in it, gets `422` with code `own_report`, the Main Admin included. `GET /monthly-reports/{uuid}` says so beforehand (`can.publish: false`, `publish_blocked: "own_report"`). They can still return it.
+- A small school can allow it: the Main Admin changes the publishing rule with a reason (`publication_policies`, rows only ever added, audited as `publication_policy.created`). Each publication records the version of the rule it was made under and whether the publisher had prepared the report (`own_report`; null before the rule existed).
 - Publishing increases `revision` and stores a snapshot in `report_publications` (marks, comments, attendance for the period dates).
 - Workflow steps are audited as `monthly_report.submitted`, `.returned`, and `.published`.
 - A published report is never changed. To correct it, an administrator with `reports.review` **reopens** it with a reason (audited as `monthly_report.reopened`). It goes back to `returned`, so teachers can change marks and comments (earlier-day changes still need their own reason), submit it, and it is published again as the next revision.
