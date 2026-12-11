@@ -23,6 +23,7 @@ use App\Http\Controllers\Api\V1\ResultsController;
 use App\Http\Controllers\Api\V1\SchoolCalendarController;
 use App\Http\Controllers\Api\V1\SchoolClassController;
 use App\Http\Controllers\Api\V1\SchoolSettingsController;
+use App\Http\Controllers\Api\V1\SchoolTimezoneController;
 use App\Http\Controllers\Api\V1\SectionController;
 use App\Http\Controllers\Api\V1\StudentController;
 use App\Http\Controllers\Api\V1\StudentGuardianController;
@@ -128,6 +129,10 @@ Route::prefix('v1')->group(function () {
         Route::middleware('role:main_admin')->group(function () {
             // Governance events (see the controller for what is left out, and why).
             Route::get('audit-log', AuditLogController::class);
+
+            // Which day "today" is, and how moments are shown.
+            Route::get('school/timezone', [SchoolTimezoneController::class, 'show']);
+            Route::put('school/timezone', [SchoolTimezoneController::class, 'update']);
 
             // May someone publish a report they prepared themselves?
             Route::get('publication-policy', [PublicationPolicyController::class, 'show']);

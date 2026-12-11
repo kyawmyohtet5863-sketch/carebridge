@@ -7,9 +7,9 @@
 return [
 
     /*
-    | The school's local timezone. Used to decide what "today" is for
-    | attendance, so a record made at 7am local time is not filed under the
-    | previous day when the server runs on UTC. Example: Asia/Yangon.
+    | The timezone a new school starts with, read once when the database is
+    | created. After that the Main Admin changes it in the app (School
+    | timezone), and this value is no longer used. Example: Asia/Yangon.
     */
     'timezone' => env('SCHOOL_TIMEZONE', 'UTC'),
 

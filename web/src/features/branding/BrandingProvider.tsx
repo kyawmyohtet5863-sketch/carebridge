@@ -1,13 +1,22 @@
 import { type ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { apiRequest } from '../../api/client'
 import type { PublishedBranding } from '../../types/branding'
-import { asBranding, BrandingContext, colorVariables } from './BrandingContext'
+import { asBranding, asTimezone, BrandingContext, colorVariables } from './BrandingContext'
 
 const STORAGE_KEY = 'carebridge.branding'
+const TIMEZONE_KEY = 'carebridge.timezone'
 
 function readSaved(): PublishedBranding | null {
   try {
     return asBranding(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null'))
+  } catch {
+    return null
+  }
+}
+
+function readTimezone(): string | null {
+  try {
+    return asTimezone(localStorage.getItem(TIMEZONE_KEY))
   } catch {
     return null
   }
@@ -18,14 +27,21 @@ function readSaved(): PublishedBranding | null {
  * before signing in (planning report v1.1, section 6). Starts with the last
  * version this device saw, so the page does not change colour while loading
  * and keeps working when the request fails; the first time, with the app's own.
+ * The same answer carries the school's timezone, kept in the same way.
  */
 export function BrandingProvider({ children }: { children: ReactNode }) {
   const [branding, setBranding] = useState<PublishedBranding | null>(readSaved)
+  const [timezone, setTimezone] = useState<string | null>(readTimezone)
 
   const refresh = useCallback(
     () =>
-      apiRequest<{ data: { branding?: unknown } }>('/school')
+      apiRequest<{ data: { branding?: unknown; timezone?: unknown } }>('/school')
         .then((response) => {
+          const zone = asTimezone(response.data.timezone)
+          if (zone) {
+            setTimezone(zone)
+            localStorage.setItem(TIMEZONE_KEY, zone)
+          }
           const latest = asBranding(response.data.branding)
           if (!latest) return
           setBranding(latest)
@@ -54,6 +70,6 @@ export function BrandingProvider({ children }: { children: ReactNode }) {
     }
   }, [branding])
 
-  const value = useMemo(() => ({ branding, refresh }), [branding, refresh])
+  const value = useMemo(() => ({ branding, timezone, refresh }), [branding, timezone, refresh])
   return <BrandingContext.Provider value={value}>{children}</BrandingContext.Provider>
 }

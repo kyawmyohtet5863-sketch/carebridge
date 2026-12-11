@@ -5,6 +5,7 @@ namespace Tests\Feature\Api\V1;
 use App\Enums\UserRole;
 use App\Models\AttendanceRecord;
 use App\Models\AuditLog;
+use App\Models\SchoolSetting;
 use App\Models\Section;
 use App\Models\Student;
 use App\Models\TeacherAssignment;
@@ -222,7 +223,7 @@ class AttendanceTest extends TestCase
 
     public function test_today_follows_the_school_timezone(): void
     {
-        config(['school.timezone' => 'Asia/Yangon']); // UTC+06:30
+        SchoolSetting::current()->forceFill(['timezone' => 'Asia/Yangon'])->save(); // UTC+06:30
         $this->travelTo('2026-11-09 20:00:00');        // already 10 Nov, 02:30 in Yangon
 
         $this->actingAs($this->mathTeacher)->getJson("/api/v1/attendance?section_id={$this->section7A->id}")

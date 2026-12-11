@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Api\V1;
 
 use App\Enums\Capability;
+use App\Http\Requests\Concerns\ReadsSchoolTime;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
@@ -14,6 +15,8 @@ use Illuminate\Validation\Validator;
  */
 class AccessGrantRequest extends FormRequest
 {
+    use ReadsSchoolTime;
+
     public function authorize(): bool
     {
         return true; // Route middleware restricts this to the Main Admin.

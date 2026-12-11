@@ -15,12 +15,6 @@ interface GoalFormProps {
   onCancel: () => void
 }
 
-/** Tomorrow-or-later is typical, but today is allowed; the server checks. */
-function today(): string {
-  const now = new Date()
-  return new Date(now.getTime() - now.getTimezoneOffset() * 60_000).toISOString().slice(0, 10)
-}
-
 /**
  * Propose a goal, or revise one (planning report v1.1, section 5): the
  * student's preference, one realistic action, a responsible adult from the
@@ -28,7 +22,7 @@ function today(): string {
  * to agree again.
  */
 export function GoalForm({ studentId, studentName, circle, goal, onSaved, onCancel }: GoalFormProps) {
-  const { t } = useI18n()
+  const { t, today } = useI18n()
   const action = useApiAction()
   const [title, setTitle] = useState(goal?.title ?? '')
   const [preference, setPreference] = useState(goal?.student_preference ?? '')

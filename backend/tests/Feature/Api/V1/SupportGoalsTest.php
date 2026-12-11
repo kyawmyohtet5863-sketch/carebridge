@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Api\V1;
 
+use App\Models\SchoolSetting;
 use App\Models\Student;
 use App\Models\User;
 use Database\Seeders\DemoSeeder;
@@ -263,7 +264,7 @@ class SupportGoalsTest extends TestCase
 
     public function test_follow_ups_use_the_schools_day_not_the_servers(): void
     {
-        config(['school.timezone' => 'Asia/Yangon']);
+        SchoolSetting::current()->forceFill(['timezone' => 'Asia/Yangon'])->save();
         $goal = $this->propose(['follow_up_on' => '2026-12-06']);
         $this->step($this->guardianOne, $goal, 'agree', ['revision' => 1])->assertOk();
         $this->step($this->mathTeacher, $goal, 'start')->assertOk()->assertJsonPath('data.follow_up_due', false);
