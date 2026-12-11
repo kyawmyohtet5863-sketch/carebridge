@@ -68,6 +68,45 @@ class SupportGoalsTest extends TestCase
         return $this->actingAs($user)->getJson("/api/v1/support/students/{$this->studentOne->public_id}");
     }
 
+    /** @return array<string, mixed> the guardian's card for S-0001 on GET /my/children */
+    private function card(User $guardian, string $number = 'S-0001'): array
+    {
+        return collect($this->actingAs($guardian)->getJson('/api/v1/my/children')->assertOk()->json('data'))
+            ->firstWhere('student_number', $number);
+    }
+
+    public function test_the_family_home_shows_agreed_next_steps_and_goals_to_answer(): void
+    {
+        $reading = $this->propose();
+        $this->assertSame([[], 1], [$this->card($this->guardianOne)['next_steps'], $this->card($this->guardianOne)['goals_to_answer']]);
+
+        $this->step($this->guardianOne, $reading, 'agree', ['revision' => 1])->assertOk();
+        $card = $this->card($this->guardianOne);
+        $this->assertSame(0, $card['goals_to_answer']);
+        $this->assertSame([[
+            'id' => $reading,
+            'title' => 'Read aloud with confidence',
+            'action' => 'Read one short football story aloud at home three evenings a week.',
+            'responsible' => 'Demo Guardian One',
+            'responsible_is_you' => true,
+            'follow_up_on' => '2026-12-19',
+            'status' => 'agreed',
+        ]], $card['next_steps']);
+
+        $spelling = $this->propose(['title' => 'Spelling games', 'responsible' => $this->englishTeacher->public_id, 'follow_up_on' => '2026-12-12']);
+        $this->step($this->mathTeacher, $reading, 'start')->assertOk();
+        $this->assertSame(1, $this->card($this->guardianOne)['goals_to_answer']);
+        $this->step($this->guardianOne, $spelling, 'agree', ['revision' => 1])->assertOk();
+        // Soonest follow-up first.
+        $this->assertSame(['Spelling games', 'Read aloud with confidence'], array_column($this->card($this->guardianOne)['next_steps'], 'title'));
+
+        $this->step($this->mathTeacher, $reading, 'close', ['reason' => 'She prefers drawing now.'])->assertOk();
+        $this->assertSame(['Spelling games'], array_column($this->card($this->guardianOne)['next_steps'], 'title'));
+
+        // Another family never sees this child's goals.
+        $this->assertSame([[], 0], [$this->card($this->guardianTwo, 'S-0002')['next_steps'], $this->card($this->guardianTwo, 'S-0002')['goals_to_answer']]);
+    }
+
     public function test_a_goal_goes_from_proposal_to_completion_with_the_family(): void
     {
         $goal = $this->propose();
