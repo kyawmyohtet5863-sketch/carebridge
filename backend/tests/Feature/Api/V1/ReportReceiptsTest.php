@@ -55,7 +55,7 @@ class ReportReceiptsTest extends TestCase
         $this->mother = User::where('email', 'guardian.one@carebridge.test')->first();
         $this->stranger = User::where('email', 'guardian.two@carebridge.test')->first();
         $this->student = Student::where('student_number', 'S-0001')->first();
-        $this->section7A = Section::whereHas('schoolClass', fn ($q) => $q->where('grade_level', 7))->first();
+        $this->section7A = Section::where('name', 'A')->whereHas('schoolClass', fn ($q) => $q->where('grade_level', 7))->first();
         $this->november = ExamPeriod::first();
 
         $this->father = User::factory()->create(['name' => 'Demo Father']);
