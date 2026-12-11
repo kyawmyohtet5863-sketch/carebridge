@@ -171,12 +171,15 @@ class MonthlyReportController extends Controller
 
     /**
      * GET /monthly-reports/{report}/pdf?revision=1&lang=my
-     * A published version as a PDF, for staff who may see the report. Only
-     * published versions are exported, so drafts never leave the system as files.
+     * A published version as a PDF, for staff who may see the report; a
+     * Sub-admin also needs `reports.export`. Only published versions are exported, so drafts never leave the system as files.
      */
     public function pdf(Request $request, MonthlyReport $report): Response
     {
         $this->authorizeSection($request->user(), $report->section);
+        if (! $this->reports->canExport($request->user(), $report->section)) {
+            abort(403, 'You may read reports for this section, but not download them.');
+        }
         $request->validate([
             'revision' => ['sometimes', 'integer', 'min:1'],
             'lang' => ['sometimes', Rule::enum(Locale::class)],
@@ -263,6 +266,7 @@ class MonthlyReportController extends Controller
                     'return' => $status === ReportStatus::Submitted && $this->reports->canReturn($user, $section),
                     'reopen' => $status === ReportStatus::Published && $this->reports->canReturn($user, $section),
                     'publish' => $publishable && ! $ownBlocked,
+                    'export' => $publications->isNotEmpty() && $this->reports->canExport($user, $section),
                 ],
                 // Why someone who may publish in this section cannot publish this report.
                 'publish_blocked' => $ownBlocked ? 'own_report' : null,

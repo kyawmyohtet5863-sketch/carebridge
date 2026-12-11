@@ -151,7 +151,7 @@ Route::prefix('v1')->group(function () {
         });
 
         // Attendance: teachers for the sections they teach, administrators
-        // with attendance.correct (checked per section in AttendanceService).
+        // with attendance.record or attendance.correct (checked per section in AttendanceService).
         Route::middleware('role:main_admin,sub_admin,teacher')->group(function () {
             Route::get('attendance', [AttendanceController::class, 'index']);
             Route::post('attendance/bulk', [AttendanceController::class, 'bulk']);

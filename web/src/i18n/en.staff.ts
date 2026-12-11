@@ -52,8 +52,13 @@ export const enStaff = {
     'Approve or reject family link requests and remove links, with evidence and a reason. Decides which families see a student.',
   'capability.assignments.manage': 'Assign teachers',
   'capability.assignments.manage.description': 'Choose which teacher teaches which subject in a section.',
-  'capability.attendance.correct': 'View and correct attendance',
-  'capability.attendance.correct.description': 'Any date in the academic year, not only the last few days.',
+  'capability.attendance.correct': 'Take and correct attendance',
+  'capability.attendance.correct.description': 'Any date in the academic year, not only the last few days, with a reason for changing earlier entries.',
+  'register.locked': 'What was saved on an earlier day is locked. You can still mark students who are not marked yet. Changing earlier entries needs access to correct attendance.',
+  'capability.attendance.record': 'Take attendance',
+  'capability.attendance.record.description': 'Registers for the last few days, and fixing an entry on the day it was saved. Earlier entries can be read, not changed.',
+  'capability.reports.export': 'Download report PDFs',
+  'capability.reports.export.description': 'Save published reports as files. Only for reports this person may already read, so give review, publish or marks access too.',
   'capability.assessments.edit': 'Enter and correct marks',
   'capability.assessments.edit.description':
     'Marks and subject comments for any subject, while reports are not submitted.',
@@ -483,7 +488,7 @@ export const enStaff = {
   'subAdmin.pastEnded': '; ended {date}',
 
   // Attendance
-  'adminAttendance.intro': 'View and correct attendance for any section. Teachers can only change the last few days.',
+  'adminAttendance.intro': 'Attendance registers for the sections you have access to.',
   'attendance.sectionNotFound': 'Section not found.',
   'register.readOnly': 'This date can no longer be changed by you. Ask an administrator to correct older attendance.',
   'register.allMarked': 'All {count} students marked.',

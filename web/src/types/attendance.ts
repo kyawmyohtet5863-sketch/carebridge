@@ -19,6 +19,8 @@ export interface RegisterStudent {
   version: string | null
   /** Changing this row is a correction of an earlier day and needs a reason. */
   needs_reason: boolean
+  /** Saved on an earlier day, and the signed-in user may only take attendance, not correct it. */
+  locked: boolean
   has_history: boolean
 }
 
