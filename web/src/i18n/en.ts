@@ -91,6 +91,7 @@ export const en = {
   'validation.closure_overlap': 'These dates overlap another closure. Change or delete that one instead.',
   'validation.closure_too_long': 'A closure can last one year at most.',
   'validation.own_report': 'You prepared part of this report, so someone else needs to publish it.',
+  'validation.attendance_correction_not_allowed': 'You can take attendance, but not change what was saved on an earlier day.',
   'validation.publication_policy_unchanged': 'This is already the rule.',
   'validation.max': 'This is too long.',
   'validation.min': 'This is too short.',

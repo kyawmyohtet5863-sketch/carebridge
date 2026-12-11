@@ -182,7 +182,7 @@ export function AppRoutes() {
           <Route
             path="attendance"
             element={
-              <RequireAccess allow={(a) => a.canAnywhere('attendance.correct')}>
+              <RequireAccess allow={(a) => a.canAnywhere('attendance.record', 'attendance.correct')}>
                 <AdminAttendancePage />
               </RequireAccess>
             }

@@ -34,7 +34,7 @@ const groups: { heading: MessageKey | null; links: NavItem[] }[] = [
   {
     heading: 'nav.records',
     links: [
-      { to: '/admin/attendance', label: 'nav.attendance', show: (a) => a.canAnywhere('attendance.correct') },
+      { to: '/admin/attendance', label: 'nav.attendance', show: (a) => a.canAnywhere('attendance.record', 'attendance.correct') },
       {
         to: '/admin/reports',
         label: 'nav.reports',

@@ -4,6 +4,7 @@ namespace Tests\Feature\Api\V1;
 
 use App\Enums\Capability;
 use App\Models\AccessGrant;
+use App\Models\AttendanceRecord;
 use App\Models\AuditLog;
 use App\Models\ExamPeriod;
 use App\Models\MonthlyReport;
@@ -13,6 +14,8 @@ use App\Models\Subject;
 use App\Models\User;
 use Database\Seeders\DemoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Testing\TestResponse;
 use Tests\Concerns\SendsRecordVersions;
 use Tests\TestCase;
 
@@ -241,6 +244,101 @@ class ScopedAccessTest extends TestCase
 
         $this->actingAs($reviewer)->getJson("/api/v1/monthly-reports?section_id={$this->section7B->id}&exam_period_id={$period->id}")
             ->assertForbidden();
+    }
+
+    // --- Recording and correcting attendance are separate ---------------------
+
+    /** @param array<string, string> $statuses student number => status */
+    private function saveAttendance(User $user, string $date, array $statuses, ?string $reason = null): TestResponse
+    {
+        return $this->actingAs($user)->postJson('/api/v1/attendance/bulk', $this->withAttendanceVersions([
+            'section_id' => $this->section7A->id,
+            'date' => $date,
+            'records' => collect($statuses)->map(fn ($status, $number) => ['student_id' => $this->student($number)->public_id, 'status' => $status])->values()->all(),
+            ...($reason ? ['reason' => $reason] : []),
+        ]));
+    }
+
+    public function test_taking_attendance_does_not_include_correcting_it(): void
+    {
+        $clerk = User::factory()->subAdmin()->create();
+        $this->grant($clerk, Capability::AttendanceRecord, $this->section7A);
+
+        // A register can be taken, and a slip fixed on the same day.
+        $this->saveAttendance($clerk, '2026-12-01', ['S-0001' => 'absent'])->assertOk();
+        $this->saveAttendance($clerk, '2026-12-01', ['S-0001' => 'late'])->assertOk()
+            ->assertJsonPath('data.students.0.locked', false);
+
+        // The next day it is locked, with or without a reason; a missing entry is not.
+        $this->travelTo('2026-12-02 09:00:00');
+        $this->actingAs($clerk)->getJson("/api/v1/attendance?section_id={$this->section7A->id}&date=2026-12-01")->assertOk()
+            ->assertJsonPath('data.editable', true)
+            ->assertJsonPath('data.students.0.locked', true)
+            ->assertJsonPath('data.students.1.locked', false);
+        $this->saveAttendance($clerk, '2026-12-01', ['S-0001' => 'present'], 'Was there.')
+            ->assertUnprocessable()->assertJsonPath('error_codes.records.0', 'attendance_correction_not_allowed');
+        $this->saveAttendance($clerk, '2026-12-01', ['S-0002' => 'present'])->assertOk();
+
+        // All or nothing: a locked change refuses the rest of the save too.
+        $this->saveAttendance($clerk, '2026-12-01', ['S-0001' => 'present', 'S-0002' => 'absent'], 'x')->assertUnprocessable();
+        $this->assertSame(['late', 'present'], AttendanceRecord::orderBy('id')->get()->map(fn ($r) => $r->status->value)->all());
+    }
+
+    public function test_taking_attendance_is_for_recent_days_in_the_granted_section(): void
+    {
+        $clerk = User::factory()->subAdmin()->create();
+        $this->grant($clerk, Capability::AttendanceRecord, $this->section7A);
+
+        $this->saveAttendance($clerk, '2026-11-20', ['S-0001' => 'present'])->assertUnprocessable()->assertJsonValidationErrors('date');
+        $this->actingAs($clerk)->getJson("/api/v1/attendance?section_id={$this->section7A->id}&date=2026-11-20")
+            ->assertOk()->assertJsonPath('data.editable', false);
+        $this->actingAs($clerk)->getJson("/api/v1/attendance?section_id={$this->section7B->id}")->assertForbidden();
+    }
+
+    public function test_correcting_includes_taking_attendance_and_teachers_can_still_correct(): void
+    {
+        $this->saveAttendance($this->office7A, '2026-12-01', ['S-0001' => 'absent'])->assertOk();
+        $this->travelTo('2026-12-02 09:00:00');
+
+        $this->saveAttendance($this->office7A, '2026-12-01', ['S-0001' => 'late'], 'Came at ten.')->assertOk()
+            ->assertJsonPath('data.students.0.locked', false);
+        $this->travelTo('2026-12-03 09:00:00');
+        $teacher = User::where('email', 'math.teacher@carebridge.test')->first();
+        $this->saveAttendance($teacher, '2026-12-01', ['S-0001' => 'present'], 'Wrong row.')->assertOk();
+    }
+
+    // --- Downloading reports is separate from reading them --------------------
+
+    public function test_downloading_a_report_needs_its_own_grant(): void
+    {
+        config(['services.gotenberg.url' => 'http://pdf.test']);
+        Http::fake(['http://pdf.test/*' => Http::response('%PDF-1.7', 200)]);
+        $report = $this->submittedReport();
+        $this->actingAs($this->mainAdmin)->postJson("/api/v1/monthly-reports/{$report->public_id}/publish")->assertOk()
+            ->assertJsonPath('data.can.export', true);
+        $reviewer = User::factory()->subAdmin()->create();
+        $this->grant($reviewer, Capability::ReportsReview, $this->section7A);
+        $url = "/api/v1/monthly-reports/{$report->public_id}";
+
+        $this->actingAs($reviewer)->getJson($url)->assertOk()->assertJsonPath('data.can.export', false);
+        $this->actingAs($reviewer)->getJson("{$url}/pdf")->assertForbidden();
+
+        // For another section it changes nothing here.
+        $this->grant($reviewer, Capability::ReportsExport, $this->section7B);
+        $this->actingAs($reviewer)->getJson("{$url}/pdf")->assertForbidden();
+
+        $this->grant($reviewer, Capability::ReportsExport, $this->section7A);
+        $this->actingAs($reviewer)->getJson($url)->assertJsonPath('data.can.export', true);
+        $this->actingAs($reviewer)->get("{$url}/pdf")->assertOk();
+
+        // Downloading alone does not open a report that could not be read.
+        $exporter = User::factory()->subAdmin()->create();
+        $this->grant($exporter, Capability::ReportsExport, null);
+        $this->actingAs($exporter)->getJson($url)->assertForbidden();
+        $this->actingAs($exporter)->getJson("{$url}/pdf")->assertForbidden();
+
+        // Teachers of the section keep the access of the screen.
+        $this->actingAs(User::where('email', 'english.teacher@carebridge.test')->first())->get("{$url}/pdf")->assertOk();
     }
 
     // --- Revocation and expiry apply on the next request ---------------------
