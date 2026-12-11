@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Enums\Locale;
+use App\Enums\SupportGoalStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\SectionResource;
 use App\Models\AttendanceRecord;
@@ -11,13 +12,17 @@ use App\Models\MonthlyReport;
 use App\Models\ReportPublication;
 use App\Models\SchoolClosure;
 use App\Models\Student;
+use App\Models\SupportGoal;
 use App\Services\AttendanceService;
 use App\Services\ReportPdf;
 use App\Services\ReportReceipts;
 use App\Services\SchoolCalendar;
+use App\Services\StudentCircle;
+use App\Services\SupportService;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -53,6 +58,7 @@ class ParentPortalController extends Controller
             ])
             ->orderBy('name')
             ->get();
+        $goals = $this->openGoals($request, $children->pluck('id')->all());
 
         return response()->json([
             'data' => $children->map(fn (Student $child) => [
@@ -67,8 +73,48 @@ class ParentPortalController extends Controller
                 'published_reports_count' => $child->published_reports_count,
                 // Their latest version is not yet confirmed by this guardian.
                 'new_reports_count' => $child->new_reports_count,
+                // Support goals (planning report v1.1, section 3: "agreed next steps").
+                'next_steps' => $goals->get($child->id)['next_steps'] ?? [],
+                'goals_to_answer' => $goals->get($child->id)['to_answer'] ?? 0,
             ])->values(),
         ]);
+    }
+
+    /**
+     * Open support goals of the children whose circle this guardian is in:
+     * the agreed next steps (agreed, active or being reviewed), soonest
+     * follow-up first, and how many goals wait for this guardian's agreement.
+     *
+     * @param  list<int>  $childIds
+     * @return Collection<int, array{next_steps: list<array<string, mixed>>, to_answer: int}>
+     */
+    private function openGoals(Request $request, array $childIds): Collection
+    {
+        $user = $request->user();
+        $inCircle = app(StudentCircle::class)->studentsFor($user)->whereKey($childIds)->pluck('students.id');
+        $support = app(SupportService::class);
+        $steps = [SupportGoalStatus::Agreed, SupportGoalStatus::Active, SupportGoalStatus::Reviewed];
+
+        return SupportGoal::query()
+            ->with('responsible')
+            ->whereIn('student_id', $inCircle)
+            ->whereIn('status', [SupportGoalStatus::Proposed, ...$steps])
+            ->orderBy('follow_up_on')
+            ->get()
+            ->groupBy('student_id')
+            ->map(fn ($goals) => [
+                'next_steps' => $goals->filter(fn (SupportGoal $g) => in_array($g->status, $steps, true))
+                    ->map(fn (SupportGoal $g) => [
+                        'id' => $g->public_id,
+                        'title' => $g->title,
+                        'action' => $g->action,
+                        'responsible' => $g->responsible?->name,
+                        'responsible_is_you' => $g->responsible_user_id === $user->id,
+                        'follow_up_on' => $g->follow_up_on?->toDateString(),
+                        'status' => $g->status->value,
+                    ])->values()->all(),
+                'to_answer' => $goals->filter(fn (SupportGoal $g) => $support->abilities($user, $g)['agree'])->count(),
+            ]);
     }
 
     /** GET /my/children/{student}/reports: published reports, newest exam period first. */

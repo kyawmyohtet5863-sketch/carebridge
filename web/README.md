@@ -66,7 +66,7 @@ npm run dev            # http://localhost:5173
 | `/teacher/portfolio` | Teacher | Growth and support: the students they teach, by section |
 | `/teacher/portfolio/:studentId` | Teacher | A student's growth portfolio (see below) |
 | `/teacher/support/:studentId` | Teacher | A student's support goals: propose, record agreement, start, review, complete or continue, revise, close |
-| `/parent` | Parent / guardian | My children: verified children with their class and report count |
+| `/parent` | Parent / guardian | My children: verified children with their class and report count, agreed next steps, a note when a support goal waits for the parent's answer, and a "Details wrong? Tell the school" link to a profile request |
 | `/parent/add-child` | Parent / guardian | Ask the school to link a child; see and withdraw requests |
 | `/parent/requests` | Parent / guardian | Ask for a correction or a conversation, read answers, withdraw. `?child=&topic=&about=` fills in the form (linked from attendance and reports) |
 | `/parent/children/:id/reports` | Parent / guardian | Published reports, newest first |

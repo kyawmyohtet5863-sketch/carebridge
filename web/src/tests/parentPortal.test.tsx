@@ -19,6 +19,8 @@ const one: Child = {
   section: section7A,
   published_reports_count: 1,
   new_reports_count: 1,
+  next_steps: [],
+  goals_to_answer: 0,
 }
 const summary = { id: 's-1', student_number: 'S-0001', name: 'Demo Student One' }
 
@@ -86,6 +88,59 @@ describe('parent portal', () => {
     expect(screen.getByRole('link', { name: 'Support goals for Demo Student One' })).toHaveAttribute(
       'href',
       '/parent/children/s-1/support',
+    )
+  })
+
+  it('shows agreed next steps, goals waiting for an answer and a way to report wrong details', async () => {
+    parentApi({
+      'GET /my/children': () =>
+        json(200, {
+          data: [
+            {
+              ...one,
+              goals_to_answer: 2,
+              next_steps: [
+                {
+                  id: 'g-1',
+                  title: 'Settle into mornings',
+                  action: 'Read together for ten minutes before school',
+                  responsible: 'Demo Teacher One',
+                  responsible_is_you: false,
+                  follow_up_on: '2026-12-18',
+                  status: 'agreed',
+                },
+                {
+                  id: 'g-2',
+                  title: 'Spelling games',
+                  action: 'Play a spelling game after dinner',
+                  responsible: 'Demo Guardian One',
+                  responsible_is_you: true,
+                  follow_up_on: null,
+                  status: 'active',
+                },
+              ],
+            },
+            { ...one, id: 's-3', name: 'Demo Student Three' },
+          ],
+        }),
+    })
+    renderAt('/parent')
+
+    const steps = await screen.findByRole('heading', { name: 'Agreed next steps' })
+    expect(steps).toBeInTheDocument()
+    expect(screen.getAllByRole('heading', { name: 'Agreed next steps' })).toHaveLength(1)
+    expect(screen.getByText('Read together for ten minutes before school')).toBeInTheDocument()
+    expect(screen.getByText('With Demo Teacher One · Looking again on December 18')).toBeInTheDocument()
+    expect(screen.getByText('Your step')).toBeInTheDocument()
+    expect(screen.getByText(/2 support goals are waiting for your answer/)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Read and answer the support goals for Demo Student One' })).toHaveAttribute(
+      'href',
+      '/parent/children/s-1/support',
+    )
+    expect(screen.queryByRole('link', { name: /support goals for Demo Student Three$/ })).toBeNull()
+    expect(screen.getByRole('link', { name: 'Tell the school about wrong details for Demo Student Three' })).toHaveAttribute(
+      'href',
+      '/parent/requests?child=s-3&topic=profile',
     )
   })
 
