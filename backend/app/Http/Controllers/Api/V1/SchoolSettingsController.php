@@ -73,6 +73,7 @@ class SchoolSettingsController extends Controller
                 fn (Locale $l) => ['code' => $l->value, 'name' => $l->nativeName()],
                 Locale::cases(),
             ),
+            'timezone' => $settings->timezone, // clients show moments in it
             'branding' => [
                 'version' => $branding->version, // 0: the CareBridge default
                 'name' => $branding->displayName(),

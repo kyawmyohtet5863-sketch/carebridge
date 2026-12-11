@@ -8,7 +8,6 @@ use App\Models\Branding;
 use App\Models\ReportPublication;
 use App\Models\SchoolSetting;
 use App\Models\User;
-use Carbon\CarbonImmutable;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
@@ -33,7 +32,10 @@ class ReportPdf
 {
     public const FONT_FILE = 'NotoSansMyanmar-Variable.ttf';
 
-    public function __construct(private readonly AuditLogger $audit) {}
+    public function __construct(
+        private readonly AuditLogger $audit,
+        private readonly SchoolClock $clock,
+    ) {}
 
     /** The reader's language: as asked (`?lang=`), else their account's, else the school default. */
     public function localeFor(User $user, ?string $requested): Locale
@@ -45,7 +47,6 @@ class ReportPdf
 
     public function html(ReportPublication $publication, Locale $locale): string
     {
-        $timezone = config('school.timezone');
         $branding = Branding::current();
 
         return view('reports.pdf', [
@@ -57,7 +58,7 @@ class ReportPdf
             'logo' => $branding->logo?->dataUri(),
             'colors' => $branding->colors(),
             // "2 December 2026" / "2 ဒီဇင်ဘာ 2026": Western digits, as on screen.
-            'formatDate' => fn (string $iso) => CarbonImmutable::parse($iso)->setTimezone($timezone)
+            'formatDate' => fn (string $iso) => $this->clock->local($iso)
                 ->locale($locale->value)->isoFormat('D MMMM YYYY'),
             // 88.0 => "88", 72.5 => "72.5"
             'formatMark' => fn (float|int $value) => rtrim(rtrim(number_format((float) $value, 2, '.', ''), '0'), '.'),

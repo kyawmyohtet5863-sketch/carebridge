@@ -4,6 +4,7 @@ namespace App\Http\Requests\Api\V1;
 
 use App\Enums\UserRole;
 use App\Enums\VerificationMethod;
+use App\Http\Requests\Concerns\ReadsSchoolTime;
 use App\Models\Student;
 use App\Services\GuardianLinkService;
 use Illuminate\Foundation\Http\FormRequest;
@@ -15,6 +16,8 @@ use Illuminate\Validation\Rule;
  */
 class GuardianLinkRequest extends FormRequest
 {
+    use ReadsSchoolTime;
+
     /** Checked before validation, so someone without the right gets 403, not field errors. */
     public function authorize(): bool
     {

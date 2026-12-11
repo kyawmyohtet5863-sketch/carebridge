@@ -14,6 +14,9 @@ export const asLocale = (value: unknown): Locale | null => (value === 'en' || va
 
 export const isMessageKey = (key: string): key is MessageKey => Object.hasOwn(en, key)
 
+/** Whether a value names a moment rather than a plain date or local time. */
+export const isMoment = (value: string | Date) => value instanceof Date || /(Z|[+-]\d{2}:\d{2})$/.test(value)
+
 export type Vars = Record<string, string | number>
 
 /** The text for `key` in `locale`, falling back to English when a translation is missing. */
@@ -30,10 +33,16 @@ export interface I18nValue {
   /** Show the app in another language. Saved to the account when signed in. */
   setLocale: (locale: Locale) => void
   t: (key: MessageKey, vars?: Vars) => string
-  /** Dates in the current language, with Western digits so they match marks and IDs. */
+  /**
+   * Dates in the current language, with Western digits so they match marks and
+   * IDs. A moment (with Z or an offset) is shown as the school's clock had it;
+   * a plain date, such as "2026-12-19T00:00:00", is that date everywhere.
+   */
   formatDate: (value: string | Date, options?: Intl.DateTimeFormatOptions) => string
-  /** Date and time in the current language, with Western digits. */
+  /** Date and time in the current language, at the school, with Western digits. */
   formatDateTime: (value: string | Date) => string
+  /** Today at the school, as YYYY-MM-DD, for date pickers. The server decides. */
+  today: () => string
 }
 
 export const I18nContext = createContext<I18nValue | null>(null)
