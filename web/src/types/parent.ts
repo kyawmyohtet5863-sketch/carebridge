@@ -1,6 +1,7 @@
 import type { Section } from './academic'
 import type { AttendanceStatus } from './attendance'
 import type { AttendanceCounts, GradeBand } from './results'
+import type { FamilyRequestStatus } from './requests'
 
 /** GET /my/children */
 export interface Child {
@@ -81,4 +82,22 @@ export interface ChildAttendance {
   days: { date: string; status: AttendanceStatus }[]
   /** Holidays and closures this month. */
   closures: { name: string; starts_on: string; ends_on: string }[]
+}
+
+/** GET /my/children/{id}/profile: what the school records, for the family to check. */
+export interface ChildProfile {
+  id: string
+  student_number: string
+  name: string
+  /** A plain date (YYYY-MM-DD), or null when the school has not recorded it. */
+  date_of_birth: string | null
+  is_active: boolean
+  section: Section | null
+  /** Every class the child has been in, newest year first. */
+  classes: Section[]
+  /** This guardian's own link; other family members' links are not shown. */
+  link: { relationship: string; verified_on: string | null; expires_on: string | null }
+  teachers: { name: string; subjects: string }[]
+  /** This guardian's profile corrections still open, oldest first. */
+  open_corrections: { id: string; details: string; status: FamilyRequestStatus; submitted_at: string }[]
 }
