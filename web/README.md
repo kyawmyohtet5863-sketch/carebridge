@@ -36,6 +36,7 @@ npm run dev            # http://localhost:5173
 | `/account` | Everyone signed in | Choose light or dark; change your password; see and sign out your other devices. Opened from your name in the header |
 | `/admin` | Administrator | What is waiting for you, the longest waiting first: guardian links, family requests, submitted reports. Counts only, within your access |
 | `/admin/students` | Administrator | Search, page through, and add students |
+| `/admin/move-class` | `students.manage` | Move a class up: enrol a section's students in a section of another year in one go. Students with no class that year are ticked; moving someone out of another class is a choice. Nothing changes for them until that year is made current |
 | `/admin/students/:id` | Administrator | Section, status, delete; verified guardians with history, removal with a reason |
 | `/admin/link-requests` | Verifier | Families waiting for a guardian link, oldest first |
 | `/admin/link-requests/:id` | Verifier | Compare the claim with the school record; approve with how it was checked and why, or reject |
