@@ -14,6 +14,14 @@ use Illuminate\Http\Request;
 class FamilyRequestResource extends MyFamilyRequestResource
 {
     /**
+     * Teachers the request can be handed to: set for an administrator's
+     * detail view only.
+     *
+     * @var list<array{id: string, name: string}>|null
+     */
+    public ?array $teachers = null;
+
+    /**
      * @return array<string, mixed>
      */
     public function toArray(Request $request): array
@@ -31,6 +39,8 @@ class FamilyRequestResource extends MyFamilyRequestResource
             'guardian' => ['name' => $this->guardian->user->name],
             'is_mine' => $this->owner_id !== null && $this->owner_id === $request->user()->id,
             'outcomes' => array_column($this->type->outcomes(), 'value'),
+            'owner_is_teacher' => $this->owner?->role?->value === 'teacher',
+            'teachers' => $this->when($this->teachers !== null, fn () => $this->teachers),
         ];
     }
 }

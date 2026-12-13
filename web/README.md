@@ -40,7 +40,7 @@ npm run dev            # http://localhost:5173
 | `/admin/link-requests` | Verifier | Families waiting for a guardian link, oldest first |
 | `/admin/link-requests/:id` | Verifier | Compare the claim with the school record; approve with how it was checked and why, or reject |
 | `/admin/family-requests` | `requests.manage` | Correction and conversation requests from families, oldest first |
-| `/admin/family-requests/:id` | `requests.manage` | Take a request (or take it over), then answer it |
+| `/admin/family-requests/:id` | `requests.manage` | Take a request (or take it over), or hand it to a teacher of the student, then answer it |
 | `/admin/support` | `support.manage` | Support goals in the reader's sections: past their follow-up date, open, or finished; read only |
 | `/admin/support/:id` | `support.manage` | One support goal with its timeline and who works on it, read only |
 | `/admin/teachers` | Administrator | Add, deactivate, and delete teacher accounts |
@@ -70,6 +70,8 @@ npm run dev            # http://localhost:5173
 | `/teacher/sections/:sectionId/reports` | Teacher | Monthly report progress for every student in the section. `?period=` opens one |
 | `/teacher/reports/:id` | Teacher | A report: general comment and submit for approval |
 | `/teacher/students` | Teacher | My students: the students they teach, by section, with how many verified family members each has |
+| `/teacher/requests` | Teacher | Family requests the school handed to them: waiting or answered; Today shows how many wait |
+| `/teacher/requests/:id` | Teacher | Answer a handed request, or hand it back to the school |
 | `/teacher/students/:id` | Teacher | One student: verified family, teachers, this month's attendance, support goals and growth entries, with links |
 | `/teacher/portfolio` | Teacher | Growth and support: the students they teach, by section |
 | `/teacher/portfolio/:studentId` | Teacher | A student's growth portfolio (see below) |

@@ -118,6 +118,7 @@ export const my: Partial<Record<MessageKey, string>> = {
   'validation.portfolio_audience_not_allowed': 'ကျောင်းသား၏ အတည်ပြုထားသော အုပ်ထိန်းသူများနှင့် လက်ရှိ ဆရာ/ဆရာမများထဲမှသာ ရွေးပါ။',
   'validation.portfolio_audience_guardian_not_allowed': 'ယခုအချိန်တွင် ကျောင်းက ကြီးထွားမှု မှတ်တမ်းများကို မိသားစုနှင့် မျှဝေခွင့် မပြုပါ။',
   'validation.portfolio_audience_teacher_not_allowed': 'ယခုအချိန်တွင် ကျောင်းက ကြီးထွားမှု မှတ်တမ်းများကို ဆရာများနှင့် မျှဝေခွင့် မပြုပါ။',
+  'validation.family_request_teacher_not_allowed': 'ဤကျောင်းသားကို ယခု သင်ကြားနေသော ဆရာကို ရွေးပါ။',
   'validation.portfolio_sharing_paused': 'ကျောင်းက ကြီးထွားမှု မှတ်တမ်းများ မျှဝေခြင်းကို ခေတ္တရပ်ထားသည်။ မျှဝေပြီးသား မှတ်တမ်းများ မျှဝေထားဆဲ ဖြစ်သည်။',
   'validation.portfolio_policy_unchanged': 'ဤအတိုင်း စည်းမျဉ်း ရှိပြီးသား ဖြစ်သည်။',
   'validation.portfolio_preselect_not_allowed': 'မိသားစုနှင့် မျှဝေခွင့် မပြုထားစဉ် မိသားစုကို ကြိုတင် အမှန်ခြစ်၍ မရပါ။',

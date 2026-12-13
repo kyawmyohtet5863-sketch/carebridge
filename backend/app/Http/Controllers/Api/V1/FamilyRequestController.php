@@ -4,9 +4,11 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Enums\FamilyRequestOutcome;
 use App\Enums\FamilyRequestStatus;
+use App\Exceptions\CodedValidationException;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\FamilyRequestResource;
 use App\Models\FamilyRequest;
+use App\Models\User;
 use App\Services\FamilyRequestService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -47,10 +49,30 @@ class FamilyRequestController extends Controller
         );
     }
 
-    /** GET /family-requests/{family_request} */
+    /** GET /family-requests/{family_request}: with the teachers it can be handed to. */
     public function show(Request $request, string $familyRequest): FamilyRequestResource
     {
-        return $this->present($this->find($request, $familyRequest));
+        $found = $this->find($request, $familyRequest);
+        $resource = $this->present($found);
+        $resource->teachers = $this->requests->teachersFor($found->student)
+            ->map(fn (User $u) => ['id' => $u->public_id, 'name' => $u->name])->all();
+
+        return $resource;
+    }
+
+    /** POST /family-requests/{family_request}/assign { teacher }: hand it to a teacher who teaches the student. */
+    public function assign(Request $request, string $familyRequest): FamilyRequestResource
+    {
+        $found = $this->find($request, $familyRequest);
+        $data = $request->validate(['teacher' => ['required', 'string', 'uuid']]);
+        $teacher = User::where('public_id', $data['teacher'])->first();
+        if (! $teacher) {
+            throw CodedValidationException::withCodes([
+                'teacher' => ['family_request_teacher_not_allowed', 'Choose a teacher who teaches this student now.'],
+            ]);
+        }
+
+        return $this->present($this->requests->assign($found, $teacher));
     }
 
     /** POST /family-requests/{family_request}/take { take_over? } */

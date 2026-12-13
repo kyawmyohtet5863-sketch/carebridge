@@ -134,6 +134,8 @@ Four roles ([planning report v1.1](../docs/PANELS_AND_PERMISSIONS_PLAN.md), sect
 | GET | `/api/v1/my/assignments` | Teacher (own active assignments, with student counts) |
 | GET | `/api/v1/my/today` | Teacher (unfinished work in their own classes: school days in their correction window with students not marked, students with no mark in their subject for the current exam period (the latest that has started), reports returned for correction, and drafts ready to submit; `day_off` for today. Counts only) |
 | GET | `/api/v1/my/students` | Teacher (the students in the sections they teach now, by section, with how many verified family members each has) |
+| GET | `/api/v1/my/family-requests?status=open\|resolved`, `/api/v1/my/family-requests/{uuid}` | Teacher (requests handed to them for students they still teach; waiting ones oldest first; `404` for any other) |
+| POST | `/api/v1/my/family-requests/{uuid}/resolve`, `/api/v1/my/family-requests/{uuid}/hand-back` | Teacher the request was handed to (hand back: unanswered, back to Waiting with no owner) |
 | GET | `/api/v1/my/students/{uuid}` | Teacher of the student's section (the subjects they teach the student, verified family with relationship and date verified, the student's teachers, this month's attendance counts, open support goals, and growth entries by and shared with them. No dates of birth or contact details; `404` for other students) |
 | GET | `/api/v1/attendance?section_id=&date=` | Administrator, or teacher assigned to the section (`day_off`: why there is no school that day, or null) |
 | POST | `/api/v1/attendance/bulk` | Administrator, or teacher assigned to the section |
@@ -163,6 +165,7 @@ Four roles ([planning report v1.1](../docs/PANELS_AND_PERMISSIONS_PLAN.md), sect
 | GET | `/api/v1/family-requests?status=`, `/api/v1/family-requests/{uuid}` | Administrator with `requests.manage` |
 | POST | `/api/v1/family-requests/{uuid}/take` | Administrator with `requests.manage` (`{ take_over? }`) |
 | POST | `/api/v1/family-requests/{uuid}/resolve` | The request's owner (`{ outcome, response }`) |
+| POST | `/api/v1/family-requests/{uuid}/assign` | Administrator with `requests.manage` (`{ teacher }`: a teacher who teaches the student now, else `422` `family_request_teacher_not_allowed`; the detail view lists them as `teachers`) |
 | GET | `/api/v1/portfolio/students` | Teacher or guardian (students they may write about) |
 | GET | `/api/v1/portfolio/students/{uuid}` | Teacher or guardian in the student's circle (entries they may read, and who an entry can be shared with) |
 | POST | `/api/v1/portfolio/students/{uuid}/entries` | Teacher or guardian in the student's circle (a new private draft) |
@@ -265,8 +268,9 @@ Family requests ([FamilyRequestService](app/Services/FamilyRequestService.php), 
 - Administrators with `requests.manage` for the student's current section handle them; a request outside their sections is a `404`. A student with no enrollment needs a school-wide grant.
 - `submitted -> in_progress`: someone **takes** the request and becomes its owner, shown to the family. Taking a request someone else owns needs `take_over: true` (`409` otherwise).
 - `in_progress -> resolved`: only the owner, with an `outcome` (`corrected` or `declined` for a correction, `arranged` or `declined` for a conversation) and a `response` the family sees. Resolving never changes a record: corrections are made on the record's own screen, with its own permissions and history.
+- Handing to a teacher (planning report v1.1, section 3, Teacher: "Family responses"): an administrator who could take the request can instead **assign** it to a teacher who teaches the student now (`422` otherwise). It becomes `in_progress` with the teacher as owner, so the family sees who is handling it. The teacher answers it like any owner, or **hands it back** unanswered: `submitted` again, with no owner. A teacher reads only requests handed to them, while they still teach the student, and Today counts the ones waiting.
 - The guardian can withdraw a request until it is resolved. A step on a closed request is a `409`.
-- No notifications are sent, and the screens say so. Steps are audited as `family_request.submitted`, `.taken`, `.resolved` and `.withdrawn`, without the text.
+- No notifications are sent, and the screens say so. Steps are audited as `family_request.submitted`, `.taken`, `.assigned`, `.handed_back`, `.resolved` and `.withdrawn`, without the text.
 
 Parent portal rules ([ParentPortalController](app/Http/Controllers/Api/V1/ParentPortalController.php)):
 

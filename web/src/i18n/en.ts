@@ -114,6 +114,7 @@ export const en = {
   'validation.portfolio_audience_not_allowed': 'Choose only from the student’s verified guardians and current teachers.',
   'validation.portfolio_audience_guardian_not_allowed': 'The school does not allow sharing growth entries with the family at the moment.',
   'validation.portfolio_audience_teacher_not_allowed': 'The school does not allow sharing growth entries with teachers at the moment.',
+  'validation.family_request_teacher_not_allowed': 'Choose a teacher who teaches this student now.',
   'validation.portfolio_sharing_paused': 'The school has paused sharing growth entries. Entries already shared stay shared.',
   'validation.portfolio_policy_unchanged': 'This is already the rule.',
   'validation.portfolio_preselect_not_allowed': 'The family cannot be ticked in advance while sharing with the family is not allowed.',

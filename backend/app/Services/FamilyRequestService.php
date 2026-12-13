@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\Capability;
 use App\Enums\FamilyRequestOutcome;
 use App\Enums\FamilyRequestStatus;
+use App\Enums\UserRole;
 use App\Exceptions\CodedValidationException;
 use App\Models\FamilyRequest;
 use App\Models\Guardian;
@@ -21,6 +22,10 @@ use Illuminate\Support\Facades\DB;
  * - Administrators with `requests.manage` for the student's current section
  *   handle them. Someone takes a request and becomes its owner; only the
  *   owner resolves it. Taking over from someone else is deliberate.
+ * - An administrator may hand a request to a teacher who teaches the student
+ *   now (planning report v1.1, section 3, Teacher: "Family responses"). The
+ *   teacher answers it or hands it back to the school, and can act on it
+ *   only while they still teach the student.
  * - Resolving needs an outcome and a written response, so a decline always
  *   has a reason. It never changes a school record by itself: corrections are
  *   made on the record's own screen, with that screen's permissions.
@@ -31,7 +36,55 @@ class FamilyRequestService
     public function __construct(
         private readonly AuditLogger $audit,
         private readonly AccessService $access,
+        private readonly StudentCircle $circle,
     ) {}
+
+    /**
+     * Requests handed to this teacher, for students they still teach.
+     *
+     * @return Builder<FamilyRequest>
+     */
+    public function ownedByTeacher(User $teacher): Builder
+    {
+        return FamilyRequest::query()
+            ->where('owner_id', $teacher->id)
+            ->whereIn('student_id', $this->circle->studentsFor($teacher)->select('students.id'));
+    }
+
+    /** Teachers who teach the student now: the people a request can be handed to. @return \Illuminate\Support\Collection<int, User> */
+    public function teachersFor(Student $student)
+    {
+        return $this->circle->members($student)->where('role', UserRole::Teacher->value)->pluck('user')->values();
+    }
+
+    /** Hand a request to a teacher who teaches the student now; they become its owner. */
+    public function assign(FamilyRequest $request, User $teacher): FamilyRequest
+    {
+        if (! $this->teachersFor($request->student)->contains('id', $teacher->id)) {
+            throw CodedValidationException::withCodes([
+                'teacher' => ['family_request_teacher_not_allowed', 'Choose a teacher who teaches this student now.'],
+            ]);
+        }
+
+        return $this->step($request, 'assigned', function (FamilyRequest $r) use ($teacher) {
+            $r->status = FamilyRequestStatus::InProgress;
+            $r->owner_id = $teacher->id;
+            $r->taken_at = now();
+        });
+    }
+
+    /** The teacher it was handed to gives it back to the school, unanswered. */
+    public function handBack(User $teacher, FamilyRequest $request): FamilyRequest
+    {
+        return $this->step($request, 'handed_back', function (FamilyRequest $r) use ($teacher) {
+            if ($r->owner_id !== $teacher->id) {
+                abort(409, 'This request is no longer yours.');
+            }
+            $r->status = FamilyRequestStatus::Submitted;
+            $r->owner_id = null;
+            $r->taken_at = null;
+        });
+    }
 
     /** Requests the administrator may handle. @return Builder<FamilyRequest> */
     public function visibleTo(User $user): Builder
