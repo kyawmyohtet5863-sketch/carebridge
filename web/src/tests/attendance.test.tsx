@@ -38,6 +38,7 @@ const register = (overrides: Partial<AttendanceRegister> = {}): AttendanceRegist
   date: '2026-11-10',
   day_off: null,
   editable: true,
+  year_closed: false,
   students: [blank('s-1', 'Demo Student One'), blank('s-2', 'Demo Student Two')],
   ...overrides,
 })
@@ -203,6 +204,17 @@ describe('teacher attendance', () => {
     expect(screen.queryByRole('button', { name: 'Save attendance' })).not.toBeInTheDocument()
     const group = screen.getByRole('group', { name: 'Attendance for Demo Student One' })
     expect(within(group).getByRole('radio', { name: 'Present' })).toBeDisabled()
+  })
+
+  it('says when an earlier school year is closed', async () => {
+    teacherApi({
+      'GET /attendance?section_id=1': () => json(200, { data: register({ editable: false, year_closed: true }) }),
+    })
+    renderAt('/teacher/attendance/1')
+
+    expect(await screen.findByText('This school year is closed. Only the Main Admin can correct its attendance.')).toBeInTheDocument()
+    expect(screen.queryByText(/can no longer be changed by you/)).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Save attendance' })).not.toBeInTheDocument()
   })
 
   it('shows the server explanation when saving is refused', async () => {

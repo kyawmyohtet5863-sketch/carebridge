@@ -11,7 +11,7 @@ import { ReportListTable } from './ReportListTable'
 export function TeacherReportsPage() {
   const { t } = useI18n()
   const sectionId = Number(useParams().sectionId)
-  const assignments = useCollection<TeacherAssignment>('/my/assignments')
+  const assignments = useCollection<TeacherAssignment>('/my/assignments?years=all')
   const periodId = Number(useSearchParams()[0].get('period')) || undefined
   const section = assignments.items.find((a) => a.section.id === sectionId)?.section
 

@@ -111,13 +111,16 @@ class ResultsController extends Controller
         $results = $this->results->resultsFor($students, $period, $subject);
         $comments = $this->results->commentsFor($reports, $subject);
         $withHistory = $this->results->studentsWithHistory($students, $period, $subject);
+        $closedYear = $section->academicYear->isClosed();
 
         return response()->json([
             'data' => [
                 'section' => new SectionResource($section),
                 'subject' => new SubjectResource($subject),
                 'exam_period' => new ExamPeriodResource($period),
-                'students' => $students->map(function (Student $student) use ($reports, $results, $comments, $withHistory) {
+                // An earlier year: marks change only on a report the Main Admin reopened.
+                'year_closed' => $closedYear,
+                'students' => $students->map(function (Student $student) use ($section, $reports, $results, $comments, $withHistory, $closedYear) {
                     $report = $reports->get($student->id);
                     $result = $results->get($student->id);
                     $comment = $comments->get($student->id);
@@ -133,7 +136,8 @@ class ResultsController extends Controller
                         'entered_by' => $result?->enteredBy->name,
                         // null until something has been saved for this student.
                         'report_status' => $report?->status->value,
-                        'editable' => ! $report || $report->status->isEditableByTeacher(),
+                        // False once submitted, or in a closed year unless the Main Admin reopened the report.
+                        'editable' => $this->results->isOpen($section, $report, $closedYear),
                         // Send back when saving; a different version means someone saved in between.
                         'version' => $this->results->version($result, $comment),
                         // Changing this row needs a reason: it was saved on an earlier day.

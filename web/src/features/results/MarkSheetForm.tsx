@@ -158,7 +158,7 @@ export function MarkSheetForm({ sheet, onSaved }: MarkSheetFormProps) {
       <p className="text-sm text-neutral-600">{t('marks.summary', { marked, total: sheet.students.length, max })}</p>
       {editable.length < sheet.students.length && (
         <p className="rounded-md border border-warning-200 bg-warning-50 px-3 py-2 text-sm text-warning-900">
-          {t('marks.locked')}
+          {t(sheet.year_closed ? 'marks.yearClosed' : 'marks.locked')}
         </p>
       )}
 

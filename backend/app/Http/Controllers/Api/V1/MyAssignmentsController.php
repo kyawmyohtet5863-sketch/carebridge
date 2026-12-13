@@ -27,7 +27,8 @@ class MyAssignmentsController extends Controller
             ->where('teacher_assignments.teacher_id', $teacher->id)
             ->where('teacher_assignments.is_active', true)
             // This year's classes only: next year's appear once that year is made current.
-            ->where('sections.academic_year_id', AcademicYear::inEffect()?->id)
+            // `?years=all` adds earlier years, to correct a report the Main Admin reopened.
+            ->when($request->query('years') !== 'all', fn ($q) => $q->where('sections.academic_year_id', AcademicYear::inEffect()?->id))
             ->with([
                 'section' => fn ($q) => $q->withCount('enrollments'),
                 'section.schoolClass',

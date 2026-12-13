@@ -67,8 +67,8 @@ npm run dev            # http://localhost:5173
 | `/admin/sections` | Administrator | List, add, and delete sections |
 | `/admin/subjects` | Administrator | List, add, and delete subjects |
 | `/teacher` | Teacher | Today: unfinished attendance, marks and reports, each linking to the right day or period. Then My classes: assigned sections and subjects with student counts |
-| `/teacher/attendance/:sectionId` | Teacher | Daily class register: mark, correct, and save attendance. `?date=` opens another day |
-| `/teacher/results/:sectionId/:subjectId` | Teacher | Enter marks and subject comments for an exam period. `?period=` opens one |
+| `/teacher/attendance/:sectionId` | Teacher | Daily class register: mark, correct, and save attendance. `?date=` opens another day. A closed (earlier) year is read-only |
+| `/teacher/results/:sectionId/:subjectId` | Teacher | Enter marks and subject comments for an exam period. `?period=` opens one. In a closed year only a report the Main Admin reopened is open |
 | `/teacher/sections/:sectionId/reports` | Teacher | Monthly report progress for every student in the section. `?period=` opens one |
 | `/teacher/reports/:id` | Teacher | A report: general comment and submit for approval |
 | `/teacher/students` | Teacher | My students: the students they teach, by section, with how many verified family members each has |

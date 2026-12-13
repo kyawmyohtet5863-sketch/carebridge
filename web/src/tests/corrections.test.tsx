@@ -33,6 +33,7 @@ const student = (id: string, name: string, overrides: Partial<RegisterStudent> =
 const register = (students: RegisterStudent[]): AttendanceRegister => ({
   section: section7A,
   date: '2026-11-10',
+  year_closed: false,
   day_off: null,
   editable: true,
   students,
@@ -56,6 +57,7 @@ const markRow = (id: string, name: string, overrides: Partial<MarkSheetStudent> 
 
 const markSheet = (students: MarkSheetStudent[]): MarkSheet => ({
   section: section7A,
+  year_closed: false,
   subject: math,
   exam_period: november,
   students,
@@ -92,6 +94,7 @@ describe('record corrections', () => {
     const fetchMock = mockApi({
       ...signInAs(teacherUser),
       'GET /my/assignments': () => json(200, { data: [assignment] }),
+      'GET /my/assignments?years=all': () => json(200, { data: [assignment] }),
       'GET /attendance?section_id=1': () => json(200, { data: loadedRegister }),
       'POST /attendance/bulk': () => (attempt++ === 0 ? conflictResponse() : json(200, { data: loadedRegister })),
     })
@@ -120,6 +123,7 @@ describe('record corrections', () => {
     mockApi({
       ...signInAs(teacherUser),
       'GET /my/assignments': () => json(200, { data: [assignment] }),
+      'GET /my/assignments?years=all': () => json(200, { data: [assignment] }),
       'GET /attendance?section_id=1': () => json(200, { data: loadedRegister }),
       'POST /attendance/bulk': conflictResponse,
     })
@@ -147,6 +151,7 @@ describe('record corrections', () => {
     const fetchMock = mockApi({
       ...signInAs(teacherUser),
       'GET /my/assignments': () => json(200, { data: [assignment] }),
+      'GET /my/assignments?years=all': () => json(200, { data: [assignment] }),
       'GET /exam-periods?academic_year_id=1': () => json(200, { data: [november] }),
       'GET /results?section_id=1&subject_id=1&exam_period_id=5': () => json(200, { data: saved }),
       'POST /results/bulk': () => json(200, { data: saved }),
@@ -183,6 +188,7 @@ describe('record corrections', () => {
     mockApi({
       ...signInAs(teacherUser),
       'GET /my/assignments': () => json(200, { data: [assignment] }),
+      'GET /my/assignments?years=all': () => json(200, { data: [assignment] }),
       'GET /exam-periods?academic_year_id=1': () => json(200, { data: [november] }),
       'GET /results?section_id=1&subject_id=1&exam_period_id=5': () =>
         json(200, { data: markSheet([markRow('s-1', 'Demo Student One', { mark: 65, version: 'v2', has_history: true })]) }),

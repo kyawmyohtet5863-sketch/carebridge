@@ -39,6 +39,7 @@ const sheet = (students: MarkSheetStudent[] = [row('s-1', 'Demo Student One'), r
   section: section7A,
   subject: math,
   exam_period: november,
+  year_closed: false,
   students,
 })
 
@@ -53,6 +54,7 @@ function teacherApi(extra: Parameters<typeof mockApi>[0] = {}) {
   return mockApi({
     ...signInAs(teacherUser),
     'GET /my/assignments': () => json(200, { data: [assignment] }),
+    'GET /my/assignments?years=all': () => json(200, { data: [assignment] }),
     'GET /exam-periods?academic_year_id=1': () => json(200, { data: [november, october] }),
     [SHEET]: () => json(200, { data: sheet() }),
     ...extra,
@@ -194,6 +196,27 @@ describe('teacher marks entry', () => {
     expect(postBodies(fetchMock)[0].body.records).toEqual([
       { student_id: 's-1', mark: null, not_assessed: true, comment: null, version: null },
     ])
+  })
+
+  it('in a closed year, opens only the marks of a reopened report', async () => {
+    teacherApi({
+      [SHEET]: () =>
+        json(200, {
+          data: {
+            ...sheet([
+              row('s-1', 'Demo Student One', { mark: 88, version: 'v1', report_status: 'returned', needs_reason: true }),
+              row('s-2', 'Demo Student Two', { mark: 70, version: 'v2', report_status: 'draft', editable: false }),
+            ]),
+            year_closed: true,
+          },
+        }),
+    })
+    renderAt('/teacher/results/1/1')
+
+    expect(await screen.findByText(/This school year is closed. Marks can change only for a student whose report/)).toBeInTheDocument()
+    expect(screen.queryByText(/Some reports have been submitted or published/)).not.toBeInTheDocument()
+    expect(screen.getByLabelText('Mark for Demo Student One')).toBeEnabled()
+    expect(screen.getByLabelText('Mark for Demo Student Two')).toBeDisabled()
   })
 
   it('shows a saved not-assessed student and lets the teacher enter a mark after all', async () => {

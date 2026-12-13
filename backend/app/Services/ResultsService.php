@@ -191,14 +191,22 @@ class ResultsService
                 $reports = $this->reportsFor($enrolled->values(), $period, lock: true);
 
                 $locked = [];
+                $yearClosed = [];
+                $closedYear = $section->academicYear->isClosed();
                 foreach ($entries as $index => $entry) {
                     $report = $reports->get($enrolled[$entry['student_id']]->id);
                     if ($report && ! $report->status->isEditableByTeacher()) {
                         $locked["records.{$index}.student_id"] = ["{$enrolled[$entry['student_id']]->name}'s report is {$report->status->value} and can no longer be changed."];
+                    } elseif (! $this->isOpen($section, $report, $closedYear)) {
+                        $yearClosed["records.{$index}.student_id"] = ['year_closed',
+                            "{$section->academicYear->name} is closed. Marks change only for a report the Main Admin reopens."];
                     }
                 }
                 if ($locked) {
                     throw ValidationException::withMessages($locked);
+                }
+                if ($yearClosed) {
+                    throw CodedValidationException::withCodes($yearClosed);
                 }
 
                 $results = AssessmentResult::query()
@@ -364,6 +372,20 @@ class ResultsService
             'entered_by' => $user->id,
         ]);
         $this->audit->created('assessment_result', $result);
+    }
+
+    /**
+     * Whether marks and comments for this student may still change. In a
+     * closed (earlier) year, only on a report the Main Admin reopened.
+     */
+    public function isOpen(Section $section, ?MonthlyReport $report, ?bool $closedYear = null): bool
+    {
+        $closedYear ??= $section->academicYear->isClosed();
+        if (! $report) {
+            return ! $closedYear;
+        }
+
+        return $report->status->isEditableByTeacher() && ($report->revision > 0 || ! $closedYear);
     }
 
     /** Subject comment (subject id) or general comment (null). Blank text removes it. */

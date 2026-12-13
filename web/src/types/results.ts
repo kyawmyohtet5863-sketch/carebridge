@@ -53,6 +53,8 @@ export interface MarkSheet {
   section: Section
   subject: Subject
   exam_period: ExamPeriod
+  /** An earlier school year: marks change only on a report the Main Admin reopened. */
+  year_closed: boolean
   students: MarkSheetStudent[]
 }
 

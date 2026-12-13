@@ -138,9 +138,15 @@ export function RegisterForm({ register, onSaved }: RegisterFormProps) {
       ) : (
         readOnly && (
           <p className="rounded-md border border-warning-200 bg-warning-50 px-3 py-2 text-sm text-warning-900">
-            {t('register.readOnly')}
+            {t(register.year_closed ? 'register.yearClosed' : 'register.readOnly')}
           </p>
         )
+      )}
+
+      {!readOnly && register.year_closed && (
+        <p className="rounded-md border border-neutral-200 bg-neutral-50 px-3 py-2 text-sm text-neutral-700">
+          {t('register.yearClosedAdmin')}
+        </p>
       )}
 
       {!readOnly && anyLocked && (
