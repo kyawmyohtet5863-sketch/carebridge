@@ -86,7 +86,7 @@ npm run dev            # http://localhost:5173
 | `/parent/children/:id/portfolio` | Parent / guardian | A child's growth portfolio: entries shared with them, and their own drafts |
 | `/parent/children/:id/support` | Parent / guardian | A child's support goals: agree, or comment to add context or disagree |
 
-The growth portfolio page is the same for teachers and families. New entries are private drafts; the author can change, share (choosing people from the student's verified guardians and current teachers, after confirming the student agreed), change who can see, withdraw, or delete a draft that was never shared. Changing a shared entry asks for a reason its readers will see. Readers see entries shared with them, read-only.
+The growth portfolio page is the same for teachers and families. New entries are private drafts; the author can change, share (choosing people from the student's verified guardians and current teachers, after confirming the student agreed), change who can see, withdraw, or delete a draft that was never shared. Changing a shared entry asks for a reason its readers will see; anyone who can read a revised entry can open its earlier versions, each with its reason. Readers see entries shared with them, read-only.
 
 Support goals show their status, the action, the responsible adult, the follow-up date (flagged when due) and the full history. Buttons follow each goal's `can` flags. Each step that needs words (agreement note, comment, evidence, reflection, reason) opens a short form that says what the text is for.
 

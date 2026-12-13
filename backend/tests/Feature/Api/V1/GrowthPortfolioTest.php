@@ -214,6 +214,55 @@ class GrowthPortfolioTest extends TestCase
         $this->assertSame('Practised passing with teammates twice.', $log->old_values['observation']);
     }
 
+    public function test_readers_can_open_the_earlier_shared_versions(): void
+    {
+        $entry = $this->draft($this->mathTeacher);
+        $edit = fn (array $change, ?string $reason = null) => $this->actingAs($this->mathTeacher)
+            ->patchJson("/api/v1/portfolio/entries/{$entry}", [...$change, 'reason' => $reason])->assertOk();
+        $revisions = fn (User $user) => $this->actingAs($user)->getJson("/api/v1/portfolio/entries/{$entry}/revisions");
+
+        // Draft wording that nobody else saw is not kept.
+        $edit(['observation' => 'Draft wording.']);
+        $this->share($this->mathTeacher, $entry, [$this->guardianOne])->assertOk();
+        $revisions($this->guardianOne)->assertOk()->assertExactJson(['data' => []]);
+
+        $this->travel(1)->days();
+        $edit(['observation' => 'Practised passing three times.'], 'I miscounted the sessions.');
+        $this->travel(1)->days();
+        $edit(['title' => 'Football club'], 'The club has a name.');
+
+        $list = $revisions($this->guardianOne)->assertOk()->json('data');
+        $this->assertSame([2, 1], array_column($list, 'revision'));
+        $this->assertSame('Practised passing three times.', $list[0]['observation']);
+        $this->assertSame('I miscounted the sessions.', $list[0]['reason']);
+        $this->assertSame('Draft wording.', $list[1]['observation']);
+        $this->assertSame('Football practice', $list[1]['title']);
+        $this->assertNull($list[1]['reason']);
+        $this->assertSame('2026-12-05', substr($list[1]['made_at'], 0, 10));
+        $this->assertSame('2026-12-06', substr($list[1]['replaced_at'], 0, 10));
+        $this->assertSame('2026-12-03', $list[1]['occurred_on']);
+
+        $this->actingAs($this->guardianOne)->getJson("/api/v1/portfolio/students/{$this->studentOne->public_id}")
+            ->assertJsonPath('data.entries.0.earlier_versions', 2);
+    }
+
+    public function test_earlier_versions_follow_who_may_read_the_entry(): void
+    {
+        $entry = $this->draft($this->mathTeacher);
+        $this->share($this->mathTeacher, $entry, [$this->guardianOne])->assertOk();
+        $this->actingAs($this->mathTeacher)->patchJson("/api/v1/portfolio/entries/{$entry}", ['title' => 'Football club', 'reason' => 'Name.'])->assertOk();
+        $path = "/api/v1/portfolio/entries/{$entry}/revisions";
+
+        $this->actingAs($this->englishTeacher)->getJson($path)->assertNotFound();  // in the circle, not chosen
+        $this->actingAs($this->guardianTwo)->getJson($path)->assertNotFound();     // not in the circle
+        $this->actingAs($this->admin)->getJson($path)->assertForbidden();          // no portfolio access
+        $this->actingAs($this->guardianOne)->getJson('/api/v1/portfolio/entries/not-an-id/revisions')->assertNotFound();
+
+        $this->actingAs($this->mathTeacher)->postJson("/api/v1/portfolio/entries/{$entry}/withdraw")->assertOk();
+        $this->actingAs($this->guardianOne)->getJson($path)->assertNotFound();
+        $this->actingAs($this->mathTeacher)->getJson($path)->assertOk()->assertJsonCount(1, 'data');
+    }
+
     public function test_withdrawing_hides_an_entry_until_it_is_shared_again(): void
     {
         $id = $this->draft($this->mathTeacher);

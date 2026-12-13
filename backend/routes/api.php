@@ -205,6 +205,7 @@ Route::prefix('v1')->group(function () {
             Route::delete('entries/{entry}', [PortfolioController::class, 'destroy']);
             Route::post('entries/{entry}/share', [PortfolioController::class, 'share']);
             Route::post('entries/{entry}/withdraw', [PortfolioController::class, 'withdraw']);
+            Route::get('entries/{entry}/revisions', [PortfolioController::class, 'revisions']);
         });
 
         // Support goals: teachers and guardians in a student's circle

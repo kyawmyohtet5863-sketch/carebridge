@@ -29,7 +29,9 @@ use Illuminate\Support\Facades\DB;
  *   then on: an entry already shared keeps its audience until its author
  *   changes it.
  * - Changing an entry after it was shared is a revision with a reason;
- *   withdrawing hides it again. Both are recorded.
+ *   withdrawing hides it again. Both are recorded. The version a revision
+ *   replaces is kept (portfolio_entry_revisions), and whoever may read the
+ *   entry may read its earlier versions.
  * - Drafts are not copied into the audit log: the log records that a draft
  *   changed, not what it says, so it cannot become a way around privacy.
  */
@@ -54,6 +56,7 @@ class PortfolioService
                 ->orWhere(fn ($q) => $q->where('status', PortfolioStatus::Shared)
                     ->whereHas('audience', fn ($q) => $q->where('users.id', $user->id))))
             ->with('author', 'audience')
+            ->withCount('revisions')
             ->orderByDesc('occurred_on')
             ->orderByDesc('id')
             ->get();
@@ -119,6 +122,14 @@ class PortfolioService
         }
 
         DB::transaction(function () use ($entry, $reason) {
+            // Keep the version readers could have seen, before it is replaced.
+            $entry->revisions()->create([
+                ...array_combine(PortfolioEntry::CONTENT, array_map(fn (string $f) => $entry->getRawOriginal($f), PortfolioEntry::CONTENT)),
+                'revision' => $entry->revision,
+                'reason' => $entry->getRawOriginal('revision_reason'),
+                'made_at' => $entry->getRawOriginal('revised_at') ?? $entry->getRawOriginal('first_shared_at'),
+                'replaced_at' => now(),
+            ]);
             $entry->revision++;
             $entry->revised_at = now();
             $entry->revision_reason = $reason;

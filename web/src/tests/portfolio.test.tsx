@@ -29,6 +29,7 @@ const draft: PortfolioEntry = {
   revision: 1,
   revised_at: null,
   revision_reason: null,
+  earlier_versions: 0,
   shared_at: null,
   status: 'draft',
   was_shared: false,
@@ -281,6 +282,55 @@ describe('growth portfolio', () => {
     expect(within(card).getByText(/Reason: Miscounted\./)).toBeInTheDocument()
     expect(within(card).queryByRole('button')).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: '← My children' })).toHaveAttribute('href', '/parent')
+  })
+
+  it('lets a reader open the earlier versions of a revised entry', async () => {
+    const revised: PortfolioEntry = {
+      ...draft,
+      is_mine: false,
+      status: undefined,
+      was_shared: undefined,
+      audience: undefined,
+      title: 'Football club',
+      revision: 3,
+      revised_at: '2026-12-07T10:00:00+00:00',
+      revision_reason: 'The club has a name.',
+      earlier_versions: 2,
+    }
+    const version = (revision: number, observation: string, reason: string | null) => ({
+      ...draft,
+      revision,
+      observation,
+      reason,
+      made_at: '2026-12-05T09:00:00+00:00',
+      replaced_at: '2026-12-06T10:00:00+00:00',
+    })
+    const fetchMock = mockApi({
+      ...signInAs(guardian),
+      'GET /my/children': () => json(200, { data: [] }),
+      'GET /portfolio/students/s-1': () => json(200, { data: portfolio([revised]) }),
+      'GET /portfolio/entries/e-1/revisions': () =>
+        json(200, { data: [version(2, 'Passed three times.', 'Miscounted.'), version(1, 'Passed twice.', null)] }),
+    })
+    const user = userEvent.setup()
+    renderAt('/parent/children/s-1/portfolio')
+
+    const card = (await screen.findByRole('heading', { name: 'Football club' })).closest('article')!
+    const toggle = within(card).getByRole('button', { name: 'See the 2 earlier versions' })
+    const revisionCalls = () => fetchMock.mock.calls.filter(([url]) => String(url).endsWith('/revisions')).length
+    expect(revisionCalls()).toBe(0)
+    await user.click(toggle)
+
+    const list = await within(card).findByRole('list', { name: 'Earlier versions' })
+    const items = within(list).getAllByRole('listitem')
+    expect(items).toHaveLength(2)
+    expect(within(items[0]).getByText(/^Version 2 · replaced on/)).toBeInTheDocument()
+    expect(within(items[0]).getByText('Reason: Miscounted.')).toBeInTheDocument()
+    expect(within(items[0]).getByText('Passed three times.')).toBeInTheDocument()
+    expect(within(items[1]).getByText('Passed twice.')).toBeInTheDocument()
+    expect(within(items[1]).queryByText(/Reason:/)).not.toBeInTheDocument()
+    await user.click(within(card).getByRole('button', { name: 'Hide earlier versions' }))
+    expect(within(card).queryByRole('list', { name: 'Earlier versions' })).not.toBeInTheDocument()
   })
 
   it('explains when a student’s portfolio is not available', async () => {

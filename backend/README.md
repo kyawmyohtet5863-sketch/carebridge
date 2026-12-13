@@ -173,6 +173,7 @@ Four roles ([planning report v1.1](../docs/PANELS_AND_PERMISSIONS_PLAN.md), sect
 | PATCH, DELETE | `/api/v1/portfolio/entries/{uuid}` | The author (`reason` needed once shared; only never-shared drafts can be deleted) |
 | POST | `/api/v1/portfolio/entries/{uuid}/share` | The author (`{ audience: [user uuids], student_agreed: true }`) |
 | POST | `/api/v1/portfolio/entries/{uuid}/withdraw` | The author (`{ reason? }`) |
+| GET | `/api/v1/portfolio/entries/{uuid}/revisions` | Anyone who may read the entry now (its earlier shared versions, newest first, each with why it was made and when it was replaced; `404` otherwise) |
 | GET | `/api/v1/support/students/{uuid}` | Teacher or guardian in the student's circle (goals with their timelines, `can` flags per goal) |
 | POST | `/api/v1/support/students/{uuid}/goals` | Teacher in the circle (`{ title, student_preference?, action, responsible, follow_up_on }`) |
 | POST | `/api/v1/support/goals/{uuid}/agree` | Guardian in the circle (`{ revision, note? }`), or teacher recording an agreement given in person (`note` required) |
@@ -247,7 +248,7 @@ Growth portfolio rules ([PortfolioService](app/Services/PortfolioService.php), p
 - The author shares an entry with people chosen from the circle (never the author, never the whole school) and confirms the student agreed (`student_agreed`). Anyone else gives `422` with code `portfolio_audience_not_allowed`. Sharing again changes the audience.
 - The school's sharing rule (`portfolio_policies`, set by the Main Admin) decides whether the family and teachers may be chosen: otherwise `422` `portfolio_audience_guardian_not_allowed` / `portfolio_audience_teacher_not_allowed`, or `portfolio_sharing_paused` when neither may. It applies to sharing from then on: entries already shared keep their audience until the author changes it or withdraws them. `GET /portfolio/students/{uuid}` returns the rule as `sharing`. It gives nobody access to entries.
 - Readers see a shared entry only while they are listed **and** still in the circle: a revoked guardian link or an ended assignment ends access on the next request. Readers do not see the entry's status, audience or withdrawal note, and cannot change it (`403`).
-- Changing an entry after it was first shared is a **revision**: it needs `reason` (otherwise `422` with `portfolio_revision_reason_required`), raises `revision`, and readers see when and why. The audit log keeps what it replaced.
+- Changing an entry after it was first shared is a **revision**: it needs `reason` (otherwise `422` with `portfolio_revision_reason_required`), raises `revision`, and readers see when and why. The version it replaces is kept in `portfolio_entry_revisions` (rows are only added), and whoever may read the entry now may read its earlier versions (`earlier_versions` gives how many). Draft wording that was never shared is not kept. Entries revised before this table existed have no earlier versions to show.
 - **Withdrawing** hides a shared entry from its readers; the author keeps it and can share it again. Withdrawing does not undo what readers already read or saved, and the screen says so. A shared entry can no longer be deleted (`409`).
 - Audited as `portfolio_entry.created`, `.updated`, `.revised`, `.shared`, `.withdrawn` and `.deleted`.
 

@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * One growth portfolio entry. Only the content is fillable: status, sharing
@@ -91,5 +92,11 @@ class PortfolioEntry extends Model
     public function audience(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'portfolio_entry_audiences')->withTimestamps();
+    }
+
+    /** Earlier shared versions. @return HasMany<PortfolioEntryRevision, $this> */
+    public function revisions(): HasMany
+    {
+        return $this->hasMany(PortfolioEntryRevision::class);
     }
 }
