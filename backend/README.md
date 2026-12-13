@@ -169,7 +169,7 @@ Four roles ([planning report v1.1](../docs/PANELS_AND_PERMISSIONS_PLAN.md), sect
 | POST | `/api/v1/family-requests/{uuid}/take` | Administrator with `requests.manage` (`{ take_over? }`) |
 | POST | `/api/v1/family-requests/{uuid}/resolve` | The request's owner (`{ outcome, response }`) |
 | POST | `/api/v1/family-requests/{uuid}/assign` | Administrator with `requests.manage` (`{ teacher }`: a teacher who teaches the student now, else `422` `family_request_teacher_not_allowed`; the detail view lists them as `teachers`) |
-| GET | `/api/v1/portfolio/students` | Teacher or guardian (students they may write about) |
+| GET | `/api/v1/portfolio/students` | Teacher or guardian (students they may write about, each with `new_entries`: entries shared with them since they last opened that portfolio) |
 | GET | `/api/v1/portfolio/students/{uuid}` | Teacher or guardian in the student's circle (entries they may read, and who an entry can be shared with; `is_new` on entries shared or changed since they last looked, never on their own, and `seen_as_of`) |
 | POST | `/api/v1/seen` | Teacher or guardian (`{ topic: requests\|portfolio, student?, as_of }`: they have looked at the list as it was at `as_of`, its `seen_as_of`, so what arrived meanwhile stays new. The marker never moves back or past now ([SeenMarkers](app/Services/SeenMarkers.php)). `requests` is for guardians only (`403`); `portfolio` needs the student's circle (`404`)) |
 | POST | `/api/v1/portfolio/students/{uuid}/entries` | Teacher or guardian in the student's circle (a new private draft) |

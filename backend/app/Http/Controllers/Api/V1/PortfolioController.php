@@ -41,6 +41,7 @@ class PortfolioController extends Controller
             ->with('currentEnrollment.section.schoolClass', 'currentEnrollment.section.academicYear')
             ->orderBy('name')
             ->get();
+        $new = $this->seen->newEntries($request->user(), $students);
 
         return response()->json([
             'data' => $students->map(fn (Student $student) => [
@@ -48,6 +49,8 @@ class PortfolioController extends Controller
                 'section' => $student->currentEnrollment?->section
                     ? new SectionResource($student->currentEnrollment->section)
                     : null,
+                // Shared with the reader since they last opened this portfolio.
+                'new_entries' => $new[$student->id] ?? 0,
             ])->values(),
         ]);
     }

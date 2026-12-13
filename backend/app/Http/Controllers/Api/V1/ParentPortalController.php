@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Enums\FamilyRequestStatus;
 use App\Enums\Locale;
-use App\Enums\PortfolioStatus;
 use App\Enums\SupportGoalStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\SectionResource;
@@ -12,7 +11,6 @@ use App\Models\AttendanceRecord;
 use App\Models\FamilyRequest;
 use App\Models\Guardian;
 use App\Models\MonthlyReport;
-use App\Models\PortfolioEntry;
 use App\Models\ReportPublication;
 use App\Models\SchoolClosure;
 use App\Models\Student;
@@ -320,11 +318,9 @@ class ParentPortalController extends Controller
      */
     private function news(User $user, Guardian $guardian, Collection $children): array
     {
-        $seen = $this->seen->lastSeenMany($user, [
-            SeenMarkers::REQUESTS,
-            ...$children->map(fn (Student $c) => SeenMarkers::portfolio($c->public_id))->all(),
-        ]);
-        $answersSince = $seen[SeenMarkers::REQUESTS] ?? null;
+        $answersSince = $this->seen->lastSeen($user, SeenMarkers::REQUESTS);
+        // Growth entries are for current students only (StudentCircle).
+        $entries = $this->seen->newEntries($user, $children->where('is_active', true));
         $answers = FamilyRequest::query()
             ->where('guardian_id', $guardian->id)
             ->whereIn('student_id', $children->pluck('id'))
@@ -334,18 +330,10 @@ class ParentPortalController extends Controller
             ->groupBy('student_id')
             ->pluck('n', 'student_id');
 
-        return $children->mapWithKeys(function (Student $child) use ($user, $seen, $answers) {
-            $since = $seen[SeenMarkers::portfolio($child->public_id)] ?? null;
-            // Growth entries are for current students only (StudentCircle).
-            $entries = ! $child->is_active ? 0 : PortfolioEntry::query()
-                ->where('student_id', $child->id)
-                ->where('status', PortfolioStatus::Shared)
-                ->whereHas('audience', fn ($q) => $q->where('users.id', $user->id))
-                ->when($since, fn ($q) => $q->where(fn ($q) => $q->where('shared_at', '>', $since)->orWhere('revised_at', '>', $since)))
-                ->count();
-
-            return [$child->id => ['entries' => $entries, 'answers' => (int) ($answers[$child->id] ?? 0)]];
-        })->all();
+        return $children->mapWithKeys(fn (Student $child) => [$child->id => [
+            'entries' => $entries[$child->id] ?? 0,
+            'answers' => (int) ($answers[$child->id] ?? 0),
+        ]])->all();
     }
 
     /** A child linked to the signed-in guardian, or 404. */

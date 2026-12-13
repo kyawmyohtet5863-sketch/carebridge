@@ -186,6 +186,8 @@ export const my: Partial<Record<MessageKey, string>> = {
   'whatsNew.entries.other': 'ကြီးထွားမှု မှတ်တမ်းအသစ် {count} ခု',
   'whatsNew.answers.one': 'သင်၏ တောင်းဆိုချက်များအတွက် အဖြေအသစ် ၁ ခု',
   'whatsNew.answers.other': 'သင်၏ တောင်းဆိုချက်များအတွက် အဖြေအသစ် {count} ခု',
+  'whatsNew.entriesShort.one': 'မှတ်တမ်းအသစ် ၁ ခု',
+  'whatsNew.entriesShort.other': 'မှတ်တမ်းအသစ် {count} ခု',
   'childProfile.title': 'အချက်အလက်များ',
   'childProfile.intro': 'သင့်ကလေးအကြောင်း ကျောင်းက မှတ်တမ်းတင်ထားသည့် အချက်များ။ မှားနေပါက ပြင်ဆင်ရန် တောင်းဆိုပါ၊ ကျောင်းက စစ်ဆေးပြီး မှတ်တမ်းကို ပြင်ပါမည်။',
   'childProfile.record': 'ကျောင်းမှတ်တမ်း',

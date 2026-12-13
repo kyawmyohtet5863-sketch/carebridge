@@ -75,7 +75,7 @@ npm run dev            # http://localhost:5173
 | `/teacher/requests` | Teacher | Family requests the school handed to them: waiting or answered; Today shows how many wait |
 | `/teacher/requests/:id` | Teacher | Answer a handed request, or hand it back to the school |
 | `/teacher/students/:id` | Teacher | One student: verified family, teachers, this month's attendance, support goals and growth entries, with links |
-| `/teacher/portfolio` | Teacher | Growth and support: the students they teach, by section |
+| `/teacher/portfolio` | Teacher | Growth and support: the students they teach, by section, with a badge when entries were shared with them since they last opened that portfolio |
 | `/teacher/portfolio/:studentId` | Teacher | A student's growth portfolio (see below) |
 | `/teacher/support/:studentId` | Teacher | A student's support goals: propose, record agreement, start, review, complete or continue, revise, close |
 | `/parent` | Parent / guardian | My children: verified children with their class and report count, agreed next steps, a note when a support goal waits for the parent's answer, links to new growth entries and new answers to their requests, and a "Check details" link to the child's details. The portfolio and requests pages mark what is new and report the list as seen once shown |

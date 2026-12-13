@@ -182,6 +182,8 @@ export const en = {
   'whatsNew.entries.other': '{count} new growth entries',
   'whatsNew.answers.one': '1 new answer to your requests',
   'whatsNew.answers.other': '{count} new answers to your requests',
+  'whatsNew.entriesShort.one': '1 new entry',
+  'whatsNew.entriesShort.other': '{count} new entries',
   'childProfile.title': 'Details',
   'childProfile.intro': 'What the school records about your child. If something is wrong, ask for a correction: the school checks it and changes the record.',
   'childProfile.record': 'School record',

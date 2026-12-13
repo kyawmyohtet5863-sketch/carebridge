@@ -2,10 +2,14 @@
 
 namespace App\Services;
 
+use App\Enums\PortfolioStatus;
+use App\Models\PortfolioEntry;
 use App\Models\SeenMarker;
+use App\Models\Student;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
+use Illuminate\Support\Collection;
 
 /**
  * What a person has already seen, for "new" badges. A list response carries
@@ -44,6 +48,30 @@ class SeenMarkers
         }
         $marker->seen_at = $at;
         $marker->save();
+    }
+
+    /**
+     * Per student: growth entries shared with this reader (and still shared)
+     * since they last opened that student's portfolio, counting a change
+     * after sharing as new again. One query for all the students.
+     *
+     * @param  Collection<int, Student>  $students
+     * @return array<int, int> student id => count
+     */
+    public function newEntries(User $user, Collection $students): array
+    {
+        $seen = $this->lastSeenMany($user, $students->map(fn (Student $s) => self::portfolio($s->public_id))->all());
+        $entries = PortfolioEntry::query()
+            ->whereIn('student_id', $students->pluck('id'))
+            ->where('status', PortfolioStatus::Shared)
+            ->whereHas('audience', fn ($q) => $q->where('users.id', $user->id))
+            ->get(['student_id', 'shared_at', 'revised_at'])
+            ->groupBy('student_id');
+
+        return $students->mapWithKeys(fn (Student $s) => [$s->id => ($entries->get($s->id) ?? collect())
+            ->filter(fn (PortfolioEntry $e) => self::isNew($e->revised_at?->max($e->shared_at) ?? $e->shared_at, $seen[self::portfolio($s->public_id)] ?? null))
+            ->count(),
+        ])->all();
     }
 
     /** True when something happened after the last look (or there was none). */

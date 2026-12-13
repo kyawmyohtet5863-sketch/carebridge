@@ -10,6 +10,8 @@ export type PortfolioStatus = 'draft' | 'shared' | 'withdrawn'
 /** GET /portfolio/students */
 export interface PortfolioStudent extends ChildSummary {
   section: Section | null
+  /** Entries shared with the reader since they last opened this portfolio. */
+  new_entries: number
 }
 
 /** Someone an entry can be shared with: a verified guardian or a current teacher. */

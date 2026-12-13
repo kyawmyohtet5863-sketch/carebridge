@@ -126,6 +126,28 @@ class WhatsNewTest extends TestCase
         $this->assertFalse($this->actingAs($this->guardianOne)->getJson('/api/v1/my/requests')->json('data.0.is_new'));
     }
 
+    public function test_teachers_see_entries_shared_with_them_as_new(): void
+    {
+        $newFor = fn () => collect($this->actingAs($this->mathTeacher)->getJson('/api/v1/portfolio/students')->assertOk()->json('data'))
+            ->pluck('new_entries', 'student_number')->all();
+        $this->assertSame(0, $newFor()['S-0001']);
+
+        $id = $this->actingAs($this->guardianOne)->postJson("/api/v1/portfolio/students/{$this->studentOne->public_id}/entries", [
+            'kind' => 'interest', 'context' => 'home', 'occurred_on' => '2026-12-09', 'title' => 'Building a kite', 'observation' => 'Built a kite with her uncle.',
+        ])->assertCreated()->json('data.id');
+        $this->actingAs($this->guardianOne)->postJson("/api/v1/portfolio/entries/{$id}/share", [
+            'audience' => [$this->mathTeacher->public_id], 'student_agreed' => true,
+        ])->assertOk();
+
+        $this->assertSame(1, $newFor()['S-0001']);
+        $this->assertSame(0, $newFor()['S-0002']);
+        $data = $this->portfolio($this->mathTeacher);
+        $this->assertTrue(collect($data['entries'])->firstWhere('id', $id)['is_new']);
+
+        $this->seen($this->mathTeacher, ['topic' => 'portfolio', 'student' => $this->studentOne->public_id, 'as_of' => $data['seen_as_of']])->assertNoContent();
+        $this->assertSame(0, $newFor()['S-0001']);
+    }
+
     public function test_marking_seen_is_limited_to_the_readers_own_lists(): void
     {
         $now = now()->toIso8601String();
