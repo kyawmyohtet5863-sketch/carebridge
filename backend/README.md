@@ -59,6 +59,7 @@ Four roles ([planning report v1.1](../docs/PANELS_AND_PERMISSIONS_PLAN.md), sect
 | `reports.export` | Section or school | Downloading PDFs of published reports they may already read (gives no access by itself) |
 | `requests.manage` | Section or school | Reading and answering family requests |
 | `support.manage` | Section or school | Reading support goals and their timelines (support oversight, read only) |
+| `audit.read` | Whole school only | Reading the change history for the school setup and reports (not accounts, access or family links) |
 | `settings.language` | Whole school only | Changing the school's default language |
 | `branding.edit` | Whole school only | Editing the branding draft: name, logo, colours |
 | `branding.publish` | Whole school only | Publishing the branding draft |
@@ -121,7 +122,7 @@ Four roles ([planning report v1.1](../docs/PANELS_AND_PERMISSIONS_PLAN.md), sect
 | GET, PATCH, DELETE | `/api/v1/guardians/{uuid}` | Main Admin |
 | GET, POST | `/api/v1/teacher-assignments?teacher_id=&section_id=&academic_year_id=` | Administrator |
 | GET, PATCH, DELETE | `/api/v1/teacher-assignments/{id}` | Administrator (PATCH only changes `is_active`) |
-| GET | `/api/v1/audit-log?category=all\|accounts\|families\|school\|reports&page=` | Main Admin (governance events, newest first, 25 a page: who, what, which record, values before and after. Leaves out portfolio entries, which are private to their author, and attendance, marks, comments, family requests and support goals, which have their own history; and addresses and browsers) |
+| GET | `/api/v1/audit-log?category=all\|accounts\|families\|school\|reports&page=` | Main Admin, every category; a Sub-admin with `audit.read`, `school` and `reports` only (`403` for another category; `meta.categories` lists what the reader may read). Governance events, newest first, 25 a page: who, what, which record, values before and after. Leaves out portfolio entries, which are private to their author, and attendance, marks, comments, family requests and support goals, which have their own history; and addresses and browsers) |
 | GET, PUT | `/api/v1/school/timezone` | Main Admin (`{ timezone }`; GET lists every timezone with its time now) |
 | GET, PUT | `/api/v1/publication-policy` | Main Admin (`{ allows_own_reports, reason }`: may someone publish a report they prepared themselves? Every change is kept) |
 | GET | `/api/v1/access/capabilities` | Main Admin |

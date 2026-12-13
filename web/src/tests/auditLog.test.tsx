@@ -54,7 +54,22 @@ describe('change history', () => {
     expect(screen.getByText(/moved/)).toBeInTheDocument()
   })
 
-  it('is for the Main Admin only', async () => {
+  it('shows a Sub-admin with audit.read the school setup and reports only', async () => {
+    mockApi({
+      ...signInAs(subAdminUser({ 'audit.read': 'school' })),
+      'GET /audit-log?category=all&page=1': () => page([entry(1, 'subject.updated', { record: 'Visual art' })]),
+    })
+    renderAt('/admin/audit')
+
+    expect(await screen.findByText('Visual art')).toBeInTheDocument()
+    expect(screen.getByText(/shown to the Main Admin only/)).toBeInTheDocument()
+    const options = within(screen.getByLabelText('Show')).getAllByRole('option').map((o) => o.textContent)
+    expect(options).not.toContain('Accounts and access')
+    expect(options).toHaveLength(3)
+    expect(within(screen.getByRole('navigation', { name: 'Administration' })).getByRole('link', { name: 'Change history' })).toBeInTheDocument()
+  })
+
+  it('is closed to administrators without the grant', async () => {
     mockApi({ ...signInAs(subAdminUser({ 'students.manage': 'school' })) })
     renderAt('/admin/audit')
     const nav = await screen.findByRole('navigation', { name: 'Administration' })

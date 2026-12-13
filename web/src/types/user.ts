@@ -14,6 +14,7 @@ export type Capability =
   | 'reports.export'
   | 'requests.manage'
   | 'support.manage'
+  | 'audit.read'
   | 'settings.language'
   | 'branding.edit'
   | 'branding.publish'

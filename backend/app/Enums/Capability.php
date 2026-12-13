@@ -23,6 +23,7 @@ enum Capability: string
     case ReportsExport = 'reports.export';
     case RequestsManage = 'requests.manage';
     case SupportManage = 'support.manage';
+    case AuditRead = 'audit.read';
     case SettingsLanguage = 'settings.language';
     case BrandingEdit = 'branding.edit';
     case BrandingPublish = 'branding.publish';
@@ -42,6 +43,7 @@ enum Capability: string
             self::ReportsExport => 'Download report PDFs',
             self::RequestsManage => 'Handle family requests',
             self::SupportManage => 'See support goals',
+            self::AuditRead => 'Read the change history',
             self::SettingsLanguage => 'Change the school language',
             self::BrandingEdit => 'Edit the branding draft',
             self::BrandingPublish => 'Publish branding',
@@ -63,6 +65,7 @@ enum Capability: string
             self::ReportsExport => 'Save published reports as files. Only for reports this person may already read, so give review, publish or marks access too.',
             self::RequestsManage => 'Read and answer correction and conversation requests from families.',
             self::SupportManage => 'Read support goals and their timelines, and see which follow-ups are overdue. Read only: teachers and families agree and run the goals.',
+            self::AuditRead => 'Who changed the school setup, students and reports, and when, across the whole school, with the values before and after. Accounts, access and family links stay with the Main Admin.',
             self::SettingsLanguage => 'The default display language (English or Myanmar) for accounts that have not chosen their own.',
             self::BrandingEdit => 'Prepare the school name, logo and colours. Nobody else sees them until they are published.',
             self::BrandingPublish => 'Show the prepared name, logo and colours to everyone, on every screen and report PDF.',
@@ -72,6 +75,6 @@ enum Capability: string
     /** School settings are shared by every class, so they cannot be granted for one section. */
     public function isSchoolWideOnly(): bool
     {
-        return in_array($this, [self::SettingsAcademic, self::SettingsLanguage, self::BrandingEdit, self::BrandingPublish], true);
+        return in_array($this, [self::SettingsAcademic, self::SettingsLanguage, self::BrandingEdit, self::BrandingPublish, self::AuditRead], true);
     }
 }
