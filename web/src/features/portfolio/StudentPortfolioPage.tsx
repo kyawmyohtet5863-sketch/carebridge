@@ -6,6 +6,7 @@ import { useResource } from '../../hooks/useResource'
 import type { MessageKey } from '../../i18n/en'
 import { useI18n } from '../../i18n/I18nContext'
 import type { CircleMember, PortfolioEntry, StudentPortfolio } from '../../types/portfolio'
+import type { SharingRule } from '../../types/portfolioPolicy'
 import { EntryForm } from './EntryForm'
 import { ShareForm } from './ShareForm'
 
@@ -74,6 +75,7 @@ export function StudentPortfolioPage({ backTo, backLabel }: StudentPortfolioPage
                   <EntryCard
                     entry={entry}
                     circle={data.circle}
+                    sharing={data.sharing}
                     studentId={studentId}
                     studentName={data.student.name}
                     reload={portfolio.reload}
@@ -93,12 +95,13 @@ type Mode = 'view' | 'edit' | 'share' | 'withdraw'
 interface EntryCardProps {
   entry: PortfolioEntry
   circle: CircleMember[]
+  sharing: SharingRule
   studentId: string
   studentName: string
   reload: () => Promise<void>
 }
 
-function EntryCard({ entry, circle, studentId, studentName, reload }: EntryCardProps) {
+function EntryCard({ entry, circle, sharing, studentId, studentName, reload }: EntryCardProps) {
   const { t, formatDate, formatDateTime } = useI18n()
   const action = useApiAction()
   const [mode, setMode] = useState<Mode>('view')
@@ -238,7 +241,7 @@ function EntryCard({ entry, circle, studentId, studentName, reload }: EntryCardP
       )}
 
       {mode === 'share' && (
-        <ShareForm entry={entry} circle={circle} studentName={studentName} onCancel={() => setMode('view')} onSaved={done} />
+        <ShareForm entry={entry} circle={circle} sharing={sharing} studentName={studentName} onCancel={() => setMode('view')} onSaved={done} />
       )}
 
       {mode === 'withdraw' && (

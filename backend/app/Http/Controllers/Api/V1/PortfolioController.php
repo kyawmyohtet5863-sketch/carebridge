@@ -7,6 +7,7 @@ use App\Http\Requests\Api\V1\PortfolioEntryRequest;
 use App\Http\Requests\Api\V1\SharePortfolioEntryRequest;
 use App\Http\Resources\SectionResource;
 use App\Models\PortfolioEntry;
+use App\Models\PortfolioPolicy;
 use App\Models\Student;
 use App\Models\User;
 use App\Services\PortfolioService;
@@ -49,8 +50,9 @@ class PortfolioController extends Controller
     }
 
     /**
-     * GET /portfolio/students/{student}: the entries the user may read, and
-     * the people an entry can be shared with.
+     * GET /portfolio/students/{student}: the entries the user may read, the
+     * people in the student's circle, and the school's sharing rule (who of
+     * them may be chosen, and who is ticked in advance).
      */
     public function show(Request $request, string $student): JsonResponse
     {
@@ -61,6 +63,7 @@ class PortfolioController extends Controller
             'data' => [
                 'student' => $this->studentSummary($child),
                 'circle' => $this->circle->present($child, except: $user),
+                'sharing' => PortfolioPolicy::current()->summary(),
                 'entries' => $this->portfolio->visibleEntries($user, $child)
                     ->map(fn (PortfolioEntry $entry) => $this->entry($entry, $user))->values(),
             ],
@@ -170,6 +173,7 @@ class PortfolioController extends Controller
                 'audience' => $entry->audience->sortBy('name')->map(fn (User $u) => [
                     'id' => $u->public_id,
                     'name' => $u->name,
+                    'role' => $u->role->value,
                 ])->values(),
                 'student_agreed_at' => $entry->student_agreed_at?->toIso8601String(),
                 'withdrawn_at' => $entry->withdrawn_at?->toIso8601String(),

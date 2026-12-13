@@ -18,6 +18,7 @@ use App\Http\Controllers\Api\V1\MyTodayController;
 use App\Http\Controllers\Api\V1\OverviewController;
 use App\Http\Controllers\Api\V1\ParentPortalController;
 use App\Http\Controllers\Api\V1\PortfolioController;
+use App\Http\Controllers\Api\V1\PortfolioPolicyController;
 use App\Http\Controllers\Api\V1\PublicationPolicyController;
 use App\Http\Controllers\Api\V1\ResultsController;
 use App\Http\Controllers\Api\V1\SchoolCalendarController;
@@ -145,6 +146,10 @@ Route::prefix('v1')->group(function () {
             // May someone publish a report they prepared themselves?
             Route::get('publication-policy', [PublicationPolicyController::class, 'show']);
             Route::put('publication-policy', [PublicationPolicyController::class, 'update']);
+
+            // Whom growth entries may be shared with, from now on.
+            Route::get('portfolio-policy', [PortfolioPolicyController::class, 'show']);
+            Route::put('portfolio-policy', [PortfolioPolicyController::class, 'update']);
 
             Route::apiResource('teachers', TeacherController::class)->except(['index']);
             Route::apiResource('guardians', GuardianController::class);

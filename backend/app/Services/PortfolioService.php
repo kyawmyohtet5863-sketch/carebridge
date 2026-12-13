@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\PortfolioStatus;
 use App\Exceptions\CodedValidationException;
 use App\Models\PortfolioEntry;
+use App\Models\PortfolioPolicy;
 use App\Models\Student;
 use App\Models\User;
 use Illuminate\Support\Collection;
@@ -23,6 +24,10 @@ use Illuminate\Support\Facades\DB;
  *   still in the circle. A revoked guardian link or an ended teaching
  *   assignment ends access on the next request.
  * - Sharing needs the student's agreement, confirmed by the author.
+ * - The school's sharing rule (PortfolioPolicy, set by the Main Admin) says
+ *   whether the family and teachers may be chosen. It applies to sharing from
+ *   then on: an entry already shared keeps its audience until its author
+ *   changes it.
  * - Changing an entry after it was shared is a revision with a reason;
  *   withdrawing hides it again. Both are recorded.
  * - Drafts are not copied into the audit log: the log records that a draft
@@ -126,7 +131,8 @@ class PortfolioService
 
     /**
      * Share with the chosen people, or change who sees a shared entry. Every
-     * person must be in the student's circle now; the author is never listed.
+     * person must be in the student's circle now, in a role the school's
+     * sharing rule allows; the author is never listed.
      *
      * @param  list<string>  $audience  users' public ids
      */
@@ -143,9 +149,23 @@ class PortfolioService
             ]);
         }
 
+        $policy = PortfolioPolicy::current();
+        if ($policy->isPaused()) {
+            throw CodedValidationException::withCodes([
+                'audience' => ['portfolio_sharing_paused', 'The school has paused sharing growth entries. Entries already shared stay shared.'],
+            ]);
+        }
+        foreach (['guardian' => 'the family', 'teacher' => 'teachers'] as $role => $who) {
+            if (! $policy->allows($role) && $circle->only($audience)->contains(fn (array $member) => $member['role'] === $role)) {
+                throw CodedValidationException::withCodes([
+                    'audience' => ["portfolio_audience_{$role}_not_allowed", "The school does not allow sharing growth entries with {$who} at the moment."],
+                ]);
+            }
+        }
+
         $userIds = $circle->only($audience)->map(fn (array $member) => $member['user']->id)->values()->all();
 
-        DB::transaction(function () use ($entry, $userIds) {
+        DB::transaction(function () use ($entry, $userIds, $policy) {
             $before = $entry->audience()->pluck('users.id')->sort()->values()->all();
             $wasStatus = $entry->status;
 
@@ -162,7 +182,7 @@ class PortfolioService
 
             $this->audit->record('portfolio_entry.shared', $entry,
                 ['status' => $wasStatus->value, 'audience' => $before],
-                ['status' => PortfolioStatus::Shared->value, 'audience' => collect($userIds)->sort()->values()->all()],
+                ['status' => PortfolioStatus::Shared->value, 'audience' => collect($userIds)->sort()->values()->all(), 'portfolio_policy_id' => $policy->id],
             );
         });
 
