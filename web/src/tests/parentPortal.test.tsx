@@ -43,6 +43,7 @@ const published: PublishedReport = {
   attendance: { present: 18, absent: 1, late: 2, leave: 0 },
   correction: null,
   received_at: null,
+  archived: false,
   latest_revision: 1,
   revisions: [{ revision: 1, published_at: '2026-12-02T09:00:00+00:00', correction_reason: null }],
 }
@@ -164,6 +165,7 @@ describe('parent portal', () => {
           revision: 1,
           published_at: published.published_at,
           received_at: null,
+          archived: false,
         },
       ],
     }
@@ -185,6 +187,27 @@ describe('parent portal', () => {
     // Without grades, marks only: no Grade column, no key.
     expect(screen.queryByRole('columnheader', { name: 'Grade' })).toBeNull()
     expect(screen.queryByText(/^Grades:/)).toBeNull()
+  })
+
+  it('labels a report from an earlier school year', async () => {
+    const reports: ChildReports = {
+      student: summary,
+      reports: [
+        { id: 'r-1', exam_period: published.exam_period, revision: 1, published_at: published.published_at, received_at: null, archived: true },
+      ],
+    }
+    parentApi({
+      'GET /my/children/s-1/reports': () => json(200, { data: reports }),
+      'GET /my/children/s-1/reports/r-1': () => json(200, { data: { ...published, archived: true } }),
+    })
+    renderAt('/parent/children/s-1/reports')
+    const user = userEvent.setup()
+
+    expect(await screen.findByText(/Earlier school year/)).toBeInTheDocument()
+    await user.click(screen.getByRole('link', { name: 'View November 2026 report' }))
+
+    expect(await screen.findByText(/This report is from an earlier school year/)).toBeInTheDocument()
+    expect(screen.getByRole('row', { name: /Mathematics/ })).toBeInTheDocument()
   })
 
   it("shows the school's grades with what they mean, and none for a subject not assessed", async () => {

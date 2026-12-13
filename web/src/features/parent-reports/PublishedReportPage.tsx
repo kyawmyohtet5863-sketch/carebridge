@@ -64,6 +64,11 @@ export function PublishedReportPage() {
         <ErrorBanner message={report.status === 404 ? t('report.notFound') : report.error} />
       ) : (
         <article className="space-y-6 rounded-lg border border-neutral-200 bg-white p-6 print:border-0 print:p-0">
+          {data.archived && (
+            <p role="note" className="text-sm text-neutral-600">
+              {t('report.archivedNote')}
+            </p>
+          )}
           {data.revision < data.latest_revision && (
             <div role="note" className="rounded-md border border-warning-300 bg-warning-50 px-4 py-3 text-sm text-warning-900">
               <p className="font-medium">{t('report.earlierTitle')}</p>

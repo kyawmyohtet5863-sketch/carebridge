@@ -52,6 +52,8 @@ export interface ChildReports {
     published_at: string | null
     /** When this guardian confirmed the latest version. */
     received_at: string | null
+    /** From an earlier school year. */
+    archived: boolean
   }[]
 }
 
@@ -73,6 +75,8 @@ export interface PublishedReport {
   correction: { reason: string | null; replaces_revision: number; replaces_published_at: string } | null
   /** When this guardian confirmed receiving this version. */
   received_at: string | null
+  /** From an earlier school year. */
+  archived: boolean
   /** The newest version; higher than `revision` when an earlier version is shown. */
   latest_revision: number
   revisions: { revision: number; published_at: string; correction_reason: string | null }[]

@@ -6,8 +6,9 @@ namespace App\Enums;
  * Monthly report workflow (README "Core report workflow"):
  *
  *   draft -> submitted -> published -> archived
- *               |            |
- *               |            +-> returned (reopened for correction)
+ *               |            |           |
+ *               |            +-----------+-> returned (reopened for correction;
+ *               |                              an archived one by the Main Admin only)
  *               +-> returned -> (corrected) -> submitted
  *
  * A returned report stays "returned" while the teacher corrects it, so the
@@ -31,7 +32,7 @@ enum ReportStatus: string
             self::Submitted => [self::Published, self::Returned],
             self::Returned => [self::Draft, self::Submitted],
             self::Published => [self::Archived, self::Returned],
-            self::Archived => [],
+            self::Archived => [self::Returned],
         };
     }
 

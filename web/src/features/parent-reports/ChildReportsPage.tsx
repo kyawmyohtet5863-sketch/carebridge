@@ -47,6 +47,7 @@ export function ChildReportsPage() {
                 <p className="text-sm text-neutral-500">
                   {t('common.dateRange', { from: r.exam_period.starts_on, to: r.exam_period.ends_on })}
                   {r.revision > 1 && ` · ${t('childReports.corrected', { revision: r.revision })}`}
+                  {r.archived && ` · ${t('childReports.archived')}`}
                   {r.received_at && ` · ${t('receipt.receivedOn', { date: formatDate(r.received_at) })}`}
                 </p>
               </div>

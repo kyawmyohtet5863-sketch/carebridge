@@ -227,6 +227,8 @@ export const my: Partial<Record<MessageKey, string>> = {
   'childReports.title': 'အစီရင်ခံစာများ',
   'childReports.none': 'ထုတ်ပြန်ထားသော အစီရင်ခံစာ မရှိသေးပါ။ ကျောင်းက အတည်ပြုပြီးမှ ဤနေရာတွင် ပေါ်လာပါမည်။',
   'childReports.corrected': 'ပြင်ဆင်ထားသည် (မူ {revision})',
+  'childReports.archived': 'ယခင်ပညာသင်နှစ်',
+  'report.archivedNote': 'ဤအစီရင်ခံစာသည် ယခင်ပညာသင်နှစ်မှ ဖြစ်ပါသည်။ သင့်ကလေး၏ မှတ်တမ်းတွင် ဆက်ရှိနေပါမည်။',
   'childReports.view': 'ကြည့်ရန်',
   'childReports.viewAria': '{period} အစီရင်ခံစာကို ကြည့်ရန်',
 

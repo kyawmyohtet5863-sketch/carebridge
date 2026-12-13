@@ -44,6 +44,7 @@ class ReportService
         private readonly AttendanceService $attendance,
         private readonly AccessService $access,
         private readonly GradeBands $grades,
+        private readonly ReportArchive $archive,
     ) {}
 
     /**
@@ -261,10 +262,14 @@ class ReportService
     {
         DB::transaction(function () use ($user, $report, $reason) {
             $report = $this->lock($report);
-            if ($report->status !== ReportStatus::Published) {
+            if (! in_array($report->status, [ReportStatus::Published, ReportStatus::Archived], true)) {
                 throw ValidationException::withMessages([
                     'report' => ['Only a published report can be reopened for correction.'],
                 ]);
+            }
+            // Last year's reports are closed: correcting one is the Main Admin's decision.
+            if ($report->status === ReportStatus::Archived && $user->role !== UserRole::MainAdmin) {
+                abort(403, 'Only the Main Admin can reopen an archived report.');
             }
 
             $report->status = ReportStatus::Returned;
@@ -319,6 +324,12 @@ class ReportService
 
             $this->audit->updated('monthly_report', $report, 'published');
             $this->audit->created('report_publication', $publication);
+
+            // A correction to last year's report goes straight back to the archive.
+            if ($this->archive->belongsToPastYear($report)) {
+                $report->status = ReportStatus::Archived;
+                $report->save();
+            }
         });
     }
 

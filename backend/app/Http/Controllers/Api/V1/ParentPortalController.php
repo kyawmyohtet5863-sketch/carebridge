@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Enums\FamilyRequestStatus;
 use App\Enums\Locale;
+use App\Enums\ReportStatus;
 use App\Enums\SupportGoalStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\SectionResource;
@@ -153,6 +154,8 @@ class ParentPortalController extends Controller
                     'revision' => $report->revision,
                     'published_at' => $report->published_at?->toIso8601String(),
                     'received_at' => $this->receipts->receivedAt($this->guardian($request), $report->latestPublication),
+                    // From an earlier school year; still the school's record.
+                    'archived' => $report->status === ReportStatus::Archived,
                 ])->values(),
             ],
         ]);
@@ -173,6 +176,7 @@ class ParentPortalController extends Controller
                 ...$publication->presentedSnapshot(),
                 // When this guardian confirmed this version; never another guardian's.
                 'received_at' => $this->receipts->receivedAt($this->guardian($request), $publication),
+                'archived' => $monthly->status === ReportStatus::Archived,
                 // Earlier versions exist when a report was corrected and published again.
                 'latest_revision' => $monthly->publications()->max('revision'),
                 'revisions' => $monthly->publications()->orderByDesc('revision')->get()
