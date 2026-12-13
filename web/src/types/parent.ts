@@ -18,6 +18,10 @@ export interface Child {
   next_steps: NextStep[]
   /** Proposed support goals waiting for this guardian's answer. */
   goals_to_answer: number
+  /** Growth entries shared with this guardian since they last opened the child's portfolio. */
+  new_entries: number
+  /** Answers to their requests about this child since they last opened their requests. */
+  new_answers: number
 }
 
 /** One agreed support goal, as the family home shows it. */

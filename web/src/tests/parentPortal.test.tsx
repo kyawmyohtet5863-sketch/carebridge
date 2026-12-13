@@ -21,6 +21,8 @@ const one: Child = {
   new_reports_count: 1,
   next_steps: [],
   goals_to_answer: 0,
+  new_entries: 0,
+  new_answers: 0,
 }
 const summary = { id: 's-1', student_number: 'S-0001', name: 'Demo Student One' }
 

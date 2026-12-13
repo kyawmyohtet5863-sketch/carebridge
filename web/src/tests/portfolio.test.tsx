@@ -42,6 +42,7 @@ const draft: PortfolioEntry = {
 const portfolio = (entries: PortfolioEntry[], sharing: SharingRule = { guardians: true, teachers: true, preselect: 'none' }): StudentPortfolio => ({
   student,
   sharing,
+  seen_as_of: '2026-12-10T09:00:00+00:00',
   circle: [
     { id: 'g-1', name: 'Demo Guardian One', role: 'guardian', detail: 'mother' },
     { id: 't-2', name: 'Demo English Teacher', role: 'teacher', detail: 'English' },

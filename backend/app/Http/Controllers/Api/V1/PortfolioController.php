@@ -12,6 +12,7 @@ use App\Models\PortfolioPolicy;
 use App\Models\Student;
 use App\Models\User;
 use App\Services\PortfolioService;
+use App\Services\SeenMarkers;
 use App\Services\StudentCircle;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -30,6 +31,7 @@ class PortfolioController extends Controller
     public function __construct(
         private readonly PortfolioService $portfolio,
         private readonly StudentCircle $circle,
+        private readonly SeenMarkers $seen,
     ) {}
 
     /** GET /portfolio/students: the students the user may write about. */
@@ -59,6 +61,8 @@ class PortfolioController extends Controller
     {
         $user = $request->user();
         $child = $this->student($request, $student);
+        $asOf = now();
+        $lastSeen = $this->seen->lastSeen($user, SeenMarkers::portfolio($child->public_id));
 
         return response()->json([
             'data' => [
@@ -66,7 +70,14 @@ class PortfolioController extends Controller
                 'circle' => $this->circle->present($child, except: $user),
                 'sharing' => PortfolioPolicy::current()->summary(),
                 'entries' => $this->portfolio->visibleEntries($user, $child)
-                    ->map(fn (PortfolioEntry $entry) => $this->entry($entry, $user))->values(),
+                    ->map(fn (PortfolioEntry $entry) => [
+                        ...$this->entry($entry, $user),
+                        // Shared or changed since this reader last looked; never for the author.
+                        'is_new' => ! $entry->isAuthor($user)
+                            && SeenMarkers::isNew($entry->revised_at?->max($entry->shared_at) ?? $entry->shared_at, $lastSeen),
+                    ])->values(),
+                // Send back to POST /seen once shown.
+                'seen_as_of' => $asOf->toIso8601String(),
             ],
         ]);
     }

@@ -14,6 +14,8 @@ import {
   requestTypes,
 } from '../../types/requests'
 import { RequestStatusBadge } from './RequestStatusBadge'
+import { NewBadge } from '../../components/NewBadge'
+import { useMarkSeen } from '../../hooks/useMarkSeen'
 
 /**
  * /parent/requests: ask the school for a correction or a conversation, and
@@ -27,6 +29,8 @@ export function MyRequestsPage() {
   const { t } = useI18n()
   const [page, setPage] = useState(1)
   const requests = useCollection<MyFamilyRequest>(`/my/requests?page=${page}`)
+  // Newest first, so the first page is where new answers show.
+  useMarkSeen(page === 1 ? { topic: 'requests' } : null, requests.seenAsOf)
   const children = useCollection<Child>('/my/children')
 
   async function handleSent() {
@@ -192,7 +196,10 @@ function RequestCard({ request, reload }: { request: MyFamilyRequest; reload: ()
               ` · ${t('familyRequest.about', { date: formatDate(`${request.related_on}T00:00:00`) })}`}
           </p>
         </div>
-        <RequestStatusBadge status={request.status} />
+        <div className="flex flex-wrap gap-2">
+          {request.is_new && <NewBadge label={t('whatsNew.newAnswer')} />}
+          <RequestStatusBadge status={request.status} />
+        </div>
       </div>
       <p className="whitespace-pre-line text-neutral-900">{request.details}</p>
       {request.status === 'submitted' && <p className="text-neutral-600">{t('myRequests.waiting')}</p>}

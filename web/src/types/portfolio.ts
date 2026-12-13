@@ -42,6 +42,8 @@ export interface PortfolioEntry extends PortfolioContent {
   revision_reason: string | null
   /** Earlier shared versions the reader can open. */
   earlier_versions: number
+  /** In the student's portfolio: shared or changed since the reader last looked. */
+  is_new?: boolean
   shared_at: string | null
   // Only for the author's own entries:
   status?: PortfolioStatus
@@ -59,6 +61,8 @@ export interface StudentPortfolio {
   /** The school's sharing rule. */
   sharing: SharingRule
   entries: PortfolioEntry[]
+  /** Send back to POST /seen once shown (useMarkSeen). */
+  seen_as_of: string
 }
 
 /** GET /portfolio/entries/{id}/revisions: a version a revision replaced. */
