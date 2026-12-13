@@ -69,6 +69,8 @@ npm run dev            # http://localhost:5173
 | `/teacher/results/:sectionId/:subjectId` | Teacher | Enter marks and subject comments for an exam period. `?period=` opens one |
 | `/teacher/sections/:sectionId/reports` | Teacher | Monthly report progress for every student in the section. `?period=` opens one |
 | `/teacher/reports/:id` | Teacher | A report: general comment and submit for approval |
+| `/teacher/students` | Teacher | My students: the students they teach, by section, with how many verified family members each has |
+| `/teacher/students/:id` | Teacher | One student: verified family, teachers, this month's attendance, support goals and growth entries, with links |
 | `/teacher/portfolio` | Teacher | Growth and support: the students they teach, by section |
 | `/teacher/portfolio/:studentId` | Teacher | A student's growth portfolio (see below) |
 | `/teacher/support/:studentId` | Teacher | A student's support goals: propose, record agreement, start, review, complete or continue, revise, close |

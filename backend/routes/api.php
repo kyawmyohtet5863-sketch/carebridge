@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\V1\MyAccountController;
 use App\Http\Controllers\Api\V1\MyAssignmentsController;
 use App\Http\Controllers\Api\V1\MyFamilyRequestController;
 use App\Http\Controllers\Api\V1\MyLinkRequestController;
+use App\Http\Controllers\Api\V1\MyStudentsController;
 use App\Http\Controllers\Api\V1\MyTodayController;
 use App\Http\Controllers\Api\V1\OverviewController;
 use App\Http\Controllers\Api\V1\ParentPortalController;
@@ -205,7 +206,7 @@ Route::prefix('v1')->group(function () {
 
         // Support goals: teachers and guardians in a student's circle
         // (SupportService). Teachers propose and move goals on; guardians agree
-        // or add context. Administrators have no access yet, by design.
+        // or add context. Administrators read goals through support oversight.
         Route::middleware('role:teacher,guardian')->prefix('support')->group(function () {
             Route::get('students/{student}', [SupportGoalController::class, 'index']);
             Route::post('students/{student}/goals', [SupportGoalController::class, 'store']);
@@ -218,6 +219,8 @@ Route::prefix('v1')->group(function () {
         Route::middleware('role:teacher')->prefix('my')->group(function () {
             Route::get('assignments', MyAssignmentsController::class);
             Route::get('today', MyTodayController::class);
+            Route::get('students', [MyStudentsController::class, 'index']);
+            Route::get('students/{student}', [MyStudentsController::class, 'show']);
         });
 
         // Parents and guardians: their own verified children only, published
