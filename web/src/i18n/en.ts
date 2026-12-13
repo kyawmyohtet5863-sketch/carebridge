@@ -131,6 +131,7 @@ export const en = {
   'nav.guardians': 'Parents and guardians',
   'nav.linkRequests': 'Guardian link requests',
   'nav.assignments': 'Teacher assignments',
+  'nav.copyAssignments': 'Copy assignments',
   'nav.subAdmins': 'Sub-admin access',
   'nav.records': 'Records',
   'nav.attendance': 'Attendance',

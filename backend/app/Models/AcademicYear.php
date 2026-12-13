@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\SchoolClock;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -28,6 +29,20 @@ class AcademicYear extends Model
             'ends_on' => 'date',
             'is_current' => 'boolean',
         ];
+    }
+
+    /**
+     * The year in effect: the one the Main Admin marked current, or else the
+     * latest year that has started (school time). Teachers' own lists show
+     * its sections only, as students' current classes follow the same rule
+     * (Student::currentEnrollment).
+     */
+    public static function inEffect(): ?self
+    {
+        return static::where('is_current', true)->first()
+            ?? static::where('starts_on', '<=', app(SchoolClock::class)->today()->toDateString())
+                ->orderByDesc('starts_on')
+                ->first();
     }
 
     /** @return HasMany<Section, $this> */

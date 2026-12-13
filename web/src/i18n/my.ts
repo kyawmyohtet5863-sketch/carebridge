@@ -135,6 +135,7 @@ export const my: Partial<Record<MessageKey, string>> = {
   'nav.guardians': 'မိဘနှင့် အုပ်ထိန်းသူများ',
   'nav.linkRequests': 'အုပ်ထိန်းသူ ချိတ်ဆက်ရန် တောင်းဆိုချက်များ',
   'nav.assignments': 'ဆရာ/ဆရာမ တာဝန်ချထားမှု',
+  'nav.copyAssignments': 'တာဝန်ချထားမှု ကူးယူရန်',
   'nav.subAdmins': 'လက်ထောက် စီမံခန့်ခွဲသူ ခွင့်ပြုချက်',
   'nav.records': 'မှတ်တမ်းများ',
   'nav.attendance': 'ကျောင်းတက်ရောက်မှု',

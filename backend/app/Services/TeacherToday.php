@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\FamilyRequestStatus;
 use App\Enums\ReportStatus;
+use App\Models\AcademicYear;
 use App\Models\AssessmentResult;
 use App\Models\AttendanceRecord;
 use App\Models\ExamPeriod;
@@ -36,6 +37,8 @@ class TeacherToday
         $assignments = TeacherAssignment::query()
             ->where('teacher_id', $teacher->id)
             ->where('is_active', true)
+            // This year's classes only, as in My classes.
+            ->whereHas('section', fn ($q) => $q->where('academic_year_id', AcademicYear::inEffect()?->id))
             ->with('section.schoolClass', 'section.academicYear', 'subject')
             ->get();
         $sections = $assignments->pluck('section')->unique('id')->sortBy(fn (Section $s) => [$s->schoolClass->grade_level, $s->name])->values();

@@ -123,6 +123,7 @@ Four roles ([planning report v1.1](../docs/PANELS_AND_PERMISSIONS_PLAN.md), sect
 | GET, PATCH, DELETE | `/api/v1/guardians/{uuid}` | Main Admin |
 | GET, POST | `/api/v1/teacher-assignments?teacher_id=&section_id=&academic_year_id=` | Administrator |
 | GET, PATCH, DELETE | `/api/v1/teacher-assignments/{id}` | Administrator (PATCH only changes `is_active`) |
+| GET, POST | `/api/v1/assignment-copies?from_section_id=&to_section_id=` | `assignments.manage` for both sections ([AssignmentCopyController](app/Http/Controllers/Api/V1/AssignmentCopyController.php)). GET: the from section's active assignments, each `new`, `exists` (already in the target section, active or not) or `teacher_inactive`. POST `{ from_section_id, to_section_id }`: creates the `new` ones (audited) and returns `created` with the new preview |
 | GET | `/api/v1/audit-log?category=all\|accounts\|families\|school\|reports&page=` | Main Admin, every category; a Sub-admin with `audit.read`, `school` and `reports` only (`403` for another category; `meta.categories` lists what the reader may read). Governance events, newest first, 25 a page: who, what, which record, values before and after. Leaves out portfolio entries, which are private to their author, and attendance, marks, comments, family requests and support goals, which have their own history; and addresses and browsers) |
 | GET, PUT | `/api/v1/school/timezone` | Main Admin (`{ timezone }`; GET lists every timezone with its time now) |
 | GET, PUT | `/api/v1/publication-policy` | Main Admin (`{ allows_own_reports, reason }`: may someone publish a report they prepared themselves? Every change is kept) |
@@ -132,7 +133,7 @@ Four roles ([planning report v1.1](../docs/PANELS_AND_PERMISSIONS_PLAN.md), sect
 | PATCH | `/api/v1/sub-admins/{uuid}` | Main Admin (deactivating signs them out) |
 | GET, POST | `/api/v1/sub-admins/{uuid}/grants` | Main Admin (`{ capability, section_id, expires_at?, reason }`) |
 | POST | `/api/v1/access-grants/{id}/revoke` | Main Admin (`{ reason }`) |
-| GET | `/api/v1/my/assignments` | Teacher (own active assignments, with student counts) |
+| GET | `/api/v1/my/assignments` | Teacher (own active assignments in the year in effect, with student counts. The year in effect is the one marked current, or else the latest year that has started ([AcademicYear::inEffect](app/Models/AcademicYear.php)); Today uses the same sections, so next year's classes appear once that year is made current) |
 | GET | `/api/v1/my/today` | Teacher (unfinished work in their own classes: school days in their correction window with students not marked, students with no mark in their subject for the current exam period (the latest that has started), reports returned for correction, and drafts ready to submit; `day_off` for today. Counts only) |
 | GET | `/api/v1/my/students` | Teacher (the students in the sections they teach now, by section, with how many verified family members each has) |
 | GET | `/api/v1/my/family-requests?status=open\|resolved`, `/api/v1/my/family-requests/{uuid}` | Teacher (requests handed to them for students they still teach; waiting ones oldest first; `404` for any other) |
