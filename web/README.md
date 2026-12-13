@@ -60,7 +60,7 @@ npm run dev            # http://localhost:5173
 | `/admin/settings/publishing` | Main Admin | Publishing rule: whether someone may publish a report they prepared themselves. Not by default; changed with a reason |
 | `/admin/settings/portfolio` | Main Admin | Portfolio sharing: whether growth entries may be shared with the family and with teachers, and who is ticked in advance; changed with a reason, for sharing from now on |
 | `/admin/audit` | Main Admin, or `audit.read` | Change history: who changed accounts and access, guardian links, the school setup and the report workflow, with the values before and after. With `audit.read`: the school setup and reports only |
-| `/admin/academic-years` | Administrator | List, add, and delete academic years |
+| `/admin/academic-years` | Administrator | List, add, and delete academic years; make one current, after a confirmation saying who moves class (students enrolled in it) and who keeps their earlier class |
 | `/admin/classes` | Administrator | List, add, and delete classes |
 | `/admin/sections` | Administrator | List, add, and delete sections |
 | `/admin/subjects` | Administrator | List, add, and delete subjects |

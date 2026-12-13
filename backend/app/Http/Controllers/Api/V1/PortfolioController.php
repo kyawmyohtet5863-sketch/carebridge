@@ -36,15 +36,15 @@ class PortfolioController extends Controller
     public function students(Request $request): JsonResponse
     {
         $students = $this->circle->studentsFor($request->user())
-            ->with('latestEnrollment.section.schoolClass', 'latestEnrollment.section.academicYear')
+            ->with('currentEnrollment.section.schoolClass', 'currentEnrollment.section.academicYear')
             ->orderBy('name')
             ->get();
 
         return response()->json([
             'data' => $students->map(fn (Student $student) => [
                 ...$this->studentSummary($student),
-                'section' => $student->latestEnrollment?->section
-                    ? new SectionResource($student->latestEnrollment->section)
+                'section' => $student->currentEnrollment?->section
+                    ? new SectionResource($student->currentEnrollment->section)
                     : null,
             ])->values(),
         ]);

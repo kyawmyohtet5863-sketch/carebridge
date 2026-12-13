@@ -25,7 +25,7 @@ class LinkRequestController extends Controller
 {
     private const RELATIONS = [
         'guardian.user', 'decider',
-        'student.latestEnrollment.section.schoolClass', 'student.latestEnrollment.section.academicYear',
+        'student.currentEnrollment.section.schoolClass', 'student.currentEnrollment.section.academicYear',
     ];
 
     public function __construct(private readonly GuardianLinkService $links) {}
@@ -71,7 +71,7 @@ class LinkRequestController extends Controller
         $data = $request->validate(['student_number' => ['required', 'string', 'max:50']]);
 
         $student = Student::query()
-            ->with('latestEnrollment.section.schoolClass', 'latestEnrollment.section.academicYear')
+            ->with('currentEnrollment.section.schoolClass', 'currentEnrollment.section.academicYear')
             ->whereRaw('UPPER(student_number) = ?', [mb_strtoupper(trim($data['student_number']))])
             ->first();
         if (! $student || ! $this->links->canVerify($request->user(), $student)) {
@@ -83,7 +83,7 @@ class LinkRequestController extends Controller
             'student_number' => $student->student_number,
             'name' => $student->name,
             'date_of_birth' => $student->date_of_birth?->toDateString(),
-            'section' => $student->latestEnrollment ? new SectionResource($student->latestEnrollment->section) : null,
+            'section' => $student->currentEnrollment ? new SectionResource($student->currentEnrollment->section) : null,
         ]]);
     }
 

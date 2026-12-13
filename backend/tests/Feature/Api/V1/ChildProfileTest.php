@@ -64,7 +64,7 @@ class ChildProfileTest extends TestCase
 
     public function test_classes_are_listed_newest_year_first(): void
     {
-        $current = $this->studentOne->latestEnrollment->section;
+        $current = $this->studentOne->currentEnrollment->section;
         $past = AcademicYear::create(['name' => '2025-2026', 'starts_on' => '2025-06-01', 'ends_on' => '2026-03-31']);
         $pastSection = Section::create(['class_id' => $current->class_id, 'academic_year_id' => $past->id, 'name' => 'B']);
         Enrollment::create(['student_id' => $this->studentOne->id, 'section_id' => $pastSection->id, 'academic_year_id' => $past->id]);

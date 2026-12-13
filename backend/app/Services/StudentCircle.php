@@ -35,7 +35,7 @@ class StudentCircle
 
         return match ($user->role) {
             UserRole::Guardian => $query->whereHas('guardians', fn ($q) => $q->where('guardians.user_id', $user->id)),
-            UserRole::Teacher => $query->whereHas('latestEnrollment', fn ($q) => $q->whereIn(
+            UserRole::Teacher => $query->whereHas('currentEnrollment', fn ($q) => $q->whereIn(
                 'enrollments.section_id',
                 $this->teacherSections($user),
             )),
@@ -65,7 +65,7 @@ class StudentCircle
                 'detail' => (string) $guardian->pivot->relationship,
             ]);
 
-        $sectionId = $student->latestEnrollment?->section_id;
+        $sectionId = $student->currentEnrollment?->section_id;
         $teachers = $sectionId === null ? collect() : TeacherAssignment::query()
             ->where('section_id', $sectionId)
             ->where('is_active', true)

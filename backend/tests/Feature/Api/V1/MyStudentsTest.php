@@ -50,9 +50,9 @@ class MyStudentsTest extends TestCase
 
     public function test_a_student_shows_family_teachers_and_this_month(): void
     {
-        AttendanceRecord::forceCreate(['student_id' => $this->studentOne->id, 'section_id' => $this->studentOne->latestEnrollment->section_id, 'attendance_date' => '2026-12-02', 'status' => 'absent', 'recorded_by' => $this->mathTeacher->id]);
-        AttendanceRecord::forceCreate(['student_id' => $this->studentOne->id, 'section_id' => $this->studentOne->latestEnrollment->section_id, 'attendance_date' => '2026-12-03', 'status' => 'present', 'recorded_by' => $this->mathTeacher->id]);
-        AttendanceRecord::forceCreate(['student_id' => $this->studentOne->id, 'section_id' => $this->studentOne->latestEnrollment->section_id, 'attendance_date' => '2026-11-28', 'status' => 'late', 'recorded_by' => $this->mathTeacher->id]);
+        AttendanceRecord::forceCreate(['student_id' => $this->studentOne->id, 'section_id' => $this->studentOne->currentEnrollment->section_id, 'attendance_date' => '2026-12-02', 'status' => 'absent', 'recorded_by' => $this->mathTeacher->id]);
+        AttendanceRecord::forceCreate(['student_id' => $this->studentOne->id, 'section_id' => $this->studentOne->currentEnrollment->section_id, 'attendance_date' => '2026-12-03', 'status' => 'present', 'recorded_by' => $this->mathTeacher->id]);
+        AttendanceRecord::forceCreate(['student_id' => $this->studentOne->id, 'section_id' => $this->studentOne->currentEnrollment->section_id, 'attendance_date' => '2026-11-28', 'status' => 'late', 'recorded_by' => $this->mathTeacher->id]);
         foreach ([['proposed', '2026-12-20'], ['active', '2026-12-05'], ['completed', '2026-11-01']] as [$status, $date]) {
             SupportGoal::forceCreate(['student_id' => $this->studentOne->id, 'proposed_by' => $this->mathTeacher->id, 'responsible_user_id' => $this->mathTeacher->id,
                 'title' => "Goal {$status}", 'action' => 'One step.', 'follow_up_on' => $date, 'status' => $status, 'revision' => 1]);

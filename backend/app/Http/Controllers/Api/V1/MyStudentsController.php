@@ -28,7 +28,7 @@ use Illuminate\Http\Request;
  */
 class MyStudentsController extends Controller
 {
-    private const SECTION = ['latestEnrollment.section.schoolClass', 'latestEnrollment.section.academicYear'];
+    private const SECTION = ['currentEnrollment.section.schoolClass', 'currentEnrollment.section.academicYear'];
 
     public function __construct(
         private readonly StudentCircle $circle,
@@ -44,7 +44,7 @@ class MyStudentsController extends Controller
             ->withCount(['guardians as family_count' => fn ($q) => $q->whereHas('user', fn ($u) => $u->where('is_active', true))])
             ->orderBy('name')
             ->get()
-            ->sortBy(fn (Student $s) => [$s->latestEnrollment?->section?->schoolClass?->grade_level ?? 0, $s->latestEnrollment?->section?->name ?? '', $s->name])
+            ->sortBy(fn (Student $s) => [$s->currentEnrollment?->section?->schoolClass?->grade_level ?? 0, $s->currentEnrollment?->section?->name ?? '', $s->name])
             ->values();
 
         return response()->json([
@@ -63,7 +63,7 @@ class MyStudentsController extends Controller
         if (! $child || ! $this->circle->contains($user, $child)) {
             abort(404, 'Student not found.');
         }
-        $sectionId = $child->latestEnrollment?->section_id;
+        $sectionId = $child->currentEnrollment?->section_id;
         $today = $this->attendance->today();
         $from = $today->startOfMonth();
         $members = $this->circle->members($child);
@@ -123,7 +123,7 @@ class MyStudentsController extends Controller
     /** @return array<string, mixed> */
     private function summary(Student $student): array
     {
-        $section = $student->latestEnrollment?->section;
+        $section = $student->currentEnrollment?->section;
 
         return [
             'id' => $student->public_id,

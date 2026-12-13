@@ -26,7 +26,7 @@ class FamilyRequestResource extends MyFamilyRequestResource
      */
     public function toArray(Request $request): array
     {
-        $section = $this->student->latestEnrollment?->section;
+        $section = $this->student->currentEnrollment?->section;
 
         return [
             ...parent::toArray($request),

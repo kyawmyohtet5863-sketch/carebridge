@@ -277,7 +277,7 @@ class GuardianLinkWorkflowTest extends TestCase
         $exams = User::factory()->subAdmin()->create();
         AccessGrant::create([
             'user_id' => $exams->id, 'capability' => Capability::StudentsManage,
-            'section_id' => $this->student('S-0002')->latestEnrollment->section_id,
+            'section_id' => $this->student('S-0002')->currentEnrollment->section_id,
             'reason' => 'Test', 'granted_by' => $this->mainAdmin->id,
         ]);
         $this->actingAs($exams)->getJson('/api/v1/link-requests')->assertForbidden();
