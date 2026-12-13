@@ -20,6 +20,8 @@ class ExamPeriodResource extends JsonResource
             'starts_on' => $this->starts_on->toDateString(),
             'ends_on' => $this->ends_on->toDateString(),
             'max_mark' => (float) $this->max_mark,
+            // The school's grades for this period, highest first; empty when it uses marks only.
+            'grade_bands' => $this->grade_bands ?? [],
             'academic_year' => new AcademicYearResource($this->whenLoaded('academicYear')),
         ];
     }

@@ -6,7 +6,16 @@ export interface ExamPeriod {
   starts_on: string
   ends_on: string
   max_mark: number
+  /** The school's grades for this period, highest first; empty when it uses marks only. */
+  grade_bands: GradeBand[]
   academic_year?: AcademicYear
+}
+
+/** One of a school's grades: given from `min_percent` of the maximum mark. */
+export interface GradeBand {
+  grade: string
+  min_percent: number
+  meaning: string | null
 }
 
 export type ReportStatus = 'draft' | 'submitted' | 'returned' | 'published' | 'archived'
@@ -69,6 +78,8 @@ export interface ReportSubjectRow {
   mark: number | null
   not_assessed: boolean
   max_mark: number
+  /** From the period's grade bands; null without bands, mark, or when not assessed. */
+  grade: string | null
   entered_by: string | null
   comment: string | null
   comment_by: string | null

@@ -38,6 +38,7 @@ import { PublishingSettingsPage } from '../features/settings/PublishingSettingsP
 import { TimezoneSettingsPage } from '../features/settings/TimezoneSettingsPage'
 import { AdminReportsPage } from '../features/results/AdminReportsPage'
 import { ExamPeriodsPage } from '../features/results/ExamPeriodsPage'
+import { GradeBandsPage } from '../features/results/GradeBandsPage'
 import { ReportDetailPage } from '../features/results/ReportDetailPage'
 import { TeacherMarksPage } from '../features/results/TeacherMarksPage'
 import { TeacherReportsPage } from '../features/results/TeacherReportsPage'
@@ -192,6 +193,14 @@ export function AppRoutes() {
             element={
               <RequireAccess allow={(a) => a.can('settings.academic')}>
                 <SchoolCalendarPage />
+              </RequireAccess>
+            }
+          />
+          <Route
+            path="exam-periods/:periodId/grades"
+            element={
+              <RequireAccess allow={(a) => a.can('settings.academic')}>
+                <GradeBandsPage />
               </RequireAccess>
             }
           />

@@ -94,6 +94,8 @@ Route::prefix('v1')->group(function () {
                 Route::apiResource('sections', SectionController::class)->only(['store', 'update', 'destroy']);
                 Route::apiResource('subjects', SubjectController::class)->only(['store', 'update', 'destroy']);
                 Route::apiResource('exam-periods', ExamPeriodController::class)->only(['store', 'update', 'destroy']);
+                Route::get('exam-periods/{exam_period}/grade-bands', [ExamPeriodController::class, 'gradeBands']);
+                Route::put('exam-periods/{exam_period}/grade-bands', [ExamPeriodController::class, 'updateGradeBands']);
             });
 
             // Students (students.manage, per section)
