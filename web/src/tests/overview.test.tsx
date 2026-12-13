@@ -17,6 +17,7 @@ const periods = [
 const busy: Overview = {
   link_requests: { waiting: 2, oldest_at: '2026-12-04T09:00:00+00:00' },
   family_requests: { new: 1, mine: 3, oldest_at: '2026-12-06T09:00:00+00:00' },
+  support: { past_follow_up: 2, earliest_follow_up_on: '2026-12-03' },
   reports: [{ section: section7A, exam_period: { id: 1, name: 'November 2026' }, submitted: 5, oldest_at: '2026-12-02T09:00:00+00:00' }],
 }
 
@@ -36,13 +37,15 @@ describe('administration overview', () => {
     const items = within(await screen.findByRole('list', { name: 'Waiting for you' })).getAllByRole('listitem')
     expect(items.map((item) => item.textContent)).toEqual([
       expect.stringContaining('5 reports submitted for Grade 7 A (2026-2027), November 2026.Waiting since December 2'),
+      expect.stringContaining('2 support goals are past their follow-up date.Waiting since December 3'),
       expect.stringContaining('2 families are waiting for you to confirm a guardian link.Waiting since December 4'),
       expect.stringContaining(
         '1 new family request that nobody has taken yet. 3 family requests you are handling.Waiting since December 6',
       ),
     ])
-    expect(within(items[1]).getByRole('link', { name: 'Review requests' })).toHaveAttribute('href', '/admin/link-requests')
-    expect(within(items[2]).getByRole('link', { name: 'Open requests' })).toHaveAttribute('href', '/admin/family-requests')
+    expect(within(items[1]).getByRole('link', { name: 'See support goals' })).toHaveAttribute('href', '/admin/support')
+    expect(within(items[2]).getByRole('link', { name: 'Review requests' })).toHaveAttribute('href', '/admin/link-requests')
+    expect(within(items[3]).getByRole('link', { name: 'Open requests' })).toHaveAttribute('href', '/admin/family-requests')
 
     await user.click(within(items[0]).getByRole('link', { name: 'Review reports' }))
     expect(await screen.findByLabelText('Section')).toHaveValue('1')
@@ -53,7 +56,7 @@ describe('administration overview', () => {
     mockApi({
       ...signInAs(subAdminUser({ 'branding.edit': 'school' })),
       'GET /overview': () =>
-        json(200, { data: { link_requests: null, family_requests: { new: 0, mine: 0, oldest_at: null }, reports: [] } }),
+        json(200, { data: { link_requests: null, family_requests: { new: 0, mine: 0, oldest_at: null }, support: { past_follow_up: 0, earliest_follow_up_on: null }, reports: [] } }),
     })
     renderAt('/admin')
 

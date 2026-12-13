@@ -22,6 +22,7 @@ enum Capability: string
     case ReportsPublish = 'reports.publish';
     case ReportsExport = 'reports.export';
     case RequestsManage = 'requests.manage';
+    case SupportManage = 'support.manage';
     case SettingsLanguage = 'settings.language';
     case BrandingEdit = 'branding.edit';
     case BrandingPublish = 'branding.publish';
@@ -40,6 +41,7 @@ enum Capability: string
             self::ReportsPublish => 'Publish reports',
             self::ReportsExport => 'Download report PDFs',
             self::RequestsManage => 'Handle family requests',
+            self::SupportManage => 'See support goals',
             self::SettingsLanguage => 'Change the school language',
             self::BrandingEdit => 'Edit the branding draft',
             self::BrandingPublish => 'Publish branding',
@@ -60,6 +62,7 @@ enum Capability: string
             self::ReportsPublish => 'Make submitted reports visible to families.',
             self::ReportsExport => 'Save published reports as files. Only for reports this person may already read, so give review, publish or marks access too.',
             self::RequestsManage => 'Read and answer correction and conversation requests from families.',
+            self::SupportManage => 'Read support goals and their timelines, and see which follow-ups are overdue. Read only: teachers and families agree and run the goals.',
             self::SettingsLanguage => 'The default display language (English or Myanmar) for accounts that have not chosen their own.',
             self::BrandingEdit => 'Prepare the school name, logo and colours. Nobody else sees them until they are published.',
             self::BrandingPublish => 'Show the prepared name, logo and colours to everyone, on every screen and report PDF.',

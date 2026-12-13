@@ -324,6 +324,7 @@ export const my: Partial<Record<MessageKey, string>> = {
   'support.proposedBy': '{name} အဆိုပြုသည်',
   'support.version': 'မူ {revision}',
   'support.followUpDue': 'ပြန်လည်စစ်ဆေးရန် အချိန်ရောက်ပြီ',
+  'support.pastFollowUp': 'ပြန်လည်စစ်ဆေးရမည့် ရက် ကျော်လွန်ပြီ',
   'support.timeline': 'မှတ်တမ်း ({count})',
   'support.status.proposed': 'သဘောတူညီချက် စောင့်နေသည်',
   'support.status.agreed': 'သဘောတူပြီး',

@@ -108,6 +108,20 @@ function tasksFrom(overview: Overview, t: Translate): Task[] {
       action: t('overview.openRequests'),
     })
   }
+  const support = overview.support
+  if (support && support.past_follow_up > 0) {
+    tasks.push({
+      key: 'support',
+      text:
+        support.past_follow_up === 1
+          ? t('overview.support.one')
+          : t('overview.support.other', { count: support.past_follow_up }),
+      // A school day, not a moment: no offset, so it is shown as that day.
+      oldestAt: support.earliest_follow_up_on && `${support.earliest_follow_up_on}T00:00:00`,
+      to: '/admin/support',
+      action: t('overview.openSupport'),
+    })
+  }
   for (const row of overview.reports ?? []) {
     const vars = { count: row.submitted, section: sectionLabel(row.section), period: row.exam_period.name }
     tasks.push({

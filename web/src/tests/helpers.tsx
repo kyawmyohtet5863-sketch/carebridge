@@ -27,6 +27,7 @@ export const adminUser: User = {
     'reports.publish': 'school',
     'reports.export': 'school',
     'requests.manage': 'school',
+    'support.manage': 'school',
     'settings.language': 'school',
     'branding.edit': 'school',
     'branding.publish': 'school',
@@ -65,7 +66,7 @@ const defaults = (): Record<string, Handler> => ({
   // The teacher's Today list: a school day with nothing waiting.
   'GET /my/today': () => json(200, { data: { date: '2026-11-10', day_off: null, attendance: [], marks: [], reports: [] } }),
   // The Administration overview: nothing waiting.
-  'GET /overview': () => json(200, { data: { link_requests: null, family_requests: null, reports: null } }),
+  'GET /overview': () => json(200, { data: { link_requests: null, family_requests: null, support: null, reports: null } }),
 })
 
 /** GET /school answering with this default language. */

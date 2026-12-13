@@ -58,6 +58,7 @@ Four roles ([planning report v1.1](../docs/PANELS_AND_PERMISSIONS_PLAN.md), sect
 | `reports.publish` | Section or school | Reading reports; publishing them |
 | `reports.export` | Section or school | Downloading PDFs of published reports they may already read (gives no access by itself) |
 | `requests.manage` | Section or school | Reading and answering family requests |
+| `support.manage` | Section or school | Reading support goals and their timelines (support oversight, read only) |
 | `settings.language` | Whole school only | Changing the school's default language |
 | `branding.edit` | Whole school only | Editing the branding draft: name, logo, colours |
 | `branding.publish` | Whole school only | Publishing the branding draft |
@@ -88,7 +89,7 @@ Four roles ([planning report v1.1](../docs/PANELS_AND_PERMISSIONS_PLAN.md), sect
 | POST, DELETE | `/api/v1/branding/draft/logo` | `branding.edit` (POST is multipart: `revision`, `logo`; 20 per minute) |
 | POST | `/api/v1/branding/draft/restore` | `branding.edit` (`{ revision, version }`; version 0 is the CareBridge default) |
 | POST | `/api/v1/branding/publish` | `branding.publish` (`{ revision }`) |
-| GET | `/api/v1/overview` | Administrator (what is waiting for them, within their own access: pending guardian links, new and own family requests, submitted reports per section and period; counts and the oldest waiting time only, and null for what they cannot handle) |
+| GET | `/api/v1/overview` | Administrator (what is waiting for them, within their own access: pending guardian links, new and own family requests, support goals past their follow-up date (with the earliest date), submitted reports per section and period; counts and the oldest waiting time only, and null for what they cannot handle) |
 | GET | `/api/v1/calendar` | Administrator (`weekly_days_off` as ISO weekdays, 1 = Monday, and `closures`) |
 | PUT | `/api/v1/calendar/weekly-days-off` | `settings.academic` (`{ days }`; at least one school day a week) |
 | POST | `/api/v1/calendar/closures` | `settings.academic` (`{ name, starts_on, ends_on }`; one year at most, no overlap) |
@@ -169,6 +170,8 @@ Four roles ([planning report v1.1](../docs/PANELS_AND_PERMISSIONS_PLAN.md), sect
 | POST | `/api/v1/support/goals/{uuid}/agree` | Guardian in the circle (`{ revision, note? }`), or teacher recording an agreement given in person (`note` required) |
 | POST | `/api/v1/support/goals/{uuid}/comment` | Anyone in the circle (`{ body }`) |
 | POST | `/api/v1/support/goals/{uuid}/start`, `.../review`, `.../continue`, `.../complete`, `.../revise`, `.../close` | Teacher in the circle (see below) |
+| GET | `/api/v1/support-goals?show=past_follow_up\|open\|finished&section_id=&page=` | Administrator with `support.manage` (read only, 25 a page; past follow-up and open: earliest follow-up date first; finished: most recently finished first) |
+| GET | `/api/v1/support-goals/{uuid}` | Administrator with `support.manage` (the goal with its timeline and the student's circle; every `can` is false) |
 
 Rules:
 
@@ -249,6 +252,7 @@ Support goals ([SupportService](app/Services/SupportService.php), planning repor
 - Revise (any open goal): change any part of the plan with a `reason`. The goal goes back to `proposed` with the next `revision`, so the family agrees to the new version; the event keeps what it replaced. A revision that changes nothing gives `422` `support_revision_unchanged`.
 - Close (any open goal) needs a `reason`. Screens present it as a change of direction, never as failure.
 - A step that no longer fits the goal's status (someone else moved it on) gives `409`. Every step is an event in `support_goal_events` (only ever added) and is audited as `support_goal.<step>`.
+- Support oversight: administrators with `support.manage` for the student's current section read goals, read only; they are not in the circle and cannot agree, comment or take any step. A goal outside their sections is a `404`. "Past follow-up" means agreed, active or reviewed, with a follow-up date before today (school time).
 
 Family requests ([FamilyRequestService](app/Services/FamilyRequestService.php), planning report v1.1, section 5):
 

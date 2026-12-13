@@ -21,6 +21,8 @@ import { PublishedReportPage } from '../features/parent-reports/PublishedReportP
 import { PortfolioStudentsPage } from '../features/portfolio/PortfolioStudentsPage'
 import { StudentPortfolioPage } from '../features/portfolio/StudentPortfolioPage'
 import { SupportGoalsPage } from '../features/support/SupportGoalsPage'
+import { SupportOversightGoalPage } from '../features/support/SupportOversightGoalPage'
+import { SupportOversightPage } from '../features/support/SupportOversightPage'
 import { FamilyRequestDetailPage } from '../features/family-requests/FamilyRequestDetailPage'
 import { FamilyRequestsPage } from '../features/family-requests/FamilyRequestsPage'
 import { MyRequestsPage } from '../features/family-requests/MyRequestsPage'
@@ -169,6 +171,22 @@ export function AppRoutes() {
             element={
               <RequireAccess allow={(a) => a.canAnywhere('requests.manage')}>
                 <FamilyRequestDetailPage />
+              </RequireAccess>
+            }
+          />
+          <Route
+            path="support"
+            element={
+              <RequireAccess allow={(a) => a.canAnywhere('support.manage')}>
+                <SupportOversightPage />
+              </RequireAccess>
+            }
+          />
+          <Route
+            path="support/:goalId"
+            element={
+              <RequireAccess allow={(a) => a.canAnywhere('support.manage')}>
+                <SupportOversightGoalPage />
               </RequireAccess>
             }
           />

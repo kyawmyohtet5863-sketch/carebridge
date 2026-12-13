@@ -30,6 +30,7 @@ const proposed: SupportGoal = {
   responsible: mother,
   follow_up_on: '2026-12-19',
   follow_up_due: false,
+  past_follow_up: false,
   status: 'proposed',
   revision: 1,
   proposed_by: mathTeacher,

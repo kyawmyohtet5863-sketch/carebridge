@@ -320,6 +320,7 @@ export const en = {
   'support.proposedBy': 'Proposed by {name}',
   'support.version': 'Version {revision}',
   'support.followUpDue': 'Follow-up due',
+  'support.pastFollowUp': 'Follow-up date passed',
   'support.timeline': 'History ({count})',
   'support.status.proposed': 'Waiting for agreement',
   'support.status.agreed': 'Agreed',

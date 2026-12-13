@@ -9,6 +9,7 @@ import type { CircleMember } from '../../types/portfolio'
 import type { StudentSupport, SupportEvent, SupportGoal, SupportStep } from '../../types/support'
 import { useAuth } from '../auth/AuthContext'
 import { GoalForm } from './GoalForm'
+import { GoalStatusBadge } from './GoalStatusBadge'
 
 interface SupportGoalsPageProps {
   backTo: string
@@ -89,15 +90,6 @@ export function SupportGoalsPage({ backTo, backLabel }: SupportGoalsPageProps) {
   )
 }
 
-const statusStyle: Record<SupportGoal['status'], string> = {
-  proposed: 'bg-accent-50 text-accent-900',
-  agreed: 'bg-primary-50 text-primary-800',
-  active: 'bg-primary-50 text-primary-800',
-  reviewed: 'bg-primary-50 text-primary-800',
-  completed: 'bg-neutral-100 text-neutral-700',
-  closed: 'bg-neutral-100 text-neutral-700',
-}
-
 type Mode = SupportStep | 'view'
 
 interface GoalCardProps {
@@ -108,7 +100,8 @@ interface GoalCardProps {
   reload: () => Promise<void>
 }
 
-function GoalCard({ goal, circle, studentId, studentName, reload }: GoalCardProps) {
+/** One goal with its timeline. With every `can` false (support oversight) it is read only. */
+export function GoalCard({ goal, circle, studentId, studentName, reload }: GoalCardProps) {
   const { t, formatDate } = useI18n()
   const { user } = useAuth()
   const action = useApiAction()
@@ -165,9 +158,7 @@ function GoalCard({ goal, circle, studentId, studentName, reload }: GoalCardProp
             {goal.revision > 1 && ` · ${t('support.version', { revision: goal.revision })}`}
           </p>
         </div>
-        <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${statusStyle[goal.status]}`}>
-          {t(`support.status.${goal.status}`)}
-        </span>
+        <GoalStatusBadge status={goal.status} />
       </div>
 
       <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
@@ -189,9 +180,9 @@ function GoalCard({ goal, circle, studentId, studentName, reload }: GoalCardProp
           <dt className="font-medium text-neutral-700">{t('support.field.followUp')}</dt>
           <dd className="text-neutral-900">
             {day(goal.follow_up_on)}
-            {goal.follow_up_due && (
+            {(goal.follow_up_due || goal.past_follow_up) && (
               <span className="ml-2 rounded-full bg-warning-50 px-2 py-0.5 text-xs font-medium text-warning-800">
-                {t('support.followUpDue')}
+                {t(goal.past_follow_up ? 'support.pastFollowUp' : 'support.followUpDue')}
               </span>
             )}
           </dd>

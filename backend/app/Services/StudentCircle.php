@@ -18,7 +18,8 @@ use Illuminate\Support\Collection;
  *
  * Membership is worked out on every request, so a revoked guardian link or an
  * ended assignment takes effect at once. Administrators are never members:
- * their oversight of growth and support is not designed yet.
+ * support oversight is read only (SupportOversight), and growth portfolio
+ * oversight is not designed yet.
  */
 class StudentCircle
 {

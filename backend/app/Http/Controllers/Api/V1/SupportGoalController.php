@@ -5,10 +5,10 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Models\Student;
 use App\Models\SupportGoal;
-use App\Models\SupportGoalEvent;
 use App\Models\User;
 use App\Services\AttendanceService;
 use App\Services\StudentCircle;
+use App\Services\SupportGoalView;
 use App\Services\SupportService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -24,6 +24,7 @@ class SupportGoalController extends Controller
         private readonly SupportService $support,
         private readonly StudentCircle $circle,
         private readonly AttendanceService $attendance, // the school's "today"
+        private readonly SupportGoalView $view,
     ) {}
 
     /** GET /support/students/{student}: the student's goals and who can be responsible. */
@@ -175,31 +176,6 @@ class SupportGoalController extends Controller
     /** @return array<string, mixed> */
     private function goal(SupportGoal $goal, User $user): array
     {
-        $goal->loadMissing('proposer', 'responsible', 'events.user');
-        $person = fn (?User $u) => $u ? ['id' => $u->public_id, 'name' => $u->name, 'role' => $u->role->value] : null;
-
-        return [
-            'id' => $goal->public_id,
-            'title' => $goal->title,
-            'student_preference' => $goal->student_preference,
-            'action' => $goal->action,
-            'responsible' => $person($goal->responsible),
-            'follow_up_on' => $goal->follow_up_on->toDateString(),
-            // An active goal past its follow-up date is waiting for a review.
-            'follow_up_due' => $goal->status->value === 'active' && $goal->follow_up_on->toDateString() <= $this->attendance->today()->toDateString(),
-            'status' => $goal->status->value,
-            'revision' => $goal->revision,
-            'proposed_by' => $person($goal->proposer),
-            'created_at' => $goal->created_at->toIso8601String(),
-            'can' => $this->support->abilities($user, $goal),
-            'events' => $goal->events->map(fn (SupportGoalEvent $e) => [
-                'type' => $e->type,
-                'by' => $person($e->user),
-                'at' => $e->created_at->toIso8601String(),
-                'body' => $e->body,
-                'details' => $e->details,
-                'revision' => $e->revision,
-            ])->values(),
-        ];
+        return $this->view->present($goal, $user);
     }
 }
