@@ -43,6 +43,7 @@ const portfolio = (entries: PortfolioEntry[], sharing: SharingRule = { guardians
   student,
   sharing,
   seen_as_of: '2026-12-10T09:00:00+00:00',
+  school_year: { name: '2026-2027', starts_on: '2026-06-01', ends_on: '2027-03-31' },
   circle: [
     { id: 'g-1', name: 'Demo Guardian One', role: 'guardian', detail: 'mother' },
     { id: 't-2', name: 'Demo English Teacher', role: 'teacher', detail: 'English' },

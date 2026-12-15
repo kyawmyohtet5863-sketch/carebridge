@@ -62,6 +62,8 @@ export interface StudentPortfolio {
   circle: CircleMember[]
   /** The school's sharing rule. */
   sharing: SharingRule
+  /** The school year in effect. */
+  school_year: { name: string; starts_on: string; ends_on: string } | null
   entries: PortfolioEntry[]
   /** Send back to POST /seen once shown (useMarkSeen). */
   seen_as_of: string

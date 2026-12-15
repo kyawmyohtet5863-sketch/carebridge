@@ -166,6 +166,8 @@ describe('parent portal', () => {
           published_at: published.published_at,
           received_at: null,
           archived: false,
+          academic_year: '2026-2027',
+          subjects: [],
         },
       ],
     }
@@ -193,7 +195,7 @@ describe('parent portal', () => {
     const reports: ChildReports = {
       student: summary,
       reports: [
-        { id: 'r-1', exam_period: published.exam_period, revision: 1, published_at: published.published_at, received_at: null, archived: true },
+        { id: 'r-1', exam_period: published.exam_period, revision: 1, published_at: published.published_at, received_at: null, archived: true, academic_year: '2026-2027', subjects: [] },
       ],
     }
     parentApi({

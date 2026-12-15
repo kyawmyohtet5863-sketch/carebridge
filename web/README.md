@@ -86,12 +86,12 @@ npm run dev            # http://localhost:5173
 | `/parent` | Parent / guardian | My children: verified children with their class and report count, agreed next steps, a note when a support goal waits for the parent's answer, links to new growth entries and new answers to their requests, and a "Check details" link to the child's details. The portfolio and requests pages mark what is new and report the list as seen once shown |
 | `/parent/add-child` | Parent / guardian | Ask the school to link a child; see and withdraw requests |
 | `/parent/requests` | Parent / guardian | Ask for a correction or a conversation, read answers, withdraw. `?child=&topic=&about=` fills in the form (linked from attendance and reports) |
-| `/parent/children/:id/reports` | Parent / guardian | Published reports, newest first |
+| `/parent/children/:id/reports` | Parent / guardian | Published reports, newest first. Below them the child's own marks by month, one line per subject and school year, also as a table |
 | `/parent/children/:id/reports/:reportId` | Parent / guardian | A published report, printable; a corrected one says why and links to the earlier version (`?revision=`). Below it, the guardian confirms receiving it (not agreeing with it) |
 | `/parent/children/:id/timetable` | Parent / guardian | The child's class's lessons this week or next week (`?week=next`), day by day, with cover teachers and cancelled lessons; read only |
 | `/parent/children/:id/attendance` | Parent / guardian | Attendance for one month at a time |
 | `/parent/children/:id/profile` | Parent / guardian | What the school records about the child, their own link, and teachers this year. Each detail links to a correction request with the form filled in; open corrections are shown at the top |
-| `/parent/children/:id/portfolio` | Parent / guardian | A child's growth portfolio: entries shared with them, and their own drafts |
+| `/parent/children/:id/portfolio` | Parent / guardian | A child's growth portfolio, month by month: entries shared with them, and their own drafts. Plain counts of activities, interests and achievements; never a score or a graph |
 | `/parent/children/:id/support` | Parent / guardian | A child's support goals: agree, or comment to add context or disagree |
 
 The growth portfolio page is the same for teachers and families. New entries are private drafts; the author can change, share (choosing people from the student's verified guardians and current teachers, after confirming the student agreed), change who can see, withdraw, or delete a draft that was never shared. Changing a shared entry asks for a reason its readers will see; anyone who can read a revised entry can open its earlier versions, each with its reason. Readers see entries shared with them, read-only.

@@ -44,6 +44,14 @@ export interface ChildSummary {
   name: string
 }
 
+export interface ReportMark {
+  code: string
+  name: string
+  mark: number | null
+  not_assessed: boolean
+  max_mark: number
+}
+
 /** GET /my/children/{id}/reports */
 export interface ChildReports {
   student: ChildSummary
@@ -56,6 +64,9 @@ export interface ChildReports {
     received_at: string | null
     /** From an earlier school year. */
     archived: boolean
+    academic_year: string
+    /** The marks as published in the latest version. */
+    subjects: ReportMark[]
   }[]
 }
 
