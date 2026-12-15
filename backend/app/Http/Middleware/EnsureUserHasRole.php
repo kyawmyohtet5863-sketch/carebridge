@@ -8,7 +8,7 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Route middleware: `role:admin` or `role:admin,teacher`.
+ * Route middleware: `role:main_admin` or `role:main_admin,sub_admin,teacher`.
  * Must run after `auth:sanctum`, so the user is already known.
  */
 class EnsureUserHasRole

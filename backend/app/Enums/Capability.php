@@ -1,0 +1,54 @@
+<?php
+
+namespace App\Enums;
+
+/**
+ * What a Main Admin can grant to a Sub-admin (planning report v1.1, section 4).
+ * A Main Admin implicitly holds every capability for the whole school.
+ *
+ * Deliberately not grantable: account management, guardian link verification
+ * (until the verified link-request workflow exists), and `access.delegate`.
+ * A Sub-admin can never grant anything, to themselves or to anyone else.
+ */
+enum Capability: string
+{
+    case SettingsAcademic = 'settings.academic';
+    case StudentsManage = 'students.manage';
+    case AssignmentsManage = 'assignments.manage';
+    case AttendanceCorrect = 'attendance.correct';
+    case AssessmentsEdit = 'assessments.edit';
+    case ReportsReview = 'reports.review';
+    case ReportsPublish = 'reports.publish';
+
+    public function label(): string
+    {
+        return match ($this) {
+            self::SettingsAcademic => 'Change school structure',
+            self::StudentsManage => 'Manage students and enrollment',
+            self::AssignmentsManage => 'Assign teachers',
+            self::AttendanceCorrect => 'View and correct attendance',
+            self::AssessmentsEdit => 'Enter and correct marks',
+            self::ReportsReview => 'Review reports and return them',
+            self::ReportsPublish => 'Publish reports',
+        };
+    }
+
+    public function description(): string
+    {
+        return match ($this) {
+            self::SettingsAcademic => 'Academic years, classes, sections, subjects, and exam periods.',
+            self::StudentsManage => 'Add, edit, deactivate, and enroll students.',
+            self::AssignmentsManage => 'Choose which teacher teaches which subject in a section.',
+            self::AttendanceCorrect => 'Any date in the academic year, not only the last few days.',
+            self::AssessmentsEdit => 'Marks and subject comments for any subject, while reports are not submitted.',
+            self::ReportsReview => 'Read monthly reports and return submitted ones for correction.',
+            self::ReportsPublish => 'Make submitted reports visible to families.',
+        };
+    }
+
+    /** School structure is shared by every class, so it cannot be granted for one section. */
+    public function isSchoolWideOnly(): bool
+    {
+        return $this === self::SettingsAcademic;
+    }
+}

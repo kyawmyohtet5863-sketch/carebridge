@@ -1,8 +1,23 @@
-export type UserRole = 'admin' | 'teacher' | 'guardian'
+export type UserRole = 'main_admin' | 'sub_admin' | 'teacher' | 'guardian'
+
+/** A grantable capability (planning report v1.1, section 4). */
+export type Capability =
+  | 'settings.academic'
+  | 'students.manage'
+  | 'assignments.manage'
+  | 'attendance.correct'
+  | 'assessments.edit'
+  | 'reports.review'
+  | 'reports.publish'
+
+/** "school" = every section; otherwise the section ids it is granted for. */
+export type AccessScope = 'school' | number[]
 
 export interface User {
   id: string
   name: string
   email: string
   role: UserRole
+  /** Administrators only: what they may do and where. The API still checks every request. */
+  access?: Partial<Record<Capability, AccessScope>>
 }

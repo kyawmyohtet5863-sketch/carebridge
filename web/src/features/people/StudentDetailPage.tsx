@@ -9,6 +9,7 @@ import { useResource } from '../../hooks/useResource'
 import type { Section } from '../../types/academic'
 import type { Guardian, LinkedGuardian, Student } from '../../types/people'
 import { sectionLabel } from '../academic-structure/sectionLabel'
+import { useAccess } from '../auth/useAccess'
 
 /**
  * One student: status, section, and the guardian links that decide which
@@ -19,14 +20,10 @@ export function StudentDetailPage() {
   const navigate = useNavigate()
   const student = useResource<Student>(`/students/${studentId}`)
   const sections = useCollection<Section>('/sections')
-  // Prototype: loads up to 100 guardians for the picker. Replace with a search box as the school grows.
-  const guardians = useCollection<Guardian>('/guardians?per_page=100')
+  const access = useAccess()
 
   const update = useApiAction()
-  const link = useApiAction()
-  const unlink = useApiAction()
   const remove = useApiAction()
-  const [linkForm, setLinkForm] = useState({ guardian_id: '', relationship: '' })
 
   if (student.loading) return <p role="status">Loading…</p>
   if (!student.data) {
@@ -41,27 +38,11 @@ export function StudentDetailPage() {
   }
 
   const current = student.data
-  const linked = current.guardians ?? []
-  const linkable = guardians.items.filter((g) => !linked.some((l) => l.id === g.id))
+  // A Sub-admin may only move the student between sections they hold.
+  const movableTo = access.sectionsFor(sections.items, 'students.manage')
 
   async function patch(body: Record<string, unknown>) {
     if (await update.run('PATCH', `/students/${current.id}`, body)) await student.reload()
-  }
-
-  async function handleLink(event: FormEvent) {
-    event.preventDefault()
-    const body = { guardian_id: linkForm.guardian_id, relationship: linkForm.relationship || null }
-    if (await link.run('POST', `/students/${current.id}/guardians`, body)) {
-      setLinkForm({ guardian_id: '', relationship: '' })
-      await student.reload()
-    }
-  }
-
-  async function handleUnlink(guardian: LinkedGuardian) {
-    if (!window.confirm(`Remove ${guardian.name} as a guardian of ${current.name}? They will no longer see this student.`)) {
-      return
-    }
-    if (await unlink.run('DELETE', `/students/${current.id}/guardians/${guardian.id}`)) await student.reload()
   }
 
   async function handleDelete() {
@@ -96,7 +77,7 @@ export function StudentDetailPage() {
             disabled={update.submitting}
           >
             {!current.section && <option value="">Not enrolled</option>}
-            {sections.items.map((s) => (
+            {movableTo.map((s) => (
               <option key={s.id} value={s.id}>
                 {sectionLabel(s)}
               </option>
@@ -119,6 +100,40 @@ export function StudentDetailPage() {
         <ErrorBanner message={update.error ?? remove.error} />
       </div>
 
+      {/* Guardian links decide what families can see: Main Admin only. */}
+      {access.isMainAdmin && <GuardianLinks student={current} onChanged={student.reload} />}
+    </section>
+  )
+}
+
+/** Link and unlink guardians. Only the Main Admin sees this (the API also refuses everyone else). */
+function GuardianLinks({ student, onChanged }: { student: Student; onChanged: () => Promise<void> }) {
+  // Prototype: loads up to 100 guardians for the picker. Replace with a search box as the school grows.
+  const guardians = useCollection<Guardian>('/guardians?per_page=100')
+  const link = useApiAction()
+  const unlink = useApiAction()
+  const [linkForm, setLinkForm] = useState({ guardian_id: '', relationship: '' })
+
+  const linked = student.guardians ?? []
+  const linkable = guardians.items.filter((g) => !linked.some((l) => l.id === g.id))
+
+  async function handleLink(event: FormEvent) {
+    event.preventDefault()
+    const body = { guardian_id: linkForm.guardian_id, relationship: linkForm.relationship || null }
+    if (await link.run('POST', `/students/${student.id}/guardians`, body)) {
+      setLinkForm({ guardian_id: '', relationship: '' })
+      await onChanged()
+    }
+  }
+
+  async function handleUnlink(guardian: LinkedGuardian) {
+    if (!window.confirm(`Remove ${guardian.name} as a guardian of ${student.name}? They will no longer see this student.`)) {
+      return
+    }
+    if (await unlink.run('DELETE', `/students/${student.id}/guardians/${guardian.id}`)) await onChanged()
+  }
+
+  return (
       <div className="space-y-4">
         <h2 className="text-lg font-medium text-slate-900">Guardians</h2>
         <p className="text-sm text-slate-600">Only linked guardians can see this student&apos;s published reports.</p>
@@ -176,6 +191,5 @@ export function StudentDetailPage() {
           </div>
         </form>
       </div>
-    </section>
   )
 }

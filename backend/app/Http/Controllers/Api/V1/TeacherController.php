@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\Capability;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\TeacherRequest;
@@ -10,6 +11,7 @@ use App\Models\AssessmentResult;
 use App\Models\AttendanceRecord;
 use App\Models\ReportComment;
 use App\Models\Teacher;
+use App\Services\AccessService;
 use App\Services\AccountService;
 use App\Services\AuditLogger;
 use Illuminate\Http\Request;
@@ -22,11 +24,19 @@ class TeacherController extends Controller
     public function __construct(
         private readonly AuditLogger $audit,
         private readonly AccountService $accounts,
+        private readonly AccessService $access,
     ) {}
 
-    /** GET /teachers?q= (a school has few teachers, so this is not paginated). */
+    /**
+     * GET /teachers?q= (a school has few teachers, so this is not paginated).
+     * Also open to Sub-admins who assign teachers, to pick from.
+     */
     public function index(Request $request): AnonymousResourceCollection
     {
+        if (! $this->access->canAnywhere($request->user(), Capability::AssignmentsManage)) {
+            abort(403, 'You do not have permission to perform this action.');
+        }
+
         $request->validate(['q' => ['sometimes', 'string', 'max:100']]);
 
         $teachers = Teacher::query()

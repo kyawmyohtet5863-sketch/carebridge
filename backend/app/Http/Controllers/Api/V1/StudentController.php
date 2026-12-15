@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\Capability;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\StudentRequest;
 use App\Http\Resources\StudentResource;
 use App\Models\Enrollment;
 use App\Models\Section;
 use App\Models\Student;
+use App\Services\AccessService;
 use App\Services\AuditLogger;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -19,11 +21,16 @@ class StudentController extends Controller
     /** Relations needed to show a student's section. */
     private const SECTION = ['latestEnrollment.section.schoolClass', 'latestEnrollment.section.academicYear'];
 
-    public function __construct(private readonly AuditLogger $audit) {}
+    public function __construct(
+        private readonly AuditLogger $audit,
+        private readonly AccessService $access,
+    ) {}
 
     /**
      * GET /students?q=&section_id=&is_active=&page=&per_page=
-     * Paginated: the school may have hundreds of students.
+     * Paginated: the school may have hundreds of students. A Sub-admin with
+     * `students.manage` for some sections only sees students currently
+     * enrolled in those sections.
      */
     public function index(Request $request): AnonymousResourceCollection
     {
@@ -34,8 +41,17 @@ class StudentController extends Controller
             'per_page' => ['sometimes', 'integer', 'between:1,100'],
         ]);
 
+        $allowed = $this->access->sectionsFor($request->user(), Capability::StudentsManage);
+        if ($allowed === []) {
+            abort(403, 'You do not have permission to manage students.');
+        }
+
         $students = Student::query()
             ->with(self::SECTION)
+            ->when($allowed !== null, fn ($q) => $q->whereHas(
+                'latestEnrollment',
+                fn ($e) => $e->whereIn('section_id', $allowed),
+            ))
             ->when($request->filled('q'), function ($query) use ($request) {
                 $term = '%'.mb_strtolower($request->string('q')).'%';
                 $query->where(fn ($q) => $q
@@ -56,6 +72,9 @@ class StudentController extends Controller
 
     public function store(StudentRequest $request): StudentResource
     {
+        // Only a school-wide grant may create a student without a section.
+        $this->access->authorize($request->user(), Capability::StudentsManage, $request->integer('section_id') ?: null);
+
         $student = DB::transaction(function () use ($request) {
             $student = Student::create($request->safe()->except('section_id'));
             $this->audit->created('student', $student);
@@ -70,13 +89,21 @@ class StudentController extends Controller
         return new StudentResource($student->load([...self::SECTION, 'guardians.user']));
     }
 
-    public function show(Student $student): StudentResource
+    public function show(Request $request, Student $student): StudentResource
     {
+        $this->authorizeStudent($request, $student);
+
         return new StudentResource($student->load([...self::SECTION, 'guardians.user']));
     }
 
     public function update(StudentRequest $request, Student $student): StudentResource
     {
+        $this->authorizeStudent($request, $student);
+        if ($request->filled('section_id')) {
+            // Moving a student needs permission for the new section too.
+            $this->access->authorize($request->user(), Capability::StudentsManage, $request->integer('section_id'));
+        }
+
         DB::transaction(function () use ($request, $student) {
             $student->update($request->safe()->except('section_id'));
             $this->audit->updated('student', $student);
@@ -93,8 +120,10 @@ class StudentController extends Controller
      * Students with academic records are never deleted (the history must be
      * kept); they are deactivated instead with is_active = false.
      */
-    public function destroy(Student $student): Response
+    public function destroy(Request $request, Student $student): Response
     {
+        $this->authorizeStudent($request, $student);
+
         $hasRecords = $student->attendanceRecords()->exists()
             || $student->assessmentResults()->exists()
             || $student->monthlyReports()->exists();
@@ -111,6 +140,16 @@ class StudentController extends Controller
         });
 
         return response()->noContent();
+    }
+
+    /** `students.manage` for the student's current section (or school-wide). */
+    private function authorizeStudent(Request $request, Student $student): void
+    {
+        $this->access->authorize(
+            $request->user(),
+            Capability::StudentsManage,
+            $student->latestEnrollment?->section_id,
+        );
     }
 
     /**

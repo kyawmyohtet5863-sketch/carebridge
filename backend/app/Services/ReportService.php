@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\Capability;
 use App\Enums\ReportStatus;
 use App\Enums\UserRole;
 use App\Models\AssessmentResult;
@@ -18,9 +19,10 @@ use Illuminate\Validation\ValidationException;
 
 /**
  * The monthly report workflow:
- * - Teachers of the section (or administrators) submit a report once every
- *   subject taught in the section has a mark.
- * - Administrators publish a submitted report, or return it with a reason.
+ * - Teachers of the section (or administrators with `assessments.edit`) submit
+ *   a report once every subject taught in the section has a mark.
+ * - Administrators with `reports.publish` publish a submitted report; those
+ *   with `reports.review` return it with a reason.
  * - A returned report can be corrected and submitted again.
  * - Publishing stores a snapshot, so the published version can always be
  *   reproduced exactly.
@@ -30,16 +32,42 @@ class ReportService
     public function __construct(
         private readonly AuditLogger $audit,
         private readonly AttendanceService $attendance,
+        private readonly AccessService $access,
     ) {}
 
-    /** Administrators, or teachers with any active assignment in the section. */
+    /**
+     * Teachers with any active assignment in the section, and administrators
+     * who may review, publish, or fill in (assessments.edit) its reports.
+     */
     public function canView(User $user, Section $section): bool
     {
         return match ($user->role) {
-            UserRole::Admin => true,
+            UserRole::MainAdmin, UserRole::SubAdmin => $this->access->can($user, Capability::ReportsReview, $section->id)
+                || $this->access->can($user, Capability::ReportsPublish, $section->id)
+                || $this->access->can($user, Capability::AssessmentsEdit, $section->id),
             UserRole::Teacher => (bool) $user->teacher?->teachesSection($section->id),
             default => false,
         };
+    }
+
+    /** Submitting is the teachers' step; administrators may submit with `assessments.edit`. */
+    public function canSubmit(User $user, Section $section): bool
+    {
+        return match ($user->role) {
+            UserRole::Teacher => (bool) $user->teacher?->teachesSection($section->id),
+            UserRole::MainAdmin, UserRole::SubAdmin => $this->access->can($user, Capability::AssessmentsEdit, $section->id),
+            default => false,
+        };
+    }
+
+    public function canReturn(User $user, Section $section): bool
+    {
+        return $user->role->isAdministrator() && $this->access->can($user, Capability::ReportsReview, $section->id);
+    }
+
+    public function canPublish(User $user, Section $section): bool
+    {
+        return $user->role->isAdministrator() && $this->access->can($user, Capability::ReportsPublish, $section->id);
     }
 
     /**

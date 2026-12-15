@@ -26,7 +26,37 @@ php artisan serve               # http://localhost:8000
 php artisan test                # runs on in-memory SQLite, no database needed
 ```
 
-Demo accounts (local only, password `password`): `admin@carebridge.test`, `math.teacher@carebridge.test`, `english.teacher@carebridge.test`, `guardian.one@carebridge.test`, `guardian.two@carebridge.test`.
+Demo accounts (local only, password `password`):
+
+| Account | Role | Can do |
+| --- | --- | --- |
+| `admin@carebridge.test` | Main Admin | Everything |
+| `office.7a@carebridge.test` | Sub-admin | Students and attendance in **Grade 7 A only** (not 7 B) |
+| `math.teacher@carebridge.test` | Teacher | Mathematics in Grade 7 A and Grade 8 A |
+| `english.teacher@carebridge.test` | Teacher | English in Grade 7 A |
+| `guardian.one@carebridge.test` | Guardian | Demo Student One and Three |
+| `guardian.two@carebridge.test` | Guardian | Demo Student Two |
+
+## Roles and access
+
+Four roles ([planning report v1.1](../docs/PANELS_AND_PERMISSIONS_PLAN.md), section 4): `main_admin`, `sub_admin`, `teacher`, `guardian`. In the table below, **Administrator** means the Main Admin, or a Sub-admin holding the capability for that section ([AccessService](app/Services/AccessService.php)).
+
+| Capability | Scope | Allows |
+| --- | --- | --- |
+| `settings.academic` | Whole school only | Create, change, delete years, classes, sections, subjects, exam periods |
+| `students.manage` | Section or school | Students list, create, edit, enroll, delete (only students currently in the section) |
+| `assignments.manage` | Section or school | Teacher assignments; the teacher list |
+| `attendance.correct` | Section or school | Attendance register for any date in the year |
+| `assessments.edit` | Section or school | Marks and comments; submitting reports |
+| `reports.review` | Section or school | Reading reports; returning them |
+| `reports.publish` | Section or school | Reading reports; publishing them |
+
+- A Main Admin holds every capability for the whole school. Teacher, guardian and Sub-admin accounts, guardian links, and grants are **Main Admin only**.
+- Any administrator may read the school structure (years, classes, sections, subjects, exam periods).
+- Grants record who gave them, why, and an optional expiry. Revoking keeps the grant as history with who and why. Both are audited.
+- Grants are checked on every request: a revocation, expiry, or deactivation applies on the next request. Clients get the current access in `GET /me` (`access`) for their menus only.
+- A Sub-admin can never grant or revoke anything, for themselves or anyone else.
+
 
 ## Current API
 
@@ -55,6 +85,11 @@ Demo accounts (local only, password `password`): `admin@carebridge.test`, `math.
 | GET, PATCH, DELETE | `/api/v1/guardians/{uuid}` | Administrator |
 | GET, POST | `/api/v1/teacher-assignments?teacher_id=&section_id=&academic_year_id=` | Administrator |
 | GET, PATCH, DELETE | `/api/v1/teacher-assignments/{id}` | Administrator (PATCH only changes `is_active`) |
+| GET | `/api/v1/access/capabilities` | Main Admin |
+| GET, POST | `/api/v1/sub-admins` | Main Admin |
+| PATCH | `/api/v1/sub-admins/{uuid}` | Main Admin (deactivating signs them out) |
+| GET, POST | `/api/v1/sub-admins/{uuid}/grants` | Main Admin (`{ capability, section_id, expires_at?, reason }`) |
+| POST | `/api/v1/access-grants/{id}/revoke` | Main Admin (`{ reason }`) |
 | GET | `/api/v1/my/assignments` | Teacher (own active assignments, with student counts) |
 | GET | `/api/v1/attendance?section_id=&date=` | Administrator, or teacher assigned to the section |
 | POST | `/api/v1/attendance/bulk` | Administrator, or teacher assigned to the section |

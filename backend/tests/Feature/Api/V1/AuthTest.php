@@ -76,7 +76,7 @@ class AuthTest extends TestCase
         $this->withToken($token)->getJson('/api/v1/me')
             ->assertOk()
             ->assertJsonPath('data.id', $user->public_id)
-            ->assertJsonPath('data.role', 'admin');
+            ->assertJsonPath('data.role', 'main_admin');
     }
 
     public function test_logout_revokes_the_current_token(): void

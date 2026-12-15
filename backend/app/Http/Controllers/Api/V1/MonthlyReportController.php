@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Enums\ReportStatus;
-use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\ReturnReportRequest;
 use App\Http\Resources\ExamPeriodResource;
@@ -93,7 +92,9 @@ class MonthlyReportController extends Controller
     /** PUT /monthly-reports/{report}/comment { body }: the general comment. Blank removes it. */
     public function comment(Request $request, MonthlyReport $report): JsonResponse
     {
-        $this->authorizeSection($request->user(), $report->section);
+        if (! $this->reports->canSubmit($request->user(), $report->section)) {
+            abort(403, 'You may not change reports for this section.');
+        }
         $data = $request->validate(['body' => ['present', 'nullable', 'string', 'max:2000']]);
 
         if (! $report->status->isEditableByTeacher()) {
@@ -108,7 +109,9 @@ class MonthlyReportController extends Controller
     /** POST /monthly-reports/{report}/submit: send for approval. */
     public function submit(Request $request, MonthlyReport $report): JsonResponse
     {
-        $this->authorizeSection($request->user(), $report->section);
+        if (! $this->reports->canSubmit($request->user(), $report->section)) {
+            abort(403, 'You may not submit reports for this section.');
+        }
         $this->reports->submit($request->user(), $report);
 
         return $this->detail($request->user(), $report);
@@ -117,6 +120,9 @@ class MonthlyReportController extends Controller
     /** POST /monthly-reports/{report}/return { reason }: send back to teachers for correction. */
     public function return(ReturnReportRequest $request, MonthlyReport $report): JsonResponse
     {
+        if (! $this->reports->canReturn($request->user(), $report->section)) {
+            abort(403, 'You may not return reports for this section.');
+        }
         $this->reports->return($request->user(), $report, $request->validated('reason'));
 
         return $this->detail($request->user(), $report);
@@ -125,6 +131,9 @@ class MonthlyReportController extends Controller
     /** POST /monthly-reports/{report}/publish: make visible to guardians. */
     public function publish(Request $request, MonthlyReport $report): JsonResponse
     {
+        if (! $this->reports->canPublish($request->user(), $report->section)) {
+            abort(403, 'You may not publish reports for this section.');
+        }
         $this->reports->publish($request->user(), $report);
 
         return $this->detail($request->user(), $report);
@@ -144,7 +153,7 @@ class MonthlyReportController extends Controller
             'submitter', 'returner', 'publisher',
         ]);
         $status = $report->status;
-        $isAdmin = $user->role === UserRole::Admin;
+        $section = $report->section;
         $general = $this->reports->generalComment($report);
         $missing = $this->reports->missingSubjects($report);
 
@@ -180,11 +189,12 @@ class MonthlyReportController extends Controller
                     ])->values(),
                 // What this user can do now; the server checks again on every action.
                 'can' => [
-                    'edit' => $status->isEditableByTeacher(),
+                    'edit' => $status->isEditableByTeacher() && $this->reports->canSubmit($user, $section),
                     'submit' => $status->isEditableByTeacher() && $missing === []
-                        && $this->reports->requiredSubjects($report->section)->isNotEmpty(),
-                    'return' => $isAdmin && $status->canTransitionTo(ReportStatus::Returned),
-                    'publish' => $isAdmin && $status->canTransitionTo(ReportStatus::Published),
+                        && $this->reports->canSubmit($user, $section)
+                        && $this->reports->requiredSubjects($section)->isNotEmpty(),
+                    'return' => $status->canTransitionTo(ReportStatus::Returned) && $this->reports->canReturn($user, $section),
+                    'publish' => $status->canTransitionTo(ReportStatus::Published) && $this->reports->canPublish($user, $section),
                 ],
             ],
         ]);

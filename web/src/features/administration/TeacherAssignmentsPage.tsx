@@ -7,6 +7,7 @@ import { useCollection } from '../../hooks/useCollection'
 import type { Section, Subject } from '../../types/academic'
 import type { TeacherAssignment } from '../../types/assignments'
 import type { Teacher } from '../../types/people'
+import { useAccess } from '../auth/useAccess'
 import { sectionLabel } from '../academic-structure/sectionLabel'
 
 const emptyForm = { teacher_id: '', section_id: '', subject_id: '' }
@@ -22,6 +23,7 @@ export function TeacherAssignmentsPage() {
   )
   const teachers = useCollection<Teacher>('/teachers')
   const sections = useCollection<Section>('/sections')
+  const allowedSections = useAccess().sectionsFor(sections.items, 'assignments.manage')
   const subjects = useCollection<Subject>('/subjects')
   const save = useApiAction()
   const change = useApiAction()
@@ -86,7 +88,7 @@ export function TeacherAssignmentsPage() {
           errors={save.fieldErrors.section_id}
         >
           <option value="">Select…</option>
-          {sections.items.map((s) => (
+          {allowedSections.map((s) => (
             <option key={s.id} value={s.id}>
               {sectionLabel(s)}
             </option>

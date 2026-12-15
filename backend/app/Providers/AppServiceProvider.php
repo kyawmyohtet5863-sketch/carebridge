@@ -37,5 +37,7 @@ class AppServiceProvider extends ServiceProvider
         Route::pattern('teacher', '[0-9a-fA-F-]{36}');
         Route::pattern('guardian', '[0-9a-fA-F-]{36}');
         Route::pattern('report', '[0-9a-fA-F-]{36}');
+        Route::pattern('sub_admin', '[0-9a-fA-F-]{36}');
+        Route::pattern('access_grant', '[0-9]+');
     }
 }

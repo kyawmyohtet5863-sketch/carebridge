@@ -2,8 +2,10 @@
 
 namespace Database\Seeders;
 
+use App\Enums\Capability;
 use App\Enums\UserRole;
 use App\Models\AcademicYear;
+use App\Models\AccessGrant;
 use App\Models\Enrollment;
 use App\Models\ExamPeriod;
 use App\Models\Guardian;
@@ -37,6 +39,8 @@ class DemoSeeder extends Seeder
 
         $section7A = Section::create(['class_id' => $grade7->id, 'academic_year_id' => $year->id, 'name' => 'A']);
         $section8A = Section::create(['class_id' => $grade8->id, 'academic_year_id' => $year->id, 'name' => 'A']);
+        // Grade 7 B shows scoped access: the Grade 7 A office Sub-admin cannot see it.
+        $section7B = Section::create(['class_id' => $grade7->id, 'academic_year_id' => $year->id, 'name' => 'B']);
 
         $math = Subject::create(['code' => 'MATH', 'name' => 'Mathematics']);
         $english = Subject::create(['code' => 'ENG', 'name' => 'English']);
@@ -51,12 +55,29 @@ class DemoSeeder extends Seeder
         ]);
 
         // Accounts
-        User::create([
+        $mainAdmin = User::create([
             'name' => 'Demo Administrator',
             'email' => 'admin@carebridge.test',
             'password' => 'password',
-            'role' => UserRole::Admin,
+            'role' => UserRole::MainAdmin,
         ]);
+
+        // A Sub-admin who looks after Grade 7 A only (planning report v1.1, section 3).
+        $office7A = User::create([
+            'name' => 'Demo Grade 7 A Office',
+            'email' => 'office.7a@carebridge.test',
+            'password' => 'password',
+            'role' => UserRole::SubAdmin,
+        ]);
+        foreach ([Capability::StudentsManage, Capability::AttendanceCorrect] as $capability) {
+            AccessGrant::create([
+                'user_id' => $office7A->id,
+                'capability' => $capability,
+                'section_id' => $section7A->id,
+                'reason' => 'Demo: class office for Grade 7 A.',
+                'granted_by' => $mainAdmin->id,
+            ]);
+        }
 
         $mathTeacher = $this->teacher('Demo Math Teacher', 'math.teacher@carebridge.test', 'T-001');
         $englishTeacher = $this->teacher('Demo English Teacher', 'english.teacher@carebridge.test', 'T-002');
@@ -72,6 +93,8 @@ class DemoSeeder extends Seeder
             ['S-0001', 'Demo Student One', $section7A],
             ['S-0002', 'Demo Student Two', $section7A],
             ['S-0003', 'Demo Student Three', $section8A],
+            ['S-0004', 'Demo Student Four', $section7B],
+            ['S-0005', 'Demo Student Five', $section7B],
         ] as [$number, $name, $section]) {
             $student = Student::create(['student_number' => $number, 'name' => $name]);
             Enrollment::create([
