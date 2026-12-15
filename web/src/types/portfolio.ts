@@ -1,4 +1,5 @@
 import type { Section } from './academic'
+import type { SharingRule } from './portfolioPolicy'
 import type { ChildSummary } from './parent'
 import type { UserRole } from './user'
 
@@ -43,7 +44,7 @@ export interface PortfolioEntry extends PortfolioContent {
   // Only for the author's own entries:
   status?: PortfolioStatus
   was_shared?: boolean
-  audience?: { id: string; name: string }[]
+  audience?: { id: string; name: string; role: UserRole }[]
   student_agreed_at?: string | null
   withdrawn_at?: string | null
   withdrawal_reason?: string | null
@@ -53,5 +54,7 @@ export interface PortfolioEntry extends PortfolioContent {
 export interface StudentPortfolio {
   student: ChildSummary
   circle: CircleMember[]
+  /** The school's sharing rule. */
+  sharing: SharingRule
   entries: PortfolioEntry[]
 }

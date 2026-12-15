@@ -116,6 +116,11 @@ export const my: Partial<Record<MessageKey, string>> = {
   'validation.date_format': 'မှန်ကန်သော ရက်စွဲ ထည့်ပါ။',
   'validation.portfolio_revision_reason_required': 'မျှဝေထားသော မှတ်တမ်းကို ပြင်ဆင်ရသည့် အကြောင်းပြချက် ရေးပါ။ ဖတ်သူများ မြင်ရပါမည်။',
   'validation.portfolio_audience_not_allowed': 'ကျောင်းသား၏ အတည်ပြုထားသော အုပ်ထိန်းသူများနှင့် လက်ရှိ ဆရာ/ဆရာမများထဲမှသာ ရွေးပါ။',
+  'validation.portfolio_audience_guardian_not_allowed': 'ယခုအချိန်တွင် ကျောင်းက ကြီးထွားမှု မှတ်တမ်းများကို မိသားစုနှင့် မျှဝေခွင့် မပြုပါ။',
+  'validation.portfolio_audience_teacher_not_allowed': 'ယခုအချိန်တွင် ကျောင်းက ကြီးထွားမှု မှတ်တမ်းများကို ဆရာများနှင့် မျှဝေခွင့် မပြုပါ။',
+  'validation.portfolio_sharing_paused': 'ကျောင်းက ကြီးထွားမှု မှတ်တမ်းများ မျှဝေခြင်းကို ခေတ္တရပ်ထားသည်။ မျှဝေပြီးသား မှတ်တမ်းများ မျှဝေထားဆဲ ဖြစ်သည်။',
+  'validation.portfolio_policy_unchanged': 'ဤအတိုင်း စည်းမျဉ်း ရှိပြီးသား ဖြစ်သည်။',
+  'validation.portfolio_preselect_not_allowed': 'မိသားစုနှင့် မျှဝေခွင့် မပြုထားစဉ် မိသားစုကို ကြိုတင် အမှန်ခြစ်၍ မရပါ။',
   'validation.auth.failed': 'အီးမေးလ် သို့မဟုတ် စကားဝှက် မှားနေပါသည်။',
 
   // Administration menu
@@ -305,6 +310,10 @@ export const my: Partial<Record<MessageKey, string>> = {
   'portfolio.share.who': 'ဤမှတ်တမ်းကို မည်သူ မြင်ရမည်နည်း။',
   'portfolio.share.whoHint': 'ကျောင်းသား၏ အတည်ပြုထားသော အုပ်ထိန်းသူများနှင့် လက်ရှိ ဆရာ/ဆရာမများကိုသာ ရွေးနိုင်ပါသည်။',
   'portfolio.share.nobody': 'မျှဝေနိုင်သူ မရှိသေးပါ။',
+  'portfolio.share.paused': 'ကျောင်းက ကြီးထွားမှု မှတ်တမ်းများ မျှဝေခြင်းကို ခေတ္တရပ်ထားသည်။ ကိုယ်ပိုင် မူကြမ်းများ ထားနိုင်ပြီး မျှဝေထားသော မှတ်တမ်းများကို ပြန်ရုပ်သိမ်းနိုင်ဆဲ ဖြစ်သည်။',
+  'portfolio.share.noFamily': 'ယခုအချိန်တွင် ကျောင်းက မိသားစုနှင့် မျှဝေခွင့် မပြုပါ။',
+  'portfolio.share.noTeachers': 'ယခုအချိန်တွင် ကျောင်းက ဆရာများနှင့် မျှဝေခွင့် မပြုပါ။',
+  'portfolio.share.dropped': 'သိမ်းလိုက်ပါက {names} ကို ချန်ထားမည်- ကျောင်းက ၎င်းတို့နှင့် မျှဝေခွင့် မပြုတော့ပါ။ သင် မသိမ်းမချင်း ၎င်းတို့ ဤမှတ်တမ်းကို မြင်ရဆဲ ဖြစ်သည်။',
   'portfolio.share.guardian': 'အုပ်ထိန်းသူ',
   'portfolio.share.teacher': 'ဆရာ/ဆရာမ',
   'portfolio.share.preview': 'ပြသမည့်သူများ: {names}။',

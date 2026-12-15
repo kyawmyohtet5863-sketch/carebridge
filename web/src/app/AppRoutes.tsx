@@ -36,6 +36,7 @@ import { SubAdminDetailPage } from '../features/access/SubAdminDetailPage'
 import { SubAdminsPage } from '../features/access/SubAdminsPage'
 import { BrandingSettingsPage } from '../features/settings/BrandingSettingsPage'
 import { LanguageSettingsPage } from '../features/settings/LanguageSettingsPage'
+import { PortfolioSharingSettingsPage } from '../features/settings/PortfolioSharingSettingsPage'
 import { PublishingSettingsPage } from '../features/settings/PublishingSettingsPage'
 import { TimezoneSettingsPage } from '../features/settings/TimezoneSettingsPage'
 import { AdminReportsPage } from '../features/results/AdminReportsPage'
@@ -275,6 +276,14 @@ export function AppRoutes() {
             element={
               <RequireAccess allow={(a) => a.isMainAdmin}>
                 <PublishingSettingsPage />
+              </RequireAccess>
+            }
+          />
+          <Route
+            path="settings/portfolio"
+            element={
+              <RequireAccess allow={(a) => a.isMainAdmin}>
+                <PortfolioSharingSettingsPage />
               </RequireAccess>
             }
           />

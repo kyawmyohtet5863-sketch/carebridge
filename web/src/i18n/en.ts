@@ -112,6 +112,11 @@ export const en = {
   'validation.date_format': 'Enter a valid date.',
   'validation.portfolio_revision_reason_required': 'Say why you are changing an entry you have shared. Its readers will see the reason.',
   'validation.portfolio_audience_not_allowed': 'Choose only from the student’s verified guardians and current teachers.',
+  'validation.portfolio_audience_guardian_not_allowed': 'The school does not allow sharing growth entries with the family at the moment.',
+  'validation.portfolio_audience_teacher_not_allowed': 'The school does not allow sharing growth entries with teachers at the moment.',
+  'validation.portfolio_sharing_paused': 'The school has paused sharing growth entries. Entries already shared stay shared.',
+  'validation.portfolio_policy_unchanged': 'This is already the rule.',
+  'validation.portfolio_preselect_not_allowed': 'The family cannot be ticked in advance while sharing with the family is not allowed.',
   'validation.auth.failed': 'These credentials do not match our records.',
 
   // Administration menu
@@ -301,6 +306,10 @@ export const en = {
   'portfolio.share.who': 'Who can see this?',
   'portfolio.share.whoHint': 'Only the student’s verified guardians and current teachers can be chosen.',
   'portfolio.share.nobody': 'There is nobody to share with yet.',
+  'portfolio.share.paused': 'The school has paused sharing growth entries. You can still keep private drafts and withdraw shared entries.',
+  'portfolio.share.noFamily': 'The school does not allow sharing with the family at the moment.',
+  'portfolio.share.noTeachers': 'The school does not allow sharing with teachers at the moment.',
+  'portfolio.share.dropped': 'Saving leaves out {names}: the school no longer allows sharing with them. They keep seeing this entry until you save.',
   'portfolio.share.guardian': 'Guardian',
   'portfolio.share.teacher': 'Teacher',
   'portfolio.share.preview': 'It will be shown to: {names}.',

@@ -1,6 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
+import type { SharingRule } from '../types/portfolioPolicy'
 import type { AcademicYear, Section } from '../types/academic'
 import type { PortfolioEntry, PortfolioStudent, StudentPortfolio } from '../types/portfolio'
 import type { User } from '../types/user'
@@ -37,8 +38,9 @@ const draft: PortfolioEntry = {
   withdrawal_reason: null,
 }
 
-const portfolio = (entries: PortfolioEntry[]): StudentPortfolio => ({
+const portfolio = (entries: PortfolioEntry[], sharing: SharingRule = { guardians: true, teachers: true, preselect: 'none' }): StudentPortfolio => ({
   student,
+  sharing,
   circle: [
     { id: 'g-1', name: 'Demo Guardian One', role: 'guardian', detail: 'mother' },
     { id: 't-2', name: 'Demo English Teacher', role: 'teacher', detail: 'English' },
@@ -111,7 +113,7 @@ describe('growth portfolio', () => {
       ...signInAs(teacher),
       'GET /portfolio/students/s-1': () => json(200, { data: portfolio([entry]) }),
       'POST /portfolio/entries/e-1/share': () => {
-        entry = { ...draft, status: 'shared', was_shared: true, audience: [{ id: 'g-1', name: 'Demo Guardian One' }] }
+        entry = { ...draft, status: 'shared', was_shared: true, audience: [{ id: 'g-1', name: 'Demo Guardian One', role: 'guardian' }] }
         return json(200, { data: entry })
       },
     })
@@ -130,6 +132,49 @@ describe('growth portfolio', () => {
     // Shared once: kept, so it can be withdrawn but not deleted.
     expect(screen.getByRole('button', { name: 'Withdraw “Football practice”' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Delete “Football practice”' })).not.toBeInTheDocument()
+  })
+
+  it('offers only the people the school allows, ticking them in advance as the school chose', async () => {
+    const fetchMock = mockApi({
+      ...signInAs(teacher),
+      'GET /portfolio/students/s-1': () =>
+        json(200, { data: portfolio([draft], { guardians: false, teachers: true, preselect: 'everyone' }) }),
+      'POST /portfolio/entries/e-1/share': () => json(200, { data: { ...draft, status: 'shared' } }),
+    })
+    const user = userEvent.setup()
+    renderAt('/teacher/portfolio/s-1')
+
+    await user.click(await screen.findByRole('button', { name: 'Share “Football practice”' }))
+    expect(screen.queryByRole('checkbox', { name: /Demo Guardian One/ })).toBeNull()
+    expect(screen.getByRole('checkbox', { name: /Demo English Teacher/ })).toBeChecked()
+    expect(screen.getByText('The school does not allow sharing with the family at the moment.')).toBeInTheDocument()
+    await user.click(screen.getByRole('checkbox', { name: 'Demo Student One agreed to share this with the people chosen.' }))
+    await user.click(screen.getByRole('button', { name: 'Share' }))
+    await waitFor(() => expect(bodyOf(fetchMock, 'POST /portfolio/entries/e-1/share')).toEqual({ audience: ['t-2'], student_agreed: true }))
+  })
+
+  it('says when sharing is paused, and what saving a shared entry would leave out', async () => {
+    const shared: PortfolioEntry = {
+      ...draft,
+      status: 'shared',
+      was_shared: true,
+      audience: [{ id: 'g-1', name: 'Demo Guardian One', role: 'guardian' }],
+    }
+    mockApi({
+      ...signInAs(teacher),
+      'GET /portfolio/students/s-1': () =>
+        json(200, { data: portfolio([shared, { ...draft, id: 'e-2', title: 'Chess club' }], { guardians: false, teachers: false, preselect: 'none' }) }),
+    })
+    const user = userEvent.setup()
+    renderAt('/teacher/portfolio/s-1')
+
+    await user.click(await screen.findByRole('button', { name: 'Share “Chess club”' }))
+    expect(screen.getByRole('note')).toHaveTextContent('The school has paused sharing growth entries.')
+    expect(screen.getByRole('button', { name: 'Share' })).toBeDisabled()
+    await user.click(screen.getByRole('button', { name: 'Cancel' }))
+
+    await user.click(screen.getByRole('button', { name: 'Change who can see “Football practice”' }))
+    expect(screen.getByText(/Saving leaves out Demo Guardian One/)).toBeInTheDocument()
   })
 
   it('shows the server’s reason when sharing is refused', async () => {
@@ -161,7 +206,7 @@ describe('growth portfolio', () => {
       ...draft,
       status: 'shared',
       was_shared: true,
-      audience: [{ id: 'g-1', name: 'Demo Guardian One' }],
+      audience: [{ id: 'g-1', name: 'Demo Guardian One', role: 'guardian' }],
     }
     let entry = shared
     const fetchMock = mockApi({
