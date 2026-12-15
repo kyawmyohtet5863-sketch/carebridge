@@ -139,7 +139,7 @@ Four roles ([planning report v1.1](../docs/PANELS_AND_PERMISSIONS_PLAN.md), sect
 | GET | `/api/v1/my/family-requests?status=open\|resolved`, `/api/v1/my/family-requests/{uuid}` | Teacher (requests handed to them for students they still teach; waiting ones oldest first; `404` for any other) |
 | POST | `/api/v1/my/family-requests/{uuid}/resolve`, `/api/v1/my/family-requests/{uuid}/hand-back` | Teacher the request was handed to (hand back: unanswered, back to Waiting with no owner) |
 | GET | `/api/v1/my/students/{uuid}` | Teacher of the student's section (the subjects they teach the student, verified family with relationship and date verified, the student's teachers, this month's attendance counts, open support goals, and growth entries by and shared with them. No dates of birth or contact details; `404` for other students) |
-| GET | `/api/v1/attendance?section_id=&date=` | Administrator, or teacher assigned to the section (`day_off`: why there is no school that day, or null) |
+| GET | `/api/v1/attendance?section_id=&date=` | Administrator, or teacher assigned to the section (`day_off`: why there is no school that day, or null; `today`: the school's own date, and no attendance is taken after it) |
 | POST | `/api/v1/attendance/bulk` | Administrator, or teacher assigned to the section |
 | GET | `/api/v1/attendance/history?section_id=&date=&student_id=` | Administrator, or teacher assigned to the section |
 | GET | `/api/v1/attendance/summary?section_id=&from=&to=` | Administrator, or teacher assigned to the section |

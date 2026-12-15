@@ -138,7 +138,13 @@ export function RegisterForm({ register, onSaved }: RegisterFormProps) {
       ) : (
         readOnly && (
           <p className="rounded-md border border-warning-200 bg-warning-50 px-3 py-2 text-sm text-warning-900">
-            {t(register.year_closed ? 'register.yearClosed' : 'register.readOnly')}
+            {t(
+              register.date > register.today
+                ? 'register.future'
+                : register.year_closed
+                  ? 'register.yearClosed'
+                  : 'register.readOnly',
+            )}
           </p>
         )
       )}

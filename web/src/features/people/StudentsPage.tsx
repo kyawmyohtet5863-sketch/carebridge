@@ -28,9 +28,11 @@ export function StudentsPage() {
   const allowedSections = access.sectionsFor(sections.items, 'students.manage')
   const save = useApiAction()
   const [form, setForm] = useState(emptyForm)
+  const [added, setAdded] = useState<string | null>(null)
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
+    setAdded(null)
     const body = {
       student_number: form.student_number,
       name: form.name,
@@ -38,6 +40,8 @@ export function StudentsPage() {
       section_id: form.section_id ? Number(form.section_id) : null,
     }
     if (await save.run('POST', '/students', body)) {
+      setAdded(form.name)
+      // The section stays: a class is usually added one student after another.
       setForm({ ...emptyForm, section_id: form.section_id })
       await students.reload()
     }
@@ -92,6 +96,11 @@ export function StudentsPage() {
         </div>
         <div className="sm:col-span-5">
           <ErrorBanner message={save.error} />
+          {added && (
+            <p role="status" className="text-sm text-primary-800">
+              {t('students.added', { name: added })}
+            </p>
+          )}
         </div>
       </form>
 

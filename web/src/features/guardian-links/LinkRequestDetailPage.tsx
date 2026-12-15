@@ -213,7 +213,7 @@ function RequestReview({ request, onDecided }: { request: LinkRequest; onDecided
               />
             </div>
             <TextField
-              label={t('common.reason')}
+              label={t('linkRequest.approveReason')}
               required
               value={approval.reason}
               onChange={(e) => setApproval({ ...approval, reason: e.target.value })}

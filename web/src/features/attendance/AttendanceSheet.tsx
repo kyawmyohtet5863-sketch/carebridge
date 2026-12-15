@@ -35,6 +35,7 @@ export function AttendanceSheet({ sectionId, initialDate = null }: AttendanceShe
           <input
             id="attendance-date"
             type="date"
+            max={register.data?.today}
             value={date ?? register.data?.date ?? ''}
             onChange={(e) => e.target.value && setDate(e.target.value)}
             className="mt-1 block rounded-md border border-neutral-300 bg-white px-3 py-2 focus:border-primary-600 focus:outline-none"

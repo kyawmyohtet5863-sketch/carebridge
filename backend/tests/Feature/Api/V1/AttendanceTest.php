@@ -72,6 +72,7 @@ class AttendanceTest extends TestCase
         $this->actingAs($this->mathTeacher)->getJson("/api/v1/attendance?section_id={$this->section7A->id}&date=2026-11-10")
             ->assertOk()
             ->assertJsonPath('data.date', '2026-11-10')
+            ->assertJsonPath('data.today', '2026-11-10')
             ->assertJsonPath('data.editable', true)
             ->assertJsonPath('data.section.class.name', 'Grade 7')
             ->assertJsonCount(2, 'data.students')

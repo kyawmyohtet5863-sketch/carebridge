@@ -87,6 +87,10 @@ describe('students page', () => {
       date_of_birth: null,
       section_id: 1,
     })
+    expect(await screen.findByText('New Student was added.')).toBeInTheDocument()
+    // Ready for the next student in the same section.
+    expect(screen.getByLabelText('Name')).toHaveValue('')
+    expect(screen.getByLabelText('Section')).toHaveValue('1')
   })
 })
 
