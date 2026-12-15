@@ -40,6 +40,7 @@ import { ReportDetailPage } from '../features/results/ReportDetailPage'
 import { TeacherMarksPage } from '../features/results/TeacherMarksPage'
 import { TeacherReportsPage } from '../features/results/TeacherReportsPage'
 import { useTheme } from '../features/theme/useTheme'
+import { AuditLogPage } from '../features/audit/AuditLogPage'
 import { AdminLayout } from '../layouts/AdminLayout'
 import { MainLayout } from '../layouts/MainLayout'
 import { HomePage } from './HomePage'
@@ -220,6 +221,14 @@ export function AppRoutes() {
             element={
               <RequireAccess allow={(a) => a.can('settings.language')}>
                 <LanguageSettingsPage />
+              </RequireAccess>
+            }
+          />
+          <Route
+            path="audit"
+            element={
+              <RequireAccess allow={(a) => a.isMainAdmin}>
+                <AuditLogPage />
               </RequireAccess>
             }
           />
