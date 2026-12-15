@@ -23,6 +23,7 @@ const groups: { heading: MessageKey | null; links: NavItem[] }[] = [
     heading: 'nav.people',
     links: [
       { to: '/admin/students', label: 'nav.students', show: (a) => a.canAnywhere('students.manage') },
+      { to: '/admin/move-class', label: 'nav.moveClass', show: (a) => a.canAnywhere('students.manage') },
       { to: '/admin/teachers', label: 'nav.teachers', show: mainAdmin },
       { to: '/admin/guardians', label: 'nav.guardians', show: mainAdmin },
       { to: '/admin/link-requests', label: 'nav.linkRequests', show: (a) => a.canAnywhere('guardian_links.verify') },

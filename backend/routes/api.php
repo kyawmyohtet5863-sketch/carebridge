@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\AuditLogController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\BrandingController;
 use App\Http\Controllers\Api\V1\ChildProfileController;
+use App\Http\Controllers\Api\V1\EnrollmentMoveController;
 use App\Http\Controllers\Api\V1\ExamPeriodController;
 use App\Http\Controllers\Api\V1\FamilyRequestController;
 use App\Http\Controllers\Api\V1\GuardianController;
@@ -105,6 +106,8 @@ Route::prefix('v1')->group(function () {
 
             // Students (students.manage, per section)
             Route::apiResource('students', StudentController::class);
+            Route::get('enrollment-moves', [EnrollmentMoveController::class, 'show']);
+            Route::post('enrollment-moves', [EnrollmentMoveController::class, 'store']);
 
             // Who teaches which subject in which section (assignments.manage, per section)
             Route::apiResource('teacher-assignments', TeacherAssignmentController::class);

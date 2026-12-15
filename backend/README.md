@@ -108,6 +108,7 @@ Four roles ([planning report v1.1](../docs/PANELS_AND_PERMISSIONS_PLAN.md), sect
 | GET, PUT | `/api/v1/exam-periods/{id}/grade-bands` | `settings.academic` (`{ bands: [{ grade, min_percent, meaning? }] }`; an empty list removes them) |
 | GET, POST | `/api/v1/students?q=&section_id=&is_active=&page=&per_page=` | Administrator |
 | GET, PATCH, DELETE | `/api/v1/students/{uuid}` | Administrator |
+| GET, POST | `/api/v1/enrollment-moves?from_section_id=&to_section_id=` | `students.manage` for both sections ([EnrollmentMoveController](app/Http/Controllers/Api/V1/EnrollmentMoveController.php)). GET: the from section's active students and their class in the target year, if any. POST `{ from_section_id, to_section_id, students: [uuid] }` (up to 200): enrols them in the target section for its year, keeping earlier enrollments; a student already in another section that year is moved. Returns `enrolled`, `moved`, `unchanged` and the new preview. A student not in the from section is `422` `enrollment_move_student_not_in_section` |
 | GET | `/api/v1/students/{uuid}/guardian-links` | Verifier (every link, including removed and expired ones) |
 | POST | `/api/v1/students/{uuid}/guardians` | Verifier (`{ guardian_id, relationship?, verification_method, reason, expires_at? }`) |
 | POST | `/api/v1/students/{uuid}/guardians/{guardian-uuid}/revoke` | Verifier (`{ reason }`) |

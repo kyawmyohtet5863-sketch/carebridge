@@ -36,6 +36,7 @@ import { LinkRequestsPage } from '../features/guardian-links/LinkRequestsPage'
 import { GuardiansPage } from '../features/people/GuardiansPage'
 import { StudentDetailPage } from '../features/people/StudentDetailPage'
 import { StudentsPage } from '../features/people/StudentsPage'
+import { MoveClassPage } from '../features/people/MoveClassPage'
 import { TeachersPage } from '../features/people/TeachersPage'
 import { SubAdminDetailPage } from '../features/access/SubAdminDetailPage'
 import { SubAdminsPage } from '../features/access/SubAdminsPage'
@@ -121,6 +122,14 @@ export function AppRoutes() {
             element={
               <RequireAccess allow={(a) => a.canAnywhere('students.manage')}>
                 <StudentsPage />
+              </RequireAccess>
+            }
+          />
+          <Route
+            path="move-class"
+            element={
+              <RequireAccess allow={(a) => a.canAnywhere('students.manage')}>
+                <MoveClassPage />
               </RequireAccess>
             }
           />
