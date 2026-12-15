@@ -21,7 +21,7 @@ use Illuminate\Support\Facades\DB;
 class StudentController extends Controller
 {
     /** Relations needed to show a student's section. */
-    private const SECTION = ['latestEnrollment.section.schoolClass', 'latestEnrollment.section.academicYear'];
+    private const SECTION = ['currentEnrollment.section.schoolClass', 'currentEnrollment.section.academicYear'];
 
     public function __construct(
         private readonly AuditLogger $audit,
@@ -52,7 +52,7 @@ class StudentController extends Controller
         $students = Student::query()
             ->with(self::SECTION)
             ->when($allowed !== null, fn ($q) => $q->whereHas(
-                'latestEnrollment',
+                'currentEnrollment',
                 fn ($e) => $e->whereIn('section_id', $allowed),
             ))
             ->when($request->filled('q'), function ($query) use ($request) {
@@ -165,7 +165,7 @@ class StudentController extends Controller
         $this->access->authorize(
             $request->user(),
             Capability::StudentsManage,
-            $student->latestEnrollment?->section_id,
+            $student->currentEnrollment?->section_id,
         );
     }
 

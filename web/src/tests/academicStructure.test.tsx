@@ -134,6 +134,38 @@ describe('sections page', () => {
   })
 })
 
+describe('academic years page', () => {
+  const thisYear: AcademicYear = { id: 1, name: '2026-2027', starts_on: '2026-06-01', ends_on: '2027-03-31', is_current: true }
+  const nextYear: AcademicYear = { id: 2, name: '2027-2028', starts_on: '2027-06-01', ends_on: '2028-03-31', is_current: false }
+
+  it('makes a year current after explaining what changes', async () => {
+    let years = [thisYear, nextYear]
+    const fetchMock = mockApi({
+      ...signInAs(adminUser),
+      'GET /academic-years': () => json(200, { data: years }),
+      'PUT /academic-years/2': () => {
+        years = [{ ...thisYear, is_current: false }, { ...nextYear, is_current: true }]
+        return json(200, { data: years[1] })
+      },
+    })
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true)
+    const user = userEvent.setup()
+    renderAt('/admin/academic-years')
+
+    expect(await screen.findByText(/nothing changes until you make that year current/)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Make 2026-2027 the current year' })).not.toBeInTheDocument()
+    const button = await screen.findByRole('button', { name: 'Make 2027-2028 the current year' })
+    await user.click(button)
+    expect(confirm.mock.calls[0][0]).toMatch(/^Make 2027-2028 the current year\? Students enrolled in 2027-2028 move/)
+    expect(fetchMock.mock.calls.some(([, init]) => init?.method === 'PUT')).toBe(false)
+
+    await user.click(button)
+    expect(await screen.findByRole('button', { name: 'Make 2026-2027 the current year' })).toBeInTheDocument()
+    const put = fetchMock.mock.calls.find(([, init]) => init?.method === 'PUT')
+    expect(JSON.parse(String(put?.[1]?.body))).toEqual({ name: '2027-2028', starts_on: '2027-06-01', ends_on: '2028-03-31', is_current: true })
+  })
+})
+
 describe('admin navigation', () => {
   it('links to every academic structure page', async () => {
     mockApi(signInAs(adminUser))

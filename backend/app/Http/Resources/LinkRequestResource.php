@@ -46,7 +46,7 @@ class LinkRequestResource extends JsonResource
                 'student_number' => $student->student_number,
                 'name' => $student->name,
                 'date_of_birth' => $student->date_of_birth?->toDateString(),
-                'section' => $student->latestEnrollment ? new SectionResource($student->latestEnrollment->section) : null,
+                'section' => $student->currentEnrollment ? new SectionResource($student->currentEnrollment->section) : null,
             ] : null,
             // Hints only. A match is not proof of the relationship.
             'checks' => [

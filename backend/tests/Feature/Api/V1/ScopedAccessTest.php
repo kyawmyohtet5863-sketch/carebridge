@@ -121,7 +121,7 @@ class ScopedAccessTest extends TestCase
         // Moving a 7A student into 7B would hand them to a section the Sub-admin does not hold.
         $this->actingAs($this->office7A)->patchJson("/api/v1/students/{$student7A->public_id}", ['section_id' => $this->section7B->id])
             ->assertForbidden();
-        $this->assertSame($this->section7A->id, $student7A->fresh()->latestEnrollment->section_id);
+        $this->assertSame($this->section7A->id, $student7A->fresh()->currentEnrollment->section_id);
 
         $this->actingAs($this->office7A)->postJson('/api/v1/students', ['student_number' => 'S-0100', 'name' => 'New', 'section_id' => $this->section7B->id])
             ->assertForbidden();

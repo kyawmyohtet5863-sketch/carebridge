@@ -20,7 +20,7 @@ use Illuminate\Validation\Rule;
 class SupportOversightController extends Controller
 {
     private const RELATIONS = [
-        'responsible', 'student.latestEnrollment.section.schoolClass', 'student.latestEnrollment.section.academicYear',
+        'responsible', 'student.currentEnrollment.section.schoolClass', 'student.currentEnrollment.section.academicYear',
     ];
 
     public function __construct(
@@ -44,7 +44,7 @@ class SupportOversightController extends Controller
         $show = $data['show'] ?? 'past_follow_up';
         $query = $this->oversight->visibleTo($request->user())->with(self::RELATIONS);
         if (isset($data['section_id'])) {
-            $query->whereHas('student.latestEnrollment', fn ($e) => $e->where('section_id', $data['section_id']));
+            $query->whereHas('student.currentEnrollment', fn ($e) => $e->where('section_id', $data['section_id']));
         }
         match ($show) {
             'past_follow_up' => $this->oversight->pastFollowUp($query),
@@ -95,7 +95,7 @@ class SupportOversightController extends Controller
     /** @return array<string, mixed> */
     private function student(Student $student): array
     {
-        $section = $student->latestEnrollment?->section;
+        $section = $student->currentEnrollment?->section;
 
         return [
             'id' => $student->public_id,

@@ -48,7 +48,7 @@ class ParentPortalController extends Controller
     {
         $guardian = $this->guardian($request);
         $children = $guardian->students()
-            ->with('latestEnrollment.section.schoolClass', 'latestEnrollment.section.academicYear')
+            ->with('currentEnrollment.section.schoolClass', 'currentEnrollment.section.academicYear')
             ->withCount([
                 'monthlyReports as published_reports_count' => fn ($q) => $q->visibleToGuardians(),
                 'monthlyReports as new_reports_count' => fn ($q) => $q->whereHas(
@@ -67,8 +67,8 @@ class ParentPortalController extends Controller
                 'name' => $child->name,
                 'relationship' => $child->pivot->relationship,
                 'is_active' => $child->is_active,
-                'section' => $child->latestEnrollment?->section
-                    ? new SectionResource($child->latestEnrollment->section)
+                'section' => $child->currentEnrollment?->section
+                    ? new SectionResource($child->currentEnrollment->section)
                     : null,
                 'published_reports_count' => $child->published_reports_count,
                 // Their latest version is not yet confirmed by this guardian.

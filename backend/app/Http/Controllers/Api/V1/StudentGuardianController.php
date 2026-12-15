@@ -50,7 +50,7 @@ class StudentGuardianController extends Controller
 
         $this->links->linkDirectly($student, $guardian, $request->user(), $request->validated());
 
-        return new StudentResource($student->load('latestEnrollment.section.schoolClass', 'latestEnrollment.section.academicYear', 'guardians.user'));
+        return new StudentResource($student->load('currentEnrollment.section.schoolClass', 'currentEnrollment.section.academicYear', 'guardians.user'));
     }
 
     /** POST /students/{student}/guardians/{guardian}/revoke { reason } */

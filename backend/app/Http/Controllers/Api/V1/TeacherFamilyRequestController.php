@@ -20,7 +20,7 @@ class TeacherFamilyRequestController extends Controller
 {
     private const RELATIONS = [
         'guardian.user', 'owner',
-        'student.latestEnrollment.section.schoolClass', 'student.latestEnrollment.section.academicYear',
+        'student.currentEnrollment.section.schoolClass', 'student.currentEnrollment.section.academicYear',
     ];
 
     public function __construct(private readonly FamilyRequestService $requests) {}

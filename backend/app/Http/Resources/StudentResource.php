@@ -24,8 +24,8 @@ class StudentResource extends JsonResource
             'is_active' => $this->is_active,
             // Section in the most recent academic year, or null if not enrolled.
             'section' => $this->whenLoaded(
-                'latestEnrollment',
-                fn () => $this->latestEnrollment ? new SectionResource($this->latestEnrollment->section) : null,
+                'currentEnrollment',
+                fn () => $this->currentEnrollment ? new SectionResource($this->currentEnrollment->section) : null,
             ),
             // Current, active links only. Loaded only for users who may verify
             // guardian links for this student (StudentController).

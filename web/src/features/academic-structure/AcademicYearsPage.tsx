@@ -13,6 +13,7 @@ export function AcademicYearsPage() {
   const years = useCollection<AcademicYear>('/academic-years')
   const save = useApiAction()
   const remove = useApiAction()
+  const makeCurrent = useApiAction()
   const [form, setForm] = useState(emptyForm)
 
   async function handleSubmit(event: FormEvent) {
@@ -28,9 +29,19 @@ export function AcademicYearsPage() {
     if (await remove.run('DELETE', `/academic-years/${year.id}`)) await years.reload()
   }
 
+  /** Moves every student to their class in this year, where they have one: see the intro. */
+  async function handleMakeCurrent(year: AcademicYear) {
+    if (!window.confirm(t('years.makeCurrentConfirm', { name: year.name }))) return
+    const body = { name: year.name, starts_on: year.starts_on, ends_on: year.ends_on, is_current: true }
+    if (await makeCurrent.run('PUT', `/academic-years/${year.id}`, body)) await years.reload()
+  }
+
   return (
     <section className="space-y-6">
-      <h1 className="text-2xl font-semibold text-neutral-900">{t('nav.academicYears')}</h1>
+      <div>
+        <h1 className="text-2xl font-semibold text-neutral-900">{t('nav.academicYears')}</h1>
+        <p className="mt-2 max-w-3xl text-neutral-600">{t('years.intro')}</p>
+      </div>
 
       <form onSubmit={handleSubmit} className="grid gap-4 rounded-lg border border-neutral-200 bg-white p-4 sm:grid-cols-4">
         <TextField
@@ -75,7 +86,7 @@ export function AcademicYearsPage() {
         </div>
       </form>
 
-      <ErrorBanner message={years.error ?? remove.error} />
+      <ErrorBanner message={years.error ?? remove.error ?? makeCurrent.error} />
       <DataTable
         rows={years.items}
         loading={years.loading}
@@ -92,13 +103,26 @@ export function AcademicYearsPage() {
           {
             header: t('common.actions'),
             cell: (y) => (
-              <DangerButton
-                onClick={() => handleDelete(y)}
-                disabled={remove.submitting}
-                aria-label={t('common.deleteAria', { name: y.name })}
-              >
-                {t('common.delete')}
-              </DangerButton>
+              <div className="flex flex-wrap gap-2">
+                {!y.is_current && (
+                  <button
+                    type="button"
+                    onClick={() => handleMakeCurrent(y)}
+                    disabled={makeCurrent.submitting}
+                    aria-label={t('years.makeCurrentAria', { name: y.name })}
+                    className="rounded-md border border-primary-700 px-3 py-1.5 text-sm font-medium whitespace-nowrap text-primary-800 hover:bg-primary-50 disabled:opacity-60"
+                  >
+                    {t('years.makeCurrent')}
+                  </button>
+                )}
+                <DangerButton
+                  onClick={() => handleDelete(y)}
+                  disabled={remove.submitting}
+                  aria-label={t('common.deleteAria', { name: y.name })}
+                >
+                  {t('common.delete')}
+                </DangerButton>
+              </div>
             ),
           },
         ]}

@@ -33,7 +33,7 @@ class ChildProfileController extends Controller
         $guardian = $request->user()->guardian ?? abort(403, 'This account has no guardian profile.');
         $child = $guardian->students()
             ->where('students.public_id', $student)
-            ->with('latestEnrollment.section.schoolClass', 'latestEnrollment.section.academicYear')
+            ->with('currentEnrollment.section.schoolClass', 'currentEnrollment.section.academicYear')
             ->first() ?? abort(404, 'Student not found.');
 
         $classes = $child->enrollments()
@@ -48,7 +48,7 @@ class ChildProfileController extends Controller
                 'name' => $child->name,
                 'date_of_birth' => $child->date_of_birth?->toDateString(),
                 'is_active' => $child->is_active,
-                'section' => $child->latestEnrollment?->section ? new SectionResource($child->latestEnrollment->section) : null,
+                'section' => $child->currentEnrollment?->section ? new SectionResource($child->currentEnrollment->section) : null,
                 'classes' => $classes->map(fn (Enrollment $e) => new SectionResource($e->section))->values(),
                 'link' => [
                     'relationship' => (string) $child->pivot->relationship,

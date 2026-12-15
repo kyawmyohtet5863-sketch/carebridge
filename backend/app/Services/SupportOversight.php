@@ -33,7 +33,7 @@ class SupportOversight
         }
 
         return SupportGoal::query()->when($sections !== null, fn ($q) => $q->whereHas(
-            'student.latestEnrollment',
+            'student.currentEnrollment',
             fn ($e) => $e->whereIn('section_id', $sections),
         ));
     }

@@ -11,6 +11,16 @@ class AcademicYear extends Model
 {
     protected $attributes = ['is_current' => false];
 
+    protected static function booted(): void
+    {
+        // Enrollments copy the start date (see Student::currentEnrollment).
+        static::updated(function (AcademicYear $year) {
+            if ($year->wasChanged('starts_on')) {
+                Enrollment::where('academic_year_id', $year->id)->update(['year_starts_on' => $year->getAttributes()['starts_on']]);
+            }
+        });
+    }
+
     protected function casts(): array
     {
         return [

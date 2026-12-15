@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\SchoolClock;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -41,13 +42,29 @@ class Student extends Model
     }
 
     /**
-     * The enrollment in the most recent academic year.
+     * The student's current class: their enrollment in the year the Main Admin
+     * marked current, or else their latest year that does not start after it.
+     * With no year marked current, their latest year that has started (school
+     * time). Enrollments in later years can be prepared in advance: they give
+     * nobody access until their year is marked current.
      *
      * @return HasOne<Enrollment, $this>
      */
-    public function latestEnrollment(): HasOne
+    public function currentEnrollment(): HasOne
     {
-        return $this->hasOne(Enrollment::class)->latestOfMany('academic_year_id');
+        // Compared as the database stores dates, so both sides use one format.
+        $today = app(SchoolClock::class)->today()->format((new AcademicYear)->getDateFormat());
+
+        return $this->hasOne(Enrollment::class)->ofMany(
+            ['year_starts_on' => 'max'],
+            fn ($query) => $query->where(
+                'enrollments.year_starts_on',
+                '<=',
+                fn ($cutoff) => $cutoff->from('academic_years')
+                    ->selectRaw('coalesce(max(starts_on), ?)', [$today])
+                    ->where('is_current', true),
+            ),
+        );
     }
 
     /**

@@ -195,7 +195,7 @@ class ReportReceiptsTest extends TestCase
         // A report of another of her children that is not published.
         $three = Student::where('student_number', 'S-0003')->first();
         $draft = MonthlyReport::create([
-            'student_id' => $three->id, 'section_id' => $three->latestEnrollment->section_id, 'exam_period_id' => $this->november->id,
+            'student_id' => $three->id, 'section_id' => $three->currentEnrollment->section_id, 'exam_period_id' => $this->november->id,
         ]);
         $this->actingAs($this->mother)
             ->postJson("/api/v1/my/children/{$three->public_id}/reports/{$draft->public_id}/receipt", ['revision' => 1])

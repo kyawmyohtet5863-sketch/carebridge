@@ -42,7 +42,7 @@ class GuardianLinkService
      */
     public function canVerify(User $user, ?Student $student): bool
     {
-        $sectionId = $student?->latestEnrollment?->section_id;
+        $sectionId = $student?->currentEnrollment?->section_id;
         if ($student !== null && $sectionId === null) {
             // Not enrolled anywhere: only a school-wide verifier.
             return $this->access->can($user, Capability::GuardianLinksVerify);
@@ -72,7 +72,7 @@ class GuardianLinkService
         }
 
         return LinkRequest::query()->when($sections !== null, fn ($q) => $q->whereHas(
-            'student.latestEnrollment',
+            'student.currentEnrollment',
             fn ($e) => $e->whereIn('section_id', $sections),
         ));
     }
