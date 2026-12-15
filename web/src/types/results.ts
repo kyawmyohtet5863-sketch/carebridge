@@ -116,7 +116,7 @@ export interface ReportDetail {
   /** Current guardians who have not confirmed the latest version. */
   waiting_for_receipt: string[]
   /** What the signed-in user may do now. The server checks again on every action. */
-  can: { edit: boolean; submit: boolean; return: boolean; reopen: boolean; publish: boolean }
+  can: { edit: boolean; submit: boolean; return: boolean; reopen: boolean; publish: boolean; export: boolean }
   /** Why someone who may publish in this section cannot publish this report. */
   publish_blocked: 'own_report' | null
 }

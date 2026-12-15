@@ -55,6 +55,7 @@ export function RegisterForm({ register, onSaved }: RegisterFormProps) {
   )
 
   const readOnly = !register.editable
+  const anyLocked = register.students.some((s) => s.locked)
   const unmarked = register.students.filter((s) => !entries[s.id].status)
 
   const changed = (id: string) => {
@@ -142,6 +143,12 @@ export function RegisterForm({ register, onSaved }: RegisterFormProps) {
         )
       )}
 
+      {!readOnly && anyLocked && (
+        <p id="register-locked" className="rounded-md border border-neutral-200 bg-neutral-50 px-3 py-2 text-sm text-neutral-700">
+          {t('register.locked')}
+        </p>
+      )}
+
       <div className="flex flex-wrap items-center justify-between gap-3">
         {/* On a day off nothing is missing: there was no attendance to take. */}
         {!register.day_off && (
@@ -202,7 +209,10 @@ export function RegisterForm({ register, onSaved }: RegisterFormProps) {
                       )}
                     </td>
                     <td className="px-4 py-2">
-                      <fieldset disabled={readOnly}>
+                      <fieldset
+                        disabled={readOnly || student.locked}
+                        aria-describedby={!readOnly && student.locked ? 'register-locked' : undefined}
+                      >
                         <legend className="sr-only">{t('register.legend', { name: student.name })}</legend>
                         <div className="flex gap-1">
                           {attendanceStatuses.map((option) => (
@@ -234,7 +244,7 @@ export function RegisterForm({ register, onSaved }: RegisterFormProps) {
                         aria-label={t('register.remarksAria', { name: student.name })}
                         value={entry.remarks}
                         maxLength={255}
-                        disabled={readOnly}
+                        disabled={readOnly || student.locked}
                         onChange={(e) => update(student.id, { remarks: e.target.value })}
                         className="w-full min-w-40 rounded-md border border-neutral-300 px-2 py-1 focus:border-primary-600 focus:outline-none disabled:bg-neutral-50"
                       />
@@ -261,7 +271,7 @@ export function RegisterForm({ register, onSaved }: RegisterFormProps) {
         <ReasonField value={corrections.reason} onChange={corrections.setReason} errors={save.fieldErrors.reason} />
       )}
 
-      <ErrorBanner message={save.error ?? save.fieldErrors.date?.[0] ?? rowErrors[0]?.[1][0] ?? null} />
+      <ErrorBanner message={save.error ?? save.fieldErrors.date?.[0] ?? save.fieldErrors.records?.[0] ?? rowErrors[0]?.[1][0] ?? null} />
       {done && (
         <p role="status" className="text-sm font-medium text-primary-800">
           {t('register.saved')}

@@ -59,6 +59,16 @@ class ReportService
         };
     }
 
+    /**
+     * Downloading published reports as files, for someone who may see them.
+     * A separate grant for Sub-admins (planning report v1.1, section 4).
+     */
+    public function canExport(User $user, Section $section): bool
+    {
+        return $this->canView($user, $section)
+            && (! $user->role->isAdministrator() || $this->access->can($user, Capability::ReportsExport, $section->id));
+    }
+
     /** Submitting is the teachers' step; administrators may submit with `assessments.edit`. */
     public function canSubmit(User $user, Section $section): bool
     {

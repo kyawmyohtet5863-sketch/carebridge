@@ -5,7 +5,7 @@ import type { AcademicYear, SchoolClass, Section } from '../types/academic'
 import type { TeacherAssignment } from '../types/assignments'
 import type { AttendanceRegister, RegisterStudent } from '../types/attendance'
 import type { User } from '../types/user'
-import { adminUser, json, mockApi, renderAt, signInAs } from './helpers'
+import { adminUser, json, mockApi, renderAt, signInAs, subAdminUser } from './helpers'
 
 const year: AcademicYear = { id: 1, name: '2026-2027', starts_on: '2026-06-01', ends_on: '2027-03-31', is_current: true }
 const grade7: SchoolClass = { id: 7, name: 'Grade 7', grade_level: 7 }
@@ -30,7 +30,7 @@ const blank = (id: string, name: string): RegisterStudent => ({
   recorded_at: null,
   version: null,
   needs_reason: false,
-  has_history: false,
+  locked: false, has_history: false,
 })
 
 const register = (overrides: Partial<AttendanceRegister> = {}): AttendanceRegister => ({
@@ -87,6 +87,37 @@ describe('teacher attendance', () => {
     ).toBeInTheDocument()
     expect(screen.queryByText(/can no longer be changed by you/)).not.toBeInTheDocument()
     expect(screen.queryByText(/not marked yet/)).not.toBeInTheDocument()
+  })
+
+  it('locks what was saved earlier for someone who may only take attendance', async () => {
+    const office = subAdminUser({ 'attendance.record': [1] })
+    const saved = register({
+      students: [
+        { ...blank('s-1', 'Demo Student One'), status: 'absent', recorded_by: 'Demo Math Teacher', version: 'v1', needs_reason: true, locked: true },
+        blank('s-2', 'Demo Student Two'),
+      ],
+    })
+    const fetchMock = mockApi({
+      ...signInAs(office),
+      'GET /sections': () => json(200, { data: [section7A] }),
+      'GET /attendance?section_id=1': () => json(200, { data: saved }),
+      'POST /attendance/bulk': () => json(200, { data: saved }),
+    })
+    renderAt('/admin/attendance')
+    const user = userEvent.setup()
+    await screen.findByRole('option', { name: 'Grade 7 A (2026-2027)' })
+    await user.selectOptions(screen.getByLabelText('Section'), '1')
+
+    const locked = await screen.findByRole('group', { name: 'Attendance for Demo Student One' })
+    expect(locked).toBeDisabled()
+    expect(locked).toHaveAccessibleDescription(/What was saved on an earlier day is locked/)
+    expect(screen.getByLabelText('Remarks for Demo Student One')).toBeDisabled()
+
+    // A student nobody marked can still be marked, and only that row is sent.
+    await user.click(screen.getByRole('button', { name: 'Mark remaining as present' }))
+    await user.click(screen.getByRole('button', { name: 'Save attendance' }))
+    expect(await screen.findByText('Attendance saved.')).toBeInTheDocument()
+    expect(postBodies(fetchMock)[0]).toMatchObject({ records: [{ student_id: 's-2', status: 'present' }] })
   })
 
   it('marks students, fills the rest as present, and saves the whole register', async () => {

@@ -7,12 +7,15 @@ import { useAccess } from '../auth/useAccess'
 import { sectionLabel } from '../academic-structure/sectionLabel'
 import { AttendanceSheet } from './AttendanceSheet'
 
-/** Administrators can view and correct attendance for any section and date. */
+/**
+ * Administrators take or correct attendance in the sections they were given.
+ * The register says which dates and rows they may change.
+ */
 export function AdminAttendancePage() {
   const { t } = useI18n()
   const sections = useCollection<Section>('/sections')
   const [sectionId, setSectionId] = useState('')
-  const allowed = useAccess().sectionsFor(sections.items, 'attendance.correct')
+  const allowed = useAccess().sectionsFor(sections.items, 'attendance.record', 'attendance.correct')
 
   return (
     <section className="space-y-6">

@@ -20,6 +20,8 @@ use Illuminate\Validation\ValidationException;
  * Attendance rules in one place:
  * - Administrators may record and correct attendance for sections where they
  *   hold `attendance.correct` (a Main Admin: every section), for any date in the year.
+ * - Sub-admins with only `attendance.record` take recent registers like a
+ *   teacher, but cannot change what was saved on an earlier day.
  * - Teachers may record attendance for sections where they have an active
  *   assignment (any subject), and only for recent dates.
  * - Dates must be inside the section's academic year, not in the future, and
@@ -47,10 +49,21 @@ class AttendanceService
     public function canRecord(User $user, Section $section): bool
     {
         return match ($user->role) {
-            UserRole::MainAdmin, UserRole::SubAdmin => $this->access->can($user, Capability::AttendanceCorrect, $section->id),
+            UserRole::MainAdmin, UserRole::SubAdmin => $this->access->can($user, Capability::AttendanceRecord, $section->id)
+                || $this->access->can($user, Capability::AttendanceCorrect, $section->id),
             UserRole::Teacher => (bool) $user->teacher?->teachesSection($section->id),
             default => false,
         };
+    }
+
+    /**
+     * Whether this user, who may record attendance here, may also change what
+     * was saved on an earlier day. Teachers may, with a reason, for the same
+     * recent dates they record.
+     */
+    public function canCorrect(User $user, Section $section): bool
+    {
+        return ! $user->role->isAdministrator() || $this->access->can($user, Capability::AttendanceCorrect, $section->id);
     }
 
     /** Whether this user may still change attendance for this date. */
@@ -100,10 +113,11 @@ class AttendanceService
             return "The date must be within the {$year->name} academic year.";
         }
 
-        // Administrators only get here with `attendance.correct`, which allows any date in the year.
+        // `attendance.correct` allows any date in the year.
         $days = config('school.attendance_correction_days');
-        if (! $user->role->isAdministrator() && $day < $today->subDays($days)->toDateString()) {
-            return "Teachers can only record attendance for the last {$days} days. Ask an administrator to correct older records.";
+        $anyDate = $user->role->isAdministrator() && $this->canCorrect($user, $section);
+        if (! $anyDate && $day < $today->subDays($days)->toDateString()) {
+            return "You can only record attendance for the last {$days} days. Ask an administrator who can correct attendance to change older records.";
         }
 
         return null;
@@ -220,6 +234,12 @@ class AttendanceService
                 }
                 if ($conflicts) {
                     throw new RecordChangedException($conflicts);
+                }
+                if ($correctsEarlierDay && ! $this->canCorrect($user, $section)) {
+                    throw CodedValidationException::withCodes(['records' => [
+                        'attendance_correction_not_allowed',
+                        'You can take attendance, but not change what was saved on an earlier day.',
+                    ]]);
                 }
                 $this->changes->assertReason($correctsEarlierDay, $reason);
 

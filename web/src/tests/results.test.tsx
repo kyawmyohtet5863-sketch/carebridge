@@ -5,7 +5,7 @@ import type { AcademicYear, SchoolClass, Section } from '../types/academic'
 import type { TeacherAssignment } from '../types/assignments'
 import type { ExamPeriod, MarkSheet, MarkSheetStudent, ReportDetail, ReportList } from '../types/results'
 import type { User } from '../types/user'
-import { adminUser, json, mockApi, renderAt, signInAs } from './helpers'
+import { adminUser, json, mockApi, renderAt, signInAs, subAdminUser } from './helpers'
 
 const year: AcademicYear = { id: 1, name: '2026-2027', starts_on: '2026-06-01', ends_on: '2027-03-31', is_current: true }
 const grade7: SchoolClass = { id: 7, name: 'Grade 7', grade_level: 7 }
@@ -84,7 +84,7 @@ const report = (overrides: Partial<ReportDetail> = {}): ReportDetail => ({
   correction_reason: null,
   publications: [],
   waiting_for_receipt: [],
-  can: { edit: true, submit: true, return: false, reopen: false, publish: false },
+  can: { edit: true, submit: true, return: false, reopen: false, publish: false, export: false },
   publish_blocked: null,
   ...overrides,
 })
@@ -272,7 +272,7 @@ describe('monthly reports', () => {
           data: report({
             missing_subjects: ['English'],
             subjects: [{ ...report().subjects[0], mark: null }, report().subjects[1]],
-            can: { edit: true, submit: false, return: false, reopen: false, publish: false },
+            can: { edit: true, submit: false, return: false, reopen: false, publish: false, export: false },
           }),
         }),
     })
@@ -314,7 +314,7 @@ describe('monthly reports', () => {
           status: 'submitted',
           submitted_by: 'Demo Math Teacher',
           submitted_at: '2026-12-01T09:00:00+00:00',
-          can: { edit: false, submit: false, return: false, reopen: false, publish: false },
+          can: { edit: false, submit: false, return: false, reopen: false, publish: false, export: false },
         }
         return json(200, { data: current })
       },
@@ -356,7 +356,7 @@ describe('administrator review', () => {
     status: 'submitted',
     submitted_by: 'Demo Math Teacher',
     submitted_at: '2026-12-01T09:00:00+00:00',
-    can: { edit: false, submit: false, return: true, reopen: false, publish: true },
+    can: { edit: false, submit: false, return: true, reopen: false, publish: true, export: false },
   })
 
   it('publishes a submitted report after confirming', async () => {
@@ -371,7 +371,7 @@ describe('administrator review', () => {
           status: 'published',
           revision: 1,
           publications: [{ revision: 1, published_at: '2026-12-02T09:00:00+00:00', published_by: 'Demo Admin', correction_reason: null, own_report: false, receipts: [] }],
-          can: { edit: false, submit: false, return: false, reopen: false, publish: false },
+          can: { edit: false, submit: false, return: false, reopen: false, publish: false, export: false },
         }
         return json(200, { data: current })
       },
@@ -384,6 +384,27 @@ describe('administrator review', () => {
     expect(await screen.findByText('Published')).toBeInTheDocument()
     expect(screen.getByText(/Revision 1 published by Demo Admin/)).toBeInTheDocument()
     expect(postBodies(fetchMock).map((c) => c.url)).toEqual(['/monthly-reports/r-1/publish'])
+  })
+
+  it('offers no download to someone who may read the report but not export it', async () => {
+    mockApi({
+      ...signInAs(subAdminUser({ 'reports.review': [1] })),
+      'GET /monthly-reports/r-1': () =>
+        json(200, {
+          data: report({
+            status: 'published',
+            revision: 1,
+            publications: [
+              { revision: 1, published_at: '2026-12-02T09:00:00Z', published_by: 'Demo Admin', correction_reason: null, own_report: false, receipts: [] },
+            ],
+            can: { edit: false, submit: false, return: false, reopen: true, publish: false, export: false },
+          }),
+        }),
+    })
+    renderAt('/admin/reports/r-1')
+
+    expect(await screen.findByText(/Revision 1 published/)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Download PDF' })).not.toBeInTheDocument()
   })
 
   it('explains why a reviewer cannot publish a report they prepared', async () => {
@@ -426,7 +447,7 @@ describe('administrator review', () => {
     const published = report({
       status: 'published',
       revision: 1,
-      can: { edit: false, submit: false, return: false, reopen: true, publish: false },
+      can: { edit: false, submit: false, return: false, reopen: true, publish: false, export: false },
     })
     let current = published
     const fetchMock = mockApi({
@@ -440,7 +461,7 @@ describe('administrator review', () => {
           return_reason: reason,
           returned_by: 'Demo Admin',
           correction_reason: reason,
-          can: { edit: false, submit: false, return: false, reopen: false, publish: false },
+          can: { edit: false, submit: false, return: false, reopen: false, publish: false, export: false },
         })
         return json(200, { data: current })
       },
@@ -482,7 +503,7 @@ describe('administrator review', () => {
               },
             ],
             waiting_for_receipt: ['Demo Guardian One', 'Demo Father'],
-            can: { edit: false, submit: false, return: false, reopen: true, publish: false },
+            can: { edit: false, submit: false, return: false, reopen: true, publish: false, export: true },
           }),
         }),
     })

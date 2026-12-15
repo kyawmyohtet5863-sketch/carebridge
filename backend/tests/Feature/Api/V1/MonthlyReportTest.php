@@ -127,7 +127,7 @@ class MonthlyReportTest extends TestCase
             // Only attendance inside the exam period (November) is counted.
             ->assertJsonPath('data.attendance', ['present' => 2, 'absent' => 1, 'late' => 0, 'leave' => 0])
             ->assertJsonPath('data.missing_subjects', ['English'])
-            ->assertJsonPath('data.can', ['edit' => true, 'submit' => false, 'return' => false, 'reopen' => false, 'publish' => false]);
+            ->assertJsonPath('data.can', ['edit' => true, 'submit' => false, 'return' => false, 'reopen' => false, 'publish' => false, 'export' => false]);
     }
 
     public function test_teachers_only_see_reports_for_sections_they_teach(): void

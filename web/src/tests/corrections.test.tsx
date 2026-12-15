@@ -26,7 +26,7 @@ const student = (id: string, name: string, overrides: Partial<RegisterStudent> =
   recorded_at: null,
   version: null,
   needs_reason: false,
-  has_history: false,
+  locked: false, has_history: false,
   ...overrides,
 })
 

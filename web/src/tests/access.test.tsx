@@ -75,7 +75,7 @@ describe('Sub-admin view', () => {
 
 describe('Main Admin: Sub-admin access', () => {
   const capabilities: CapabilityInfo[] = [
-    { value: 'attendance.correct', label: 'View and correct attendance', description: 'Any date in the academic year.', school_wide_only: false },
+    { value: 'attendance.correct', label: 'Take and correct attendance', description: 'Any date in the academic year.', school_wide_only: false },
     { value: 'settings.academic', label: 'Change school structure', description: 'Years, classes…', school_wide_only: true },
   ]
   const studentsGrant: AccessGrant = {
@@ -119,16 +119,16 @@ describe('Main Admin: Sub-admin access', () => {
     renderAt('/admin/sub-admins/sa-1')
     const user = userEvent.setup()
 
-    await waitFor(() => expect(screen.getByRole('option', { name: 'View and correct attendance' })).toBeInTheDocument())
+    await waitFor(() => expect(screen.getByRole('option', { name: 'Take and correct attendance' })).toBeInTheDocument())
     await user.selectOptions(screen.getByLabelText('Access'), 'attendance.correct')
     await waitFor(() => expect(screen.getByRole('option', { name: 'Grade 7 B (2026-2027)' })).toBeInTheDocument())
     await user.selectOptions(screen.getByLabelText('Where'), '2')
     await user.type(screen.getByLabelText('Reason'), 'Covering for the 7B office.')
 
     const preview = screen.getByRole('note')
-    expect(preview).toHaveTextContent('will be able to view and correct attendance for Grade 7 B (2026-2027) until you remove it')
+    expect(preview).toHaveTextContent('will be able to take and correct attendance for Grade 7 B (2026-2027) until you remove it')
     expect(preview).toHaveTextContent(
-      'Access after saving: Manage students and enrollment (Grade 7 A (2026-2027)); View and correct attendance (Grade 7 B (2026-2027)).',
+      'Access after saving: Manage students and enrollment (Grade 7 A (2026-2027)); Take and correct attendance (Grade 7 B (2026-2027)).',
     )
 
     await user.click(screen.getByRole('button', { name: 'Give access' }))

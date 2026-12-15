@@ -51,10 +51,12 @@ Four roles ([planning report v1.1](../docs/PANELS_AND_PERMISSIONS_PLAN.md), sect
 | `students.manage` | Section or school | Students list, create, edit, enroll, delete (only students currently in the section) |
 | `guardian_links.verify` | Section or school | Approve or reject family link requests, link directly, remove links, read guardian contact details and link history |
 | `assignments.manage` | Section or school | Teacher assignments; the teacher list |
-| `attendance.correct` | Section or school | Attendance register for any date in the year |
+| `attendance.record` | Section or school | Attendance registers for the last few days, and fixing an entry on the day it was saved. Earlier entries are `locked` |
+| `attendance.correct` | Section or school | Attendance registers for any date in the year, and correcting earlier entries with a reason (includes `attendance.record`) |
 | `assessments.edit` | Section or school | Marks and comments; submitting reports |
 | `reports.review` | Section or school | Reading reports; returning them |
 | `reports.publish` | Section or school | Reading reports; publishing them |
+| `reports.export` | Section or school | Downloading PDFs of published reports they may already read (gives no access by itself) |
 | `requests.manage` | Section or school | Reading and answering family requests |
 | `settings.language` | Whole school only | Changing the school's default language |
 | `branding.edit` | Whole school only | Editing the branding draft: name, logo, colours |
@@ -139,7 +141,7 @@ Four roles ([planning report v1.1](../docs/PANELS_AND_PERMISSIONS_PLAN.md), sect
 | PUT | `/api/v1/monthly-reports/{uuid}/comment` | Administrator, or teacher assigned to the report's section |
 | POST | `/api/v1/monthly-reports/{uuid}/submit` | Administrator, or teacher assigned to the report's section |
 | POST | `/api/v1/monthly-reports/{uuid}/return`, `.../publish` | Administrator |
-| GET | `/api/v1/monthly-reports/{uuid}/pdf?revision=&lang=` | Anyone who may see the report (published versions only) |
+| GET | `/api/v1/monthly-reports/{uuid}/pdf?revision=&lang=` | Teacher who may see the report, or administrator who may see it and has `reports.export` (published versions only) |
 | POST | `/api/v1/monthly-reports/{uuid}/reopen` | Administrator with `reports.review` (`{ reason }`; a published report, for correction) |
 | GET | `/api/v1/my/children` | Guardian (own verified children; each with its agreed next steps and the number of proposed support goals waiting for this guardian's answer) |
 | GET, POST | `/api/v1/my/link-requests` | Guardian (`{ student_number, student_name, date_of_birth?, relationship, note? }`; 10 per minute) |
@@ -181,10 +183,11 @@ Rules:
 
 Attendance rules ([AttendanceService](app/Services/AttendanceService.php)):
 
-- A teacher with any active assignment in a section may take its attendance; administrators may take any section's.
+- A teacher with any active assignment in a section may take its attendance; administrators with `attendance.record` or `attendance.correct` for it may too.
 - A bulk save is all or nothing: one student who is not enrolled in the section rejects the whole register.
 - Dates must be inside the section's academic year and not in the future.
-- Teachers may record or correct only the last `ATTENDANCE_CORRECTION_DAYS` days (default 7); administrators may correct any date in the year.
+- Teachers may record or correct only the last `ATTENDANCE_CORRECTION_DAYS` days (default 7); administrators with `attendance.correct` any date in the year.
+- With only `attendance.record`, the same recent days can be recorded, but what was saved on an earlier day cannot be changed (`422` with code `attendance_correction_not_allowed`; such rows have `locked: true`).
 - No attendance is taken on a weekly day off or during a closure (`not_a_school_day`), so a holiday never looks like a missing register or an absence. Saturday and Sunday are days off by default. Attendance already recorded on a day that later becomes a day off stays, and can no longer be changed. Calendar changes are audited.
 - "Today" follows the school's timezone ([SchoolClock](app/Services/SchoolClock.php)), which the Main Admin sets in the app. `SCHOOL_TIMEZONE` is only the value a new database starts with (default `UTC`). **Set it to the school's timezone**, for example `Asia/Yangon`.
 - Moments are stored in UTC and shown in the school's timezone, on screen and in PDFs. Changing the timezone changes no stored record and is audited. An `expires_at` sent without a timezone means the school's time, so "until 31 December" ends with that day at the school.
@@ -217,7 +220,7 @@ Record corrections ([planning report v1.1](../docs/PANELS_AND_PERMISSIONS_PLAN.m
 
 Report PDFs ([ReportPdf](app/Services/ReportPdf.php), planning report v1.1, sections 5, 7 and 9):
 
-- Only published versions (`report_publications` snapshots) are exported, with exactly the access of the screen: a guardian's own children, staff who may see the report. Drafts and submitted reports never leave as files.
+- Only published versions (`report_publications` snapshots) are exported, with the access of the screen: a guardian's own children, staff who may see the report. A Sub-admin also needs `reports.export`; `can.export` on the report says so. Drafts and submitted reports never leave as files.
 - Labels follow `?lang=en|my`, else the account's language, else the school default. Names, marks and comments are printed as written. A corrected version and an earlier version say so, as on screen.
 - The page ([reports/pdf.blade.php](resources/views/reports/pdf.blade.php)) is rendered by **Gotenberg** (Chromium), which shapes Myanmar correctly; Noto Sans Myanmar is sent with it and embedded ([resources/fonts](resources/fonts/README.md), OFL). Set `GOTENBERG_URL` (default `http://127.0.0.1:3000`). Keep the service private: JavaScript is off and it only loads the files it is sent.
 - If the service fails, the API answers `503` with code `pdf_unavailable`; the report is still readable and printable on screen. Every export is audited as `report_publication.exported`. Responses are `Cache-Control: private, no-store`.

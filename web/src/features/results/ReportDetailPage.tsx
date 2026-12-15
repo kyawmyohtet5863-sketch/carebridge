@@ -104,7 +104,7 @@ function ReportView({ report, reload }: { report: ReportDetail; reload: () => Pr
         </div>
         <div className="flex flex-wrap items-start gap-3">
           {/* Only published versions are exported: the latest one, whatever is being edited now. */}
-          {report.publications.length > 0 && <DownloadPdfButton path={`${base}/pdf`} />}
+          {report.can.export && <DownloadPdfButton path={`${base}/pdf`} />}
           <ReportStatusBadge status={report.status} />
         </div>
       </div>
