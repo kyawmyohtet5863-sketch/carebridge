@@ -12,6 +12,7 @@ import { EarlierVersions } from './EarlierVersions'
 import { NewBadge } from '../../components/NewBadge'
 import { useMarkSeen } from '../../hooks/useMarkSeen'
 import { ShareForm } from './ShareForm'
+import { byMonth, countKinds } from './timeline'
 
 interface StudentPortfolioPageProps {
   /** e.g. "/teacher/portfolio" or "/parent". */
@@ -26,7 +27,7 @@ interface StudentPortfolioPageProps {
  * visible and checks every change.
  */
 export function StudentPortfolioPage({ backTo, backLabel }: StudentPortfolioPageProps) {
-  const { t } = useI18n()
+  const { t, formatDate } = useI18n()
   const { studentId = '' } = useParams()
   const portfolio = useResource<StudentPortfolio>(`/portfolio/students/${studentId}`)
   useMarkSeen(studentId ? { topic: 'portfolio', student: studentId } : null, portfolio.data?.seen_as_of)
@@ -73,25 +74,58 @@ export function StudentPortfolioPage({ backTo, backLabel }: StudentPortfolioPage
           {data.entries.length === 0 ? (
             <p className="rounded-lg border border-neutral-200 bg-white p-6 text-neutral-600">{t('portfolio.empty')}</p>
           ) : (
-            <ul className="space-y-4">
-              {data.entries.map((entry) => (
-                <li key={`${entry.id}-${entry.revision}-${entry.status ?? ''}`}>
-                  <EntryCard
-                    entry={entry}
-                    circle={data.circle}
-                    sharing={data.sharing}
-                    studentId={studentId}
-                    studentName={data.student.name}
-                    reload={portfolio.reload}
-                  />
-                </li>
+            <>
+              <YearCounts data={data} />
+              {byMonth(data.entries).map(({ month, entries }) => (
+                <div key={month} className="space-y-3 border-l-2 border-neutral-200 pl-4">
+                  <div>
+                    <h2 id={`month-${month}`} className="text-lg font-semibold text-neutral-900">
+                      {formatDate(`${month}-01T00:00:00`, { month: 'long', year: 'numeric' })}
+                    </h2>
+                    <KindCounts entries={entries} />
+                  </div>
+                  <ul aria-labelledby={`month-${month}`} className="space-y-4">
+                    {entries.map((entry) => (
+                      <li key={`${entry.id}-${entry.revision}-${entry.status ?? ''}`}>
+                        <EntryCard
+                          entry={entry}
+                          circle={data.circle}
+                          sharing={data.sharing}
+                          studentId={studentId}
+                          studentName={data.student.name}
+                          reload={portfolio.reload}
+                        />
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               ))}
-            </ul>
+            </>
           )}
         </>
       )}
     </section>
   )
+}
+
+/** "5 activities, 3 interests": plain counts of shared entries. Never a score, a share or a comparison. */
+function useKindCounts(entries: PortfolioEntry[]): string {
+  const { t } = useI18n()
+  return countKinds(entries)
+    .map(({ kind, count }) => t(`portfolio.count.${kind}.${count === 1 ? 'one' : 'other'}`, { count }))
+    .join(t('common.listSeparator'))
+}
+
+function KindCounts({ entries }: { entries: PortfolioEntry[] }) {
+  const counts = useKindCounts(entries)
+  return counts ? <p className="text-sm text-neutral-600">{counts}</p> : null
+}
+
+function YearCounts({ data }: { data: StudentPortfolio }) {
+  const { t } = useI18n()
+  const year = data.school_year
+  const counts = useKindCounts(data.entries.filter((e) => year && e.occurred_on >= year.starts_on && e.occurred_on <= year.ends_on))
+  return year && counts ? <p className="text-neutral-800">{t('portfolio.thisYear', { year: year.name, counts })}</p> : null
 }
 
 type Mode = 'view' | 'edit' | 'share' | 'withdraw'
@@ -147,7 +181,7 @@ function EntryCard({ entry, circle, sharing, studentId, studentName, reload }: E
             {formatDate(`${entry.occurred_on}T00:00:00`)} · {t(`portfolio.kind.${entry.kind}`)} ·{' '}
             {t(`portfolio.context.${entry.context}`)}
           </p>
-          <h2 className="mt-1 text-lg font-semibold text-neutral-900">
+          <h3 className="mt-1 text-lg font-semibold text-neutral-900">
             {entry.title}
             {entry.is_new && (
               <>
@@ -155,7 +189,7 @@ function EntryCard({ entry, circle, sharing, studentId, studentName, reload }: E
                 <NewBadge label={t('whatsNew.new')} />
               </>
             )}
-          </h2>
+          </h3>
           <p className="text-sm text-neutral-600">
             {entry.is_mine
               ? t('portfolio.byYou')

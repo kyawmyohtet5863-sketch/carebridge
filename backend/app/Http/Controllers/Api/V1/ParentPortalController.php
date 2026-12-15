@@ -28,6 +28,7 @@ use App\Services\SupportService;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\Response;
@@ -128,7 +129,7 @@ class ParentPortalController extends Controller
             ]);
     }
 
-    /** GET /my/children/{student}/reports: published reports, newest exam period first. */
+    /** GET /my/children/{student}/reports: published reports with their marks, newest exam period first. */
     public function reports(Request $request, string $student): JsonResponse
     {
         $child = $this->child($request, $student);
@@ -157,9 +158,29 @@ class ParentPortalController extends Controller
                     'received_at' => $this->receipts->receivedAt($this->guardian($request), $report->latestPublication),
                     // From an earlier school year; still the school's record.
                     'archived' => $report->status === ReportStatus::Archived,
+                    ...$this->publishedMarks($report->latestPublication),
                 ])->values(),
             ],
         ]);
+    }
+
+    /**
+     * The marks as published, for the family's month-by-month view: from the
+     * latest version's snapshot, never the live marks.
+     *
+     * @return array{academic_year: string, subjects: list<array<string, mixed>>}
+     */
+    private function publishedMarks(ReportPublication $publication): array
+    {
+        $snapshot = $publication->presentedSnapshot();
+
+        return [
+            'academic_year' => $snapshot['section']['academic_year'],
+            'subjects' => array_map(
+                fn (array $s) => Arr::only($s, ['code', 'name', 'mark', 'not_assessed', 'max_mark']),
+                $snapshot['subjects'],
+            ),
+        ];
     }
 
     /**

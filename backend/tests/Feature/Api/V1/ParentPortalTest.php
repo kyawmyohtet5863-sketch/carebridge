@@ -153,6 +153,21 @@ class ParentPortalTest extends TestCase
             ->assertJsonPath('data.revisions.0.revision', 1);
     }
 
+    public function test_the_report_list_carries_the_published_marks(): void
+    {
+        $report = $this->publishedReport();
+        // A change that has not been published is not shown.
+        AssessmentResult::where('student_id', $report->student_id)->update(['mark' => 10]);
+
+        $listed = $this->actingAs($this->guardianOne)->getJson($this->childUrl('S-0001', '/reports'))->assertOk()
+            ->assertJsonPath('data.reports.0.academic_year', '2026-2027')->json('data.reports.0.subjects');
+        $this->assertSame(['ENG' => 74, 'MATH' => 88], array_map(intval(...), array_column($listed, 'mark', 'code')));
+        // Marks only: comments belong to the report itself.
+        $this->assertEqualsCanonicalizing(['code', 'name', 'mark', 'not_assessed', 'max_mark'], array_keys($listed[0]));
+
+        $this->actingAs($this->guardianTwo)->getJson($this->childUrl('S-0001', '/reports'))->assertNotFound();
+    }
+
     public function test_another_familys_child_is_not_found(): void
     {
         $report = $this->publishedReport(); // Demo Student One, not Guardian Two's child

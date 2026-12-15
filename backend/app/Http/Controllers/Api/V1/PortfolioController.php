@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\PortfolioEntryRequest;
 use App\Http\Requests\Api\V1\SharePortfolioEntryRequest;
 use App\Http\Resources\SectionResource;
+use App\Models\AcademicYear;
 use App\Models\PortfolioEntry;
 use App\Models\PortfolioEntryRevision;
 use App\Models\PortfolioPolicy;
@@ -72,6 +73,12 @@ class PortfolioController extends Controller
                 'student' => $this->studentSummary($child),
                 'circle' => $this->circle->present($child, except: $user),
                 'sharing' => PortfolioPolicy::current()->summary(),
+                // The year in effect, to count its entries by kind.
+                'school_year' => ($year = AcademicYear::inEffect()) ? [
+                    'name' => $year->name,
+                    'starts_on' => $year->starts_on->toDateString(),
+                    'ends_on' => $year->ends_on->toDateString(),
+                ] : null,
                 'entries' => $this->portfolio->visibleEntries($user, $child)
                     ->map(fn (PortfolioEntry $entry) => [
                         ...$this->entry($entry, $user),
