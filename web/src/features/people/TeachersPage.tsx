@@ -38,7 +38,7 @@ export function TeachersPage() {
     <section className="space-y-6">
       <h1 className="text-2xl font-semibold text-neutral-900">{t('nav.teachers')}</h1>
 
-      <form onSubmit={handleSubmit} className="grid gap-4 rounded-lg border border-neutral-200 bg-white p-4 sm:grid-cols-5">
+      <form onSubmit={handleSubmit} className="grid gap-4 rounded-lg border border-neutral-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-[repeat(4,minmax(0,1fr))_auto]">
         <TextField
           label={t('common.name')}
           required
@@ -71,12 +71,12 @@ export function TeachersPage() {
           onChange={(e) => setForm({ ...form, password: e.target.value })}
           errors={save.fieldErrors.password}
         />
-        <div className="flex items-end">
+        <div className="flex items-end whitespace-nowrap">
           <PrimaryButton type="submit" disabled={save.submitting}>
             {t('teachers.add')}
           </PrimaryButton>
         </div>
-        <div className="sm:col-span-5">
+        <div className="col-span-full">
           <ErrorBanner message={save.error} />
         </div>
       </form>

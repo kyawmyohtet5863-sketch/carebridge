@@ -359,6 +359,37 @@ describe('monthly reports', () => {
     expect(postBodies(fetchMock, 'PUT')[0].body).toEqual({ body: 'A settled month.' })
   })
 
+  it('lists the history newest first, in the order things happened', async () => {
+    const version = { published_by: 'Demo Admin', own_report: false, receipts: [] }
+    teacherApi({
+      'GET /monthly-reports/r-1': () =>
+        json(200, {
+          data: report({
+            status: 'published',
+            revision: 2,
+            returned_by: 'Demo Admin',
+            returned_at: '2026-12-03T09:00:00+00:00',
+            submitted_by: 'Demo Math Teacher',
+            submitted_at: '2026-12-04T09:00:00+00:00',
+            publications: [
+              { ...version, revision: 2, published_at: '2026-12-05T09:00:00+00:00', correction_reason: 'Wrong mark' },
+              { ...version, revision: 1, published_at: '2026-12-02T09:00:00+00:00', correction_reason: null },
+            ],
+          }),
+        }),
+    })
+    renderAt('/teacher/reports/r-1')
+
+    const heading = await screen.findByRole('heading', { name: 'History' })
+    const rows = within(heading.parentElement!).getAllByRole('listitem').map((li) => li.textContent)
+    expect(rows).toEqual([
+      expect.stringContaining('Revision 2 published'),
+      expect.stringContaining('Submitted by Demo Math Teacher'),
+      expect.stringContaining('Returned by Demo Admin'),
+      expect.stringContaining('Revision 1 published'),
+    ])
+  })
+
   it('shows the return reason on a returned report', async () => {
     teacherApi({
       'GET /monthly-reports/r-1': () =>
