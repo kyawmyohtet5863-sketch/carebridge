@@ -64,6 +64,10 @@ describe('growth portfolio', () => {
       'href',
       '/teacher/portfolio/s-1',
     )
+    expect(screen.getByRole('link', { name: 'Support goals for Demo Student One' })).toHaveAttribute(
+      'href',
+      '/teacher/support/s-1',
+    )
   })
 
   it('saves a new entry as a private draft', async () => {

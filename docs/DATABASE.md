@@ -14,7 +14,7 @@ CareBridge uses PostgreSQL. SQL is the query language; PostgreSQL is the relatio
 | Attendance | `attendance_records` |
 | Assessment | `exam_periods`, `assessment_results`, `report_comments` |
 | Publishing | `monthly_reports`, `report_publications` |
-| Growth | `portfolio_entries`, `portfolio_entry_audiences` |
+| Growth and support | `portfolio_entries`, `portfolio_entry_audiences`, `support_goals`, `support_goal_events` |
 | Governance | `audit_logs` |
 
 ## Core relationships
@@ -27,6 +27,7 @@ CareBridge uses PostgreSQL. SQL is the query language; PostgreSQL is the relatio
 - Assessment results belong to a student, subject, and examination period.
 - Monthly reports group approved attendance summaries, results, and comments.
 - A portfolio entry belongs to a student and its author (a user). `portfolio_entry_audiences` lists the users the author shared it with; read access also requires an active guardian link or a current teaching assignment.
+- A support goal belongs to a student, its proposer and a responsible adult (users). `support_goal_events` is its timeline: one row per step, only ever added.
 
 ## Required constraints
 

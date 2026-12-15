@@ -56,7 +56,7 @@ Every error response carries a stable `code` so clients can show the message in 
 | 429 | `too_many_requests` |
 | Other | `server_error` |
 
-A `422` also carries `error_codes`: for each field, one code per failed rule, named after the Laravel rule in snake case (`required`, `max`, `date`, `in`, ...). Custom rule classes give `invalid`. Some errors have their own code, for example `auth.failed` for wrong sign-in details, `correction_reason_required` on `reason` when a save corrects a value from an earlier day, `not_assessed_with_mark` when a record is both not assessed and marked, `portfolio_audience_not_allowed` when a portfolio entry is shared with someone outside the student's circle, or `portfolio_revision_reason_required` when a shared entry is changed without a reason.
+A `422` also carries `error_codes`: for each field, one code per failed rule, named after the Laravel rule in snake case (`required`, `max`, `date`, `in`, ...). Custom rule classes give `invalid`. Some errors have their own code, for example `auth.failed` for wrong sign-in details, `correction_reason_required` on `reason` when a save corrects a value from an earlier day, `not_assessed_with_mark` when a record is both not assessed and marked, `portfolio_audience_not_allowed` when a portfolio entry is shared with someone outside the student's circle, `portfolio_revision_reason_required` when a shared entry is changed without a reason, `support_responsible_not_allowed`, `support_agreement_note_required` or `support_revision_unchanged` for support goals.
 
 Some errors replace the status code with their own:
 
@@ -109,6 +109,10 @@ POST   /api/v1/portfolio/students/{student}/entries
 PATCH  /api/v1/portfolio/entries/{entry}
 POST   /api/v1/portfolio/entries/{entry}/share
 POST   /api/v1/portfolio/entries/{entry}/withdraw
+
+GET    /api/v1/support/students/{student}
+POST   /api/v1/support/students/{student}/goals
+POST   /api/v1/support/goals/{goal}/{agree|comment|start|review|continue|complete|revise|close}
 ```
 
 The final endpoint design must be represented in an OpenAPI document and tested against both React and Flutter clients.

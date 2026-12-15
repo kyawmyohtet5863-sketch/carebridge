@@ -10,6 +10,7 @@ use App\Models\PortfolioEntry;
 use App\Models\Student;
 use App\Models\User;
 use App\Services\PortfolioService;
+use App\Services\StudentCircle;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -24,12 +25,15 @@ use Illuminate\Http\Response;
  */
 class PortfolioController extends Controller
 {
-    public function __construct(private readonly PortfolioService $portfolio) {}
+    public function __construct(
+        private readonly PortfolioService $portfolio,
+        private readonly StudentCircle $circle,
+    ) {}
 
     /** GET /portfolio/students: the students the user may write about. */
     public function students(Request $request): JsonResponse
     {
-        $students = $this->portfolio->studentsFor($request->user())
+        $students = $this->circle->studentsFor($request->user())
             ->with('latestEnrollment.section.schoolClass', 'latestEnrollment.section.academicYear')
             ->orderBy('name')
             ->get();
@@ -56,14 +60,7 @@ class PortfolioController extends Controller
         return response()->json([
             'data' => [
                 'student' => $this->studentSummary($child),
-                'circle' => $this->portfolio->circle($child)
-                    ->reject(fn (array $member) => $member['user']->id === $user->id)
-                    ->map(fn (array $member) => [
-                        'id' => $member['user']->public_id,
-                        'name' => $member['user']->name,
-                        'role' => $member['role'],
-                        'detail' => $member['detail'],
-                    ])->values(),
+                'circle' => $this->circle->present($child, except: $user),
                 'entries' => $this->portfolio->visibleEntries($user, $child)
                     ->map(fn (PortfolioEntry $entry) => $this->entry($entry, $user))->values(),
             ],
@@ -119,7 +116,7 @@ class PortfolioController extends Controller
     private function student(Request $request, string $publicId): Student
     {
         $student = Student::where('public_id', $publicId)->first();
-        if (! $student || ! $this->portfolio->inCircle($request->user(), $student)) {
+        if (! $student || ! $this->circle->contains($request->user(), $student)) {
             abort(404, 'Student not found.');
         }
 

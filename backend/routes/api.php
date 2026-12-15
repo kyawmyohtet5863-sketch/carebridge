@@ -19,6 +19,7 @@ use App\Http\Controllers\Api\V1\StudentController;
 use App\Http\Controllers\Api\V1\StudentGuardianController;
 use App\Http\Controllers\Api\V1\SubAdminController;
 use App\Http\Controllers\Api\V1\SubjectController;
+use App\Http\Controllers\Api\V1\SupportGoalController;
 use App\Http\Controllers\Api\V1\TeacherAssignmentController;
 use App\Http\Controllers\Api\V1\TeacherController;
 use Illuminate\Support\Facades\Route;
@@ -136,6 +137,17 @@ Route::prefix('v1')->group(function () {
             Route::delete('entries/{entry}', [PortfolioController::class, 'destroy']);
             Route::post('entries/{entry}/share', [PortfolioController::class, 'share']);
             Route::post('entries/{entry}/withdraw', [PortfolioController::class, 'withdraw']);
+        });
+
+        // Support goals: teachers and guardians in a student's circle
+        // (SupportService). Teachers propose and move goals on; guardians agree
+        // or add context. Administrators have no access yet, by design.
+        Route::middleware('role:teacher,guardian')->prefix('support')->group(function () {
+            Route::get('students/{student}', [SupportGoalController::class, 'index']);
+            Route::post('students/{student}/goals', [SupportGoalController::class, 'store']);
+            foreach (['agree', 'comment', 'start', 'review', 'continue', 'complete', 'close', 'revise'] as $step) {
+                Route::post("goals/{goal}/{$step}", [SupportGoalController::class, $step]);
+            }
         });
 
         // Teachers: their own work. The teacher always comes from the token.

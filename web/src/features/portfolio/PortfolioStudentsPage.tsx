@@ -5,7 +5,7 @@ import { useI18n } from '../../i18n/I18nContext'
 import type { PortfolioStudent } from '../../types/portfolio'
 import { sectionLabel } from '../academic-structure/sectionLabel'
 
-/** /teacher/portfolio: the students in the sections the teacher teaches, by section. */
+/** /teacher/portfolio: the students in the sections the teacher teaches, by section, with their growth portfolio and support goals. */
 export function PortfolioStudentsPage() {
   const { t } = useI18n()
   const students = useCollection<PortfolioStudent>('/portfolio/students')
@@ -22,7 +22,7 @@ export function PortfolioStudentsPage() {
         <Link to="/teacher" className="text-sm text-primary-700 hover:underline">
           {t('teacher.back')}
         </Link>
-        <h1 className="mt-2 text-2xl font-semibold text-neutral-900">{t('portfolio.title')}</h1>
+        <h1 className="mt-2 text-2xl font-semibold text-neutral-900">{t('growth.title')}</h1>
         <p className="mt-2 max-w-3xl text-neutral-600">{t('portfolio.studentsIntro')}</p>
       </div>
 
@@ -45,13 +45,22 @@ export function PortfolioStudentsPage() {
                     <span className="text-neutral-900">{student.name}</span>{' '}
                     <span className="font-mono text-xs text-neutral-500">{student.student_number}</span>
                   </span>
-                  <Link
-                    to={`/teacher/portfolio/${student.id}`}
-                    aria-label={t('portfolio.openFor', { name: student.name })}
-                    className="text-sm font-medium text-primary-700 hover:underline"
-                  >
-                    {t('portfolio.open')}
-                  </Link>
+                  <span className="flex flex-wrap gap-4">
+                    <Link
+                      to={`/teacher/portfolio/${student.id}`}
+                      aria-label={t('portfolio.openFor', { name: student.name })}
+                      className="text-sm font-medium text-primary-700 hover:underline"
+                    >
+                      {t('portfolio.title')}
+                    </Link>
+                    <Link
+                      to={`/teacher/support/${student.id}`}
+                      aria-label={t('support.openFor', { name: student.name })}
+                      className="text-sm font-medium text-primary-700 hover:underline"
+                    >
+                      {t('support.title')}
+                    </Link>
+                  </span>
                 </li>
               ))}
             </ul>

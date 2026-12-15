@@ -3,23 +3,19 @@
 namespace App\Services;
 
 use App\Enums\PortfolioStatus;
-use App\Enums\UserRole;
 use App\Exceptions\CodedValidationException;
 use App\Models\PortfolioEntry;
 use App\Models\Student;
-use App\Models\TeacherAssignment;
 use App\Models\User;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
  * Growth portfolio rules (planning report v1.1, sections 4 and 5).
  *
- * - A student's portfolio circle is their verified guardians (active links)
- *   and the teachers with an active assignment in the student's current
- *   section. Only people in the circle can write about the student, and the
- *   audience of an entry is chosen from it: never the whole school.
+ * - Only the student's circle (StudentCircle: verified guardians and current
+ *   teachers) can write about the student, and the audience of an entry is
+ *   chosen from it: never the whole school.
  * - A draft is private to its author. There is no administrator override:
  *   administrators have no portfolio access at all until an explicit
  *   oversight responsibility is designed.
@@ -34,68 +30,10 @@ use Illuminate\Support\Facades\DB;
  */
 class PortfolioService
 {
-    public function __construct(private readonly AuditLogger $audit) {}
-
-    /**
-     * Active students the user may write about: a guardian's verified
-     * children, or the students in the sections a teacher teaches.
-     *
-     * @return Builder<Student>
-     */
-    public function studentsFor(User $user): Builder
-    {
-        $query = Student::query()->where('students.is_active', true);
-
-        return match ($user->role) {
-            UserRole::Guardian => $query->whereHas('guardians', fn ($q) => $q->where('guardians.user_id', $user->id)),
-            UserRole::Teacher => $query->whereHas('latestEnrollment', fn ($q) => $q->whereIn(
-                'enrollments.section_id',
-                $this->teacherSections($user),
-            )),
-            default => $query->whereRaw('1 = 0'),
-        };
-    }
-
-    /** Is the user in the student's portfolio circle right now? */
-    public function inCircle(User $user, Student $student): bool
-    {
-        return $user->is_active && $this->studentsFor($user)->whereKey($student->getKey())->exists();
-    }
-
-    /**
-     * The people who may be chosen as an entry's audience: the student's
-     * verified guardians and current teachers, with active accounts.
-     *
-     * @return Collection<int, array{user: User, role: string, detail: string}>
-     */
-    public function circle(Student $student): Collection
-    {
-        $guardians = $student->guardians()->with('user')->get()
-            ->filter(fn ($guardian) => $guardian->user?->is_active)
-            ->map(fn ($guardian) => [
-                'user' => $guardian->user,
-                'role' => UserRole::Guardian->value,
-                'detail' => (string) $guardian->pivot->relationship,
-            ]);
-
-        $sectionId = $student->latestEnrollment?->section_id;
-        $teachers = $sectionId === null ? collect() : TeacherAssignment::query()
-            ->where('section_id', $sectionId)
-            ->where('is_active', true)
-            ->with('teacher.user', 'subject')
-            ->get()
-            ->filter(fn (TeacherAssignment $a) => $a->teacher->user?->is_active)
-            ->groupBy('teacher_id')
-            ->map(fn (Collection $assignments) => [
-                'user' => $assignments->first()->teacher->user,
-                'role' => UserRole::Teacher->value,
-                'detail' => $assignments->pluck('subject.name')->sort()->implode(', '),
-            ]);
-
-        return $guardians->concat($teachers->values())
-            ->sortBy(fn (array $member) => [$member['role'] === 'guardian' ? 0 : 1, $member['user']->name])
-            ->values();
-    }
+    public function __construct(
+        private readonly AuditLogger $audit,
+        private readonly StudentCircle $circle,
+    ) {}
 
     /**
      * Entries the user may read in this student's portfolio: their own in any
@@ -119,7 +57,7 @@ class PortfolioService
     /** The author always; anyone else only while shared with them and in the circle. */
     public function canRead(User $user, PortfolioEntry $entry): bool
     {
-        if (! $this->inCircle($user, $entry->student)) {
+        if (! $this->circle->contains($user, $entry->student)) {
             return false;
         }
 
@@ -194,7 +132,7 @@ class PortfolioService
      */
     public function share(PortfolioEntry $entry, array $audience): PortfolioEntry
     {
-        $circle = $this->circle($entry->student)
+        $circle = $this->circle->members($entry->student)
             ->filter(fn (array $member) => $member['user']->id !== $entry->author_id)
             ->keyBy(fn (array $member) => $member['user']->public_id);
 
@@ -256,17 +194,5 @@ class PortfolioService
 
         $this->audit->record('portfolio_entry.deleted', $entry, ['student_id' => $entry->student_id], null);
         $entry->delete();
-    }
-
-    /** @return list<int> */
-    private function teacherSections(User $user): array
-    {
-        return TeacherAssignment::query()
-            ->where('is_active', true)
-            ->whereHas('teacher', fn ($q) => $q->where('user_id', $user->id))
-            ->pluck('section_id')
-            ->unique()
-            ->values()
-            ->all();
     }
 }
