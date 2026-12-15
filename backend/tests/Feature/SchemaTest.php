@@ -34,7 +34,7 @@ class SchemaTest extends TestCase
         $this->assertSame(['S-0001', 'S-0003'], $guardianOne->students()->orderBy('student_number')->pluck('student_number')->all());
 
         $mathTeacher = User::where('email', 'math.teacher@carebridge.test')->first()->teacher;
-        $section7A = Section::whereHas('schoolClass', fn ($q) => $q->where('grade_level', 7))->first();
+        $section7A = Section::where('name', 'A')->whereHas('schoolClass', fn ($q) => $q->where('grade_level', 7))->first();
         $math = Subject::where('code', 'MATH')->first();
         $english = Subject::where('code', 'ENG')->first();
 

@@ -211,6 +211,8 @@ class MonthlyReportController extends Controller
         $section = $report->section;
         $general = $this->reports->generalComment($report);
         $missing = $this->reports->missingSubjects($report);
+        $publishable = $status->canTransitionTo(ReportStatus::Published) && $this->reports->canPublish($user, $section);
+        $ownBlocked = $publishable && $this->reports->ownReportBlocked($user, $report);
 
         return response()->json([
             'data' => [
@@ -244,6 +246,8 @@ class MonthlyReportController extends Controller
                         'published_at' => $p->published_at->toIso8601String(),
                         'published_by' => $p->publisher->name,
                         'correction_reason' => $p->correction_reason,
+                        // The publisher also prepared it, which the school's rule allowed. Null: from before the rule.
+                        'own_report' => $p->own_report,
                         'receipts' => $this->receipts->confirmations($p),
                     ])->values(),
                 // Current guardians who have not confirmed the latest version. They may well have read it.
@@ -258,8 +262,10 @@ class MonthlyReportController extends Controller
                         && $this->reports->requiredSubjects($section)->isNotEmpty(),
                     'return' => $status === ReportStatus::Submitted && $this->reports->canReturn($user, $section),
                     'reopen' => $status === ReportStatus::Published && $this->reports->canReturn($user, $section),
-                    'publish' => $status->canTransitionTo(ReportStatus::Published) && $this->reports->canPublish($user, $section),
+                    'publish' => $publishable && ! $ownBlocked,
                 ],
+                // Why someone who may publish in this section cannot publish this report.
+                'publish_blocked' => $ownBlocked ? 'own_report' : null,
             ],
         ]);
     }

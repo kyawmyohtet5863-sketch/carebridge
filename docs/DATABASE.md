@@ -13,7 +13,7 @@ CareBridge uses PostgreSQL. SQL is the query language; PostgreSQL is the relatio
 | Academic | `academic_years`, `classes`, `sections`, `subjects`, `teacher_assignments` |
 | Attendance | `attendance_records` |
 | Assessment | `exam_periods`, `assessment_results`, `report_comments` |
-| Publishing | `monthly_reports`, `report_publications`, `report_receipts` |
+| Publishing | `monthly_reports`, `report_publications`, `report_receipts`, `publication_policies` |
 | Growth and support | `portfolio_entries`, `portfolio_entry_audiences`, `support_goals`, `support_goal_events` |
 | Family requests | `family_requests` |
 | Branding | `brandings`, `branding_logos` |
@@ -41,7 +41,8 @@ CareBridge uses PostgreSQL. SQL is the query language; PostgreSQL is the relatio
 - Marks must be between zero and the configured maximum.
 - Attendance status must be `present`, `absent`, `late`, or `leave`.
 - Foreign keys prevent orphaned academic records.
-- Published reports record publisher, publication time, and revision.
+- Published reports record publisher, publication time, and revision, the version of the publishing rule that applied (`publication_policy_id`), and whether the publisher had prepared the report (`own_report`).
+- `publication_policies` rows are only ever added; the newest one applies.
 - Critical changes record the responsible user and timestamps.
 
 ## Migration rules

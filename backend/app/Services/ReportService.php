@@ -5,8 +5,10 @@ namespace App\Services;
 use App\Enums\Capability;
 use App\Enums\ReportStatus;
 use App\Enums\UserRole;
+use App\Exceptions\CodedValidationException;
 use App\Models\AssessmentResult;
 use App\Models\MonthlyReport;
+use App\Models\PublicationPolicy;
 use App\Models\ReportComment;
 use App\Models\ReportPublication;
 use App\Models\Section;
@@ -24,6 +26,8 @@ use Illuminate\Validation\ValidationException;
  *   recorded as not assessed.
  * - Administrators with `reports.publish` publish a submitted report; those
  *   with `reports.review` return it with a reason.
+ * - Nobody publishes a report they prepared themselves, unless the school's
+ *   publishing rule allows it (PublicationPolicy).
  * - A returned report can be corrected and submitted again.
  * - Publishing stores a snapshot, so the published version can always be
  *   reproduced exactly.
@@ -73,6 +77,28 @@ class ReportService
     public function canPublish(User $user, Section $section): bool
     {
         return $user->role->isAdministrator() && $this->access->can($user, Capability::ReportsPublish, $section->id);
+    }
+
+    /**
+     * Did this person prepare the report: submit it, or last save any mark or
+     * comment now in it? Returning or reopening a report is reviewing, not
+     * preparing.
+     */
+    public function isOwnReport(User $user, MonthlyReport $report): bool
+    {
+        return $report->submitted_by === $user->id
+            || AssessmentResult::query()
+                ->where('student_id', $report->student_id)
+                ->where('exam_period_id', $report->exam_period_id)
+                ->where('entered_by', $user->id)
+                ->exists()
+            || $report->comments()->where('author_id', $user->id)->exists();
+    }
+
+    /** Would the publishing rule stop this person from publishing this report? */
+    public function ownReportBlocked(User $user, MonthlyReport $report): bool
+    {
+        return ! PublicationPolicy::current()->allows_own_reports && $this->isOwnReport($user, $report);
     }
 
     /**
@@ -243,6 +269,14 @@ class ReportService
             $report = $this->lock($report);
             $this->assertTransition($report, ReportStatus::Published);
 
+            $policy = PublicationPolicy::current();
+            $own = $this->isOwnReport($user, $report);
+            if ($own && ! $policy->allows_own_reports) {
+                throw CodedValidationException::withCodes(['report' => [
+                    'own_report', 'You prepared part of this report, so someone else needs to publish it.',
+                ]]);
+            }
+
             // A report published before is being corrected: link the versions.
             $previous = $report->publications()->orderByDesc('revision')->first();
             $correctionReason = $previous ? $report->correction_reason : null;
@@ -261,6 +295,8 @@ class ReportService
                 'correction_reason' => $correctionReason,
                 'published_by' => $user->id,
                 'published_at' => $report->published_at,
+                'publication_policy_id' => $policy->id,
+                'own_report' => $own,
                 'snapshot' => $this->snapshot($report, $user, $previous, $correctionReason),
             ]);
 

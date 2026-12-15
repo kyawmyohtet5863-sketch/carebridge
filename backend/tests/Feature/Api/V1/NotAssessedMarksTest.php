@@ -47,7 +47,7 @@ class NotAssessedMarksTest extends TestCase
         $this->mathTeacher = User::where('email', 'math.teacher@carebridge.test')->first();
         $this->englishTeacher = User::where('email', 'english.teacher@carebridge.test')->first();
         $this->guardianOne = User::where('email', 'guardian.one@carebridge.test')->first();
-        $this->section7A = Section::whereHas('schoolClass', fn ($q) => $q->where('grade_level', 7))->first();
+        $this->section7A = Section::where('name', 'A')->whereHas('schoolClass', fn ($q) => $q->where('grade_level', 7))->first();
         $this->november = ExamPeriod::first();
     }
 

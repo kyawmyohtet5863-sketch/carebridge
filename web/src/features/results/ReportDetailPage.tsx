@@ -8,6 +8,7 @@ import type { MessageKey } from '../../i18n/en'
 import { useI18n } from '../../i18n/I18nContext'
 import type { ReportDetail } from '../../types/results'
 import { sectionLabel } from '../academic-structure/sectionLabel'
+import { useAccess } from '../auth/useAccess'
 import { ReportStatusBadge } from './ReportStatusBadge'
 
 interface ReportDetailPageProps {
@@ -49,6 +50,7 @@ export function ReportDetailPage({ backTo, backLabel }: ReportDetailPageProps) {
 
 function ReportView({ report, reload }: { report: ReportDetail; reload: () => Promise<void> }) {
   const { t, formatDateTime } = useI18n()
+  const access = useAccess()
   const action = useApiAction()
   const [comment, setComment] = useState(report.general_comment ?? '')
   const [commentSaved, setCommentSaved] = useState(false)
@@ -230,6 +232,18 @@ function ReportView({ report, reload }: { report: ReportDetail; reload: () => Pr
         </p>
       )}
 
+      {report.publish_blocked === 'own_report' && (
+        <div role="note" className="rounded-md border border-warning-300 bg-warning-50 px-4 py-3 text-sm text-warning-900">
+          <p className="font-medium">{t('review.ownReport')}</p>
+          <p className="mt-1">{t('review.ownReportHelp')}</p>
+          {access.isMainAdmin && (
+            <Link to="/admin/settings/publishing" className="mt-1 inline-block font-medium underline">
+              {t('review.ownReportRule')}
+            </Link>
+          )}
+        </div>
+      )}
+
       <div className="flex flex-wrap gap-3">
         {report.can.submit && (
           <PrimaryButton type="button" onClick={submit} disabled={action.submitting}>
@@ -323,6 +337,7 @@ function ReportView({ report, reload }: { report: ReportDetail; reload: () => Pr
                   {t('review.correctionReason', { reason: p.correction_reason })}
                 </span>
               )}
+              {p.own_report && <span className="block text-xs text-neutral-500">{t('review.publishedOwn')}</span>}
               {p.receipts.map((r, i) => (
                 <span key={i} className="block text-xs">
                   {t('receipt.by', { name: r.name, date: formatDateTime(r.received_at) })}

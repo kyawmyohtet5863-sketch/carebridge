@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * One published version of a report, never changed afterwards. A correction
  * is a new publication that `supersedes` the previous one, with the reason.
  */
-#[Fillable(['monthly_report_id', 'revision', 'supersedes_id', 'correction_reason', 'published_by', 'published_at', 'snapshot'])]
+#[Fillable(['monthly_report_id', 'revision', 'supersedes_id', 'correction_reason', 'published_by', 'published_at', 'publication_policy_id', 'own_report', 'snapshot'])]
 class ReportPublication extends Model
 {
     protected function casts(): array
@@ -19,6 +19,7 @@ class ReportPublication extends Model
         return [
             'revision' => 'integer',
             'published_at' => 'datetime',
+            'own_report' => 'boolean',
             'snapshot' => 'array',
         ];
     }

@@ -85,6 +85,7 @@ const report = (overrides: Partial<ReportDetail> = {}): ReportDetail => ({
   publications: [],
   waiting_for_receipt: [],
   can: { edit: true, submit: true, return: false, reopen: false, publish: false },
+  publish_blocked: null,
   ...overrides,
 })
 
@@ -369,7 +370,7 @@ describe('administrator review', () => {
           ...current,
           status: 'published',
           revision: 1,
-          publications: [{ revision: 1, published_at: '2026-12-02T09:00:00+00:00', published_by: 'Demo Admin', correction_reason: null, receipts: [] }],
+          publications: [{ revision: 1, published_at: '2026-12-02T09:00:00+00:00', published_by: 'Demo Admin', correction_reason: null, own_report: false, receipts: [] }],
           can: { edit: false, submit: false, return: false, reopen: false, publish: false },
         }
         return json(200, { data: current })
@@ -383,6 +384,42 @@ describe('administrator review', () => {
     expect(await screen.findByText('Published')).toBeInTheDocument()
     expect(screen.getByText(/Revision 1 published by Demo Admin/)).toBeInTheDocument()
     expect(postBodies(fetchMock).map((c) => c.url)).toEqual(['/monthly-reports/r-1/publish'])
+  })
+
+  it('explains why a reviewer cannot publish a report they prepared', async () => {
+    mockApi({
+      ...signInAs(adminUser),
+      'GET /monthly-reports/r-1': () =>
+        json(200, { data: { ...submitted, publish_blocked: 'own_report', can: { ...submitted.can, publish: false } } }),
+    })
+    renderAt('/admin/reports/r-1')
+
+    const note = await screen.findByRole('note')
+    expect(note).toHaveTextContent('Someone else needs to publish this report')
+    expect(within(note).getByRole('link', { name: 'See the publishing rule' })).toHaveAttribute('href', '/admin/settings/publishing')
+    expect(screen.queryByRole('button', { name: 'Publish' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Return for correction' })).toBeInTheDocument()
+  })
+
+  it('says in the history when the publisher also prepared the report', async () => {
+    const version = { published_by: 'Demo Admin', published_at: '2026-12-02T09:00:00+00:00', correction_reason: null, receipts: [] }
+    mockApi({
+      ...signInAs(adminUser),
+      'GET /monthly-reports/r-1': () =>
+        json(200, {
+          data: report({
+            status: 'published',
+            revision: 2,
+            publications: [
+              { ...version, revision: 2, own_report: true },
+              { ...version, revision: 1, own_report: null },
+            ],
+          }),
+        }),
+    })
+    renderAt('/admin/reports/r-1')
+
+    expect(await screen.findAllByText(/Published by someone who also prepared it/)).toHaveLength(1)
   })
 
   it('reopens a published report for correction with a reason', async () => {
@@ -434,12 +471,13 @@ describe('administrator review', () => {
             status: 'published',
             revision: 2,
             publications: [
-              { revision: 2, published_at: '2026-12-04T09:00:00Z', published_by: 'Demo Admin', correction_reason: 'Wrong mark', receipts: [] },
+              { revision: 2, published_at: '2026-12-04T09:00:00Z', published_by: 'Demo Admin', correction_reason: 'Wrong mark', own_report: false, receipts: [] },
               {
                 revision: 1,
                 published_at: '2026-12-02T09:00:00Z',
                 published_by: 'Demo Admin',
                 correction_reason: null,
+                own_report: false,
                 receipts: [{ name: 'Demo Guardian One', received_at: '2026-12-03T09:00:00Z' }],
               },
             ],

@@ -53,6 +53,7 @@ npm run dev            # http://localhost:5173
 | `/admin/sub-admins/:id` | Main Admin | Give access (with a preview of the result) or remove it, always with a reason |
 | `/admin/settings/language` | Main Admin, or Sub-admin with `settings.language` | The school's default language |
 | `/admin/settings/branding` | `branding.edit` or `branding.publish` | School name, logo and colours: edit the draft, preview, publish, go back to an earlier version |
+| `/admin/settings/publishing` | Main Admin | Publishing rule: whether someone may publish a report they prepared themselves. Not by default; changed with a reason |
 | `/admin/audit` | Main Admin | Change history: who changed accounts and access, guardian links, the school setup and the report workflow, with the values before and after |
 | `/admin/academic-years` | Administrator | List, add, and delete academic years |
 | `/admin/classes` | Administrator | List, add, and delete classes |

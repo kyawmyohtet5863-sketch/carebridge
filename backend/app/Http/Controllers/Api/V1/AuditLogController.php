@@ -46,7 +46,7 @@ class AuditLogController extends Controller
         'families' => ['guardian_link_request.*', 'guardian_link.*'],
         'school' => [
             'academic_year.*', 'class.*', 'section.*', 'subject.*', 'exam_period.*', 'teacher_assignment.*',
-            'student.*', 'enrollment.*', 'school_setting.*', 'school_closure.*', 'branding.*',
+            'student.*', 'enrollment.*', 'school_setting.*', 'school_closure.*', 'branding.*', 'publication_policy.*',
         ],
         'reports' => [
             'monthly_report.submitted', 'monthly_report.returned', 'monthly_report.reopened',

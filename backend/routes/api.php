@@ -18,6 +18,7 @@ use App\Http\Controllers\Api\V1\MyTodayController;
 use App\Http\Controllers\Api\V1\OverviewController;
 use App\Http\Controllers\Api\V1\ParentPortalController;
 use App\Http\Controllers\Api\V1\PortfolioController;
+use App\Http\Controllers\Api\V1\PublicationPolicyController;
 use App\Http\Controllers\Api\V1\ResultsController;
 use App\Http\Controllers\Api\V1\SchoolCalendarController;
 use App\Http\Controllers\Api\V1\SchoolClassController;
@@ -127,6 +128,10 @@ Route::prefix('v1')->group(function () {
         Route::middleware('role:main_admin')->group(function () {
             // Governance events (see the controller for what is left out, and why).
             Route::get('audit-log', AuditLogController::class);
+
+            // May someone publish a report they prepared themselves?
+            Route::get('publication-policy', [PublicationPolicyController::class, 'show']);
+            Route::put('publication-policy', [PublicationPolicyController::class, 'update']);
 
             Route::apiResource('teachers', TeacherController::class)->except(['index']);
             Route::apiResource('guardians', GuardianController::class);

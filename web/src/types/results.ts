@@ -108,6 +108,8 @@ export interface ReportDetail {
     published_at: string
     published_by: string
     correction_reason: string | null
+    /** The publisher also prepared it, which the school's rule allowed. Null: from before the rule. */
+    own_report: boolean | null
     /** Guardians who confirmed receiving this version. */
     receipts: { name: string; received_at: string }[]
   }[]
@@ -115,4 +117,6 @@ export interface ReportDetail {
   waiting_for_receipt: string[]
   /** What the signed-in user may do now. The server checks again on every action. */
   can: { edit: boolean; submit: boolean; return: boolean; reopen: boolean; publish: boolean }
+  /** Why someone who may publish in this section cannot publish this report. */
+  publish_blocked: 'own_report' | null
 }
