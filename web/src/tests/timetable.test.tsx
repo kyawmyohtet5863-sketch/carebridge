@@ -130,7 +130,7 @@ describe('timetable for administrators', () => {
   })
 
   it('shows who teaches on a day, and days without school', async () => {
-    const day = { date: '2026-11-10', day_off: null, limited: true, periods, lessons: [lesson(), lesson({ id: 2, lesson_period_id: 2, needs_teacher: true })] }
+    const day = { date: '2026-11-10', day_off: null, limited: true, periods, lessons: [{ ...lesson(), away: null }, { ...lesson({ id: 2, lesson_period_id: 2, needs_teacher: true }), away: null }] }
     mockApi({
       ...signInAs(subAdminUser({ 'assignments.manage': [1] })),
       'GET /timetable/day': () => json(200, { data: day }),
@@ -203,7 +203,7 @@ describe('a teacher’s own timetable', () => {
     mockApi({
       ...signInAs(teacherUser),
       'GET /my/assignments': () => json(200, { data: [] }),
-      'GET /my/timetable': () => json(200, { data: { today: 2, weekdays: [1, 2, 3, 4, 5], periods, lessons } }),
+      'GET /my/timetable': () => json(200, { data: { today: 2, weekdays: [1, 2, 3, 4, 5], periods, lessons, covers: [], absences: [] } }),
     })
     const first = renderAt('/teacher')
     await userEvent.setup().click(await screen.findByRole('link', { name: 'My timetable' }))

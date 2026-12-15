@@ -24,6 +24,8 @@ use Illuminate\Validation\ValidationException;
  *   teacher, but cannot change what was saved on an earlier day.
  * - Teachers may record attendance for sections where they have an active
  *   assignment (any subject), and only for recent dates.
+ * - A teacher covering a lesson opens and saves that class's register on the
+ *   day of the cover only, while it is today (LessonCovers).
  * - Dates must be inside the section's academic year, not in the future, and
  *   school days (SchoolCalendar).
  * - Students must be enrolled in the section.
@@ -38,6 +40,7 @@ class AttendanceService
         private readonly RecordChanges $changes,
         private readonly SchoolCalendar $calendar,
         private readonly SchoolClock $clock,
+        private readonly LessonCovers $covers,
     ) {}
 
     /** "Today" in the school's timezone, not the server's. */
@@ -46,12 +49,14 @@ class AttendanceService
         return $this->clock->today();
     }
 
-    public function canRecord(User $user, Section $section): bool
+    /** `$date` is the day asked for, or null for more than one day, which covering a lesson never opens. */
+    public function canRecord(User $user, Section $section, ?CarbonImmutable $date = null): bool
     {
         return match ($user->role) {
             UserRole::MainAdmin, UserRole::SubAdmin => $this->access->can($user, Capability::AttendanceRecord, $section->id)
                 || $this->access->can($user, Capability::AttendanceCorrect, $section->id),
-            UserRole::Teacher => (bool) $user->teacher?->teachesSection($section->id),
+            UserRole::Teacher => $user->teacher !== null && ($user->teacher->teachesSection($section->id)
+                || ($date?->toDateString() === $this->today()->toDateString() && $this->covers->coversToday($user->teacher, $section))),
             default => false,
         };
     }

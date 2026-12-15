@@ -1,3 +1,4 @@
+import type { MyCover } from './absences'
 import type { DayOff } from './calendar'
 
 /** The section fields GET /my/today sends: enough to name it and link to it. */
@@ -13,6 +14,8 @@ export interface TeacherToday {
   date: string
   /** Why there is no school today, or null. */
   day_off: DayOff | null
+  /** Lessons of absent colleagues the teacher takes today. */
+  covers: MyCover[]
   /** School days in the correction window with students not marked yet. */
   attendance: { section: TodaySection; days: { date: string; missing: number }[] }[]
   /** Students with no mark yet in the teacher's subject for the current period. */

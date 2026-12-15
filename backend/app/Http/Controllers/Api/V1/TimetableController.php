@@ -12,6 +12,7 @@ use App\Models\Section;
 use App\Models\Teacher;
 use App\Models\TeacherAssignment;
 use App\Models\User;
+use App\Services\AbsenceCover;
 use App\Services\AccessService;
 use App\Services\SchoolCalendar;
 use App\Services\SchoolClock;
@@ -32,6 +33,7 @@ class TimetableController extends Controller
         private readonly AccessService $access,
         private readonly SchoolCalendar $calendar,
         private readonly SchoolClock $clock,
+        private readonly AbsenceCover $cover,
     ) {}
 
     /** GET /timetable/sections/{section} */
@@ -86,7 +88,10 @@ class TimetableController extends Controller
         ]]);
     }
 
-    /** GET /timetable/day?date= (default: today at school): everyone's lessons on that date. */
+    /**
+     * GET /timetable/day?date= (default: today at school): everyone's lessons on that date.
+     * A lesson whose teacher is away carries `away` { absence_id, cover }.
+     */
     public function day(Request $request): JsonResponse
     {
         $allowed = $this->allowed($request->user());
@@ -95,19 +100,21 @@ class TimetableController extends Controller
             ? CarbonImmutable::createFromFormat('!Y-m-d', $request->string('date')->value())
             : $this->clock->today();
         $off = $this->calendar->dayOff($date);
+        $lessons = $off ? collect() : $this->timetable->lessons(fn ($q) => $q
+            ->where('weekday', $date->dayOfWeekIso)
+            // Classes of the school year this date is in.
+            ->whereHas('section.academicYear', fn ($y) => $y
+                ->whereDate('starts_on', '<=', $date->toDateString())
+                ->whereDate('ends_on', '>=', $date->toDateString()))
+            ->when($allowed !== null, fn ($s) => $s->whereIn('timetable_lessons.section_id', $allowed)));
+        $away = $this->cover->onDay($date, $lessons);
 
         return response()->json(['data' => [
             'date' => $date->toDateString(),
             'day_off' => $off,
             'limited' => $allowed !== null,
             'periods' => $this->timetable->periods(),
-            'lessons' => $off ? [] : $this->timetable->present($this->timetable->lessons(fn ($q) => $q
-                ->where('weekday', $date->dayOfWeekIso)
-                // Classes of the school year this date is in.
-                ->whereHas('section.academicYear', fn ($y) => $y
-                    ->whereDate('starts_on', '<=', $date->toDateString())
-                    ->whereDate('ends_on', '>=', $date->toDateString()))
-                ->when($allowed !== null, fn ($s) => $s->whereIn('timetable_lessons.section_id', $allowed)))),
+            'lessons' => array_map(fn (array $l) => $l + ['away' => $away[$l['id']] ?? null], $this->timetable->present($lessons)),
         ]]);
     }
 

@@ -65,9 +65,9 @@ export function mockApi(handlers: Record<string, Handler>) {
 const defaults = (): Record<string, Handler> => ({
   'GET /school': schoolDefault('en'),
   // The teacher's Today list: a school day with nothing waiting.
-  'GET /my/today': () => json(200, { data: { date: '2026-11-10', day_off: null, attendance: [], marks: [], reports: [], family_requests: 0 } }),
+  'GET /my/today': () => json(200, { data: { date: '2026-11-10', day_off: null, covers: [], attendance: [], marks: [], reports: [], family_requests: 0 } }),
   // The Administration overview: nothing waiting.
-  'GET /overview': () => json(200, { data: { link_requests: null, family_requests: null, support: null, reports: null } }),
+  'GET /overview': () => json(200, { data: { cover: null, link_requests: null, family_requests: null, support: null, reports: null } }),
   // Lists with "new" badges report that they were shown.
   'POST /seen': () => new Response(null, { status: 204 }),
 })

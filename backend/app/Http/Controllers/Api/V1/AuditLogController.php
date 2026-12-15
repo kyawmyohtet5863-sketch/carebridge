@@ -21,6 +21,7 @@ use App\Models\Section;
 use App\Models\Student;
 use App\Models\Subject;
 use App\Models\Teacher;
+use App\Models\TeacherAbsence;
 use App\Models\TeacherAssignment;
 use App\Models\User;
 use App\Services\AccessService;
@@ -57,7 +58,7 @@ class AuditLogController extends Controller
         'families' => ['guardian_link_request.*', 'guardian_link.*'],
         'school' => [
             'academic_year.*', 'class.*', 'section.*', 'subject.*', 'exam_period.*', 'teacher_assignment.*',
-            'lesson_period.*', 'timetable.*', 'student.*', 'enrollment.*', 'school_setting.*', 'school_closure.*', 'branding.*', 'publication_policy.*', 'portfolio_policy.*',
+            'lesson_period.*', 'timetable.*', 'teacher_absence.*', 'lesson_cover.*', 'student.*', 'enrollment.*', 'school_setting.*', 'school_closure.*', 'branding.*', 'publication_policy.*', 'portfolio_policy.*',
         ],
         'reports' => [
             'monthly_report.submitted', 'monthly_report.returned', 'monthly_report.reopened',
@@ -168,7 +169,7 @@ class AuditLogController extends Controller
     {
         $record = $log->auditable;
         if (! $record instanceof Model) {
-            $name = $log->old_values['name'] ?? null;
+            $name = $log->old_values['name'] ?? $log->old_values['teacher'] ?? null;
 
             return is_string($name) ? $name : null;
         }
@@ -178,6 +179,7 @@ class AuditLogController extends Controller
             $record instanceof User, $record instanceof Subject, $record instanceof SchoolClass,
             $record instanceof AcademicYear, $record instanceof ExamPeriod, $record instanceof LessonPeriod => $record->name,
             $record instanceof Teacher, $record instanceof Guardian => $record->user?->name,
+            $record instanceof TeacherAbsence => $record->teacher?->user?->name,
             $record instanceof Section => $this->section($record),
             $record instanceof TeacherAssignment => implode(' · ', array_filter([
                 $record->teacher?->user?->name, $record->subject?->name,

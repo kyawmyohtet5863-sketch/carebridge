@@ -47,7 +47,9 @@ npm run dev            # http://localhost:5173
 | `/admin/teachers` | Administrator | Add, deactivate, and delete teacher accounts |
 | `/admin/guardians` | Main Admin | Search, add, deactivate, and delete guardian accounts |
 | `/admin/assignments` | Administrator | Assign teachers to subjects in sections; deactivate or remove |
-| `/admin/timetable` | `assignments.manage` | Timetable: plan one class's week (each slot saves when chosen), or see one teacher's week (`?view=teacher&teacher=`) or one day (`?view=day&date=`). The teachers page links to each teacher's week |
+| `/admin/timetable` | `assignments.manage` | Timetable: plan one class's week (each slot saves when chosen), or see one teacher's week (`?view=teacher&teacher=`) or one day (`?view=day&date=`). The teachers page links to each teacher's week. One day also shows who is away and who covers |
+| `/admin/absences` | `assignments.manage` | Absence and cover: record the days a teacher is away (whole school only), and see how many lessons are covered, now or in the past (`?when=past`) |
+| `/admin/absences/:id` | `assignments.manage` | One absence: choose who covers each lesson from the teachers who are free (saves when chosen); change the last day or remove the absence |
 | `/admin/copy-assignments` | `assignments.manage` | Copy a class's active teacher assignments into another class, usually next year's; shows which are new, already there, or left out because the teacher is deactivated |
 | `/admin/attendance` | `attendance.record` or `attendance.correct` | Take attendance for recent days, or correct it for any date. With only `attendance.record`, entries from an earlier day are locked |
 | `/admin/reports` | Administrator | Each section's monthly report progress for an exam period. `?section=&period=` opens one, as the overview does |
@@ -68,12 +70,12 @@ npm run dev            # http://localhost:5173
 | `/admin/classes` | Administrator | List, add, and delete classes |
 | `/admin/sections` | Administrator | List, add, and delete sections |
 | `/admin/subjects` | Administrator | List, add, and delete subjects |
-| `/teacher` | Teacher | Today: unfinished attendance, marks and reports, each linking to the right day or period. Then My classes: assigned sections and subjects with student counts |
-| `/teacher/attendance/:sectionId` | Teacher | Daily class register: mark, correct, and save attendance. `?date=` opens another day. A closed (earlier) year is read-only |
+| `/teacher` | Teacher | Today: lessons to cover for absent colleagues, unfinished attendance, marks and reports, each linking to the right day or period. Then My classes: assigned sections and subjects with student counts |
+| `/teacher/attendance/:sectionId` | Teacher | Daily class register: mark, correct, and save attendance. `?date=` opens another day. A closed (earlier) year is read-only. `?cover=1` opens a class covered today, without a date to choose |
 | `/teacher/results/:sectionId/:subjectId` | Teacher | Enter marks and subject comments for an exam period. `?period=` opens one. In a closed year only a report the Main Admin reopened is open |
 | `/teacher/sections/:sectionId/reports` | Teacher | Monthly report progress for every student in the section. `?period=` opens one |
 | `/teacher/reports/:id` | Teacher | A report: general comment and submit for approval |
-| `/teacher/timetable` | Teacher | My timetable: their own lessons this school year, with today marked |
+| `/teacher/timetable` | Teacher | My timetable: their own lessons this school year, with today marked, the lessons they cover for others, and the days they are recorded as away |
 | `/teacher/students` | Teacher | My students: the students they teach, by section, with how many verified family members each has |
 | `/teacher/requests` | Teacher | Family requests the school handed to them: waiting or answered; Today shows how many wait |
 | `/teacher/requests/:id` | Teacher | Answer a handed request, or hand it back to the school |

@@ -15,6 +15,7 @@ const periods = [
   { id: 1, name: 'November 2026', starts_on: '2026-11-01', ends_on: '2026-11-30', max_mark: 100 },
 ]
 const busy: Overview = {
+  cover: null,
   link_requests: { waiting: 2, oldest_at: '2026-12-04T09:00:00+00:00' },
   family_requests: { new: 1, mine: 3, oldest_at: '2026-12-06T09:00:00+00:00' },
   support: { past_follow_up: 2, earliest_follow_up_on: '2026-12-03' },

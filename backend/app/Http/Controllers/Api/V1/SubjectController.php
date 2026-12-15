@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\SubjectRequest;
 use App\Http\Resources\SubjectResource;
 use App\Models\AssessmentResult;
+use App\Models\LessonCover;
 use App\Models\Subject;
 use App\Models\TeacherAssignment;
 use App\Services\AuditLogger;
@@ -52,10 +53,11 @@ class SubjectController extends Controller
     public function destroy(Subject $subject): Response
     {
         $inUse = TeacherAssignment::where('subject_id', $subject->id)->exists()
-            || AssessmentResult::where('subject_id', $subject->id)->exists();
+            || AssessmentResult::where('subject_id', $subject->id)->exists()
+            || LessonCover::where('subject_id', $subject->id)->exists();
 
         if ($inUse) {
-            abort(409, 'This subject has teacher assignments or results and cannot be deleted.');
+            abort(409, 'This subject has teacher assignments, results or covered lessons and cannot be deleted.');
         }
 
         DB::transaction(function () use ($subject) {

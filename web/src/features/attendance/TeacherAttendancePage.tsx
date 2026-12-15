@@ -5,13 +5,28 @@ import { useI18n } from '../../i18n/I18nContext'
 import type { TeacherAssignment } from '../../types/assignments'
 import { sectionLabel } from '../academic-structure/sectionLabel'
 import { AttendanceSheet } from './AttendanceSheet'
+import { CoverAttendance } from './CoverAttendance'
 
-/** /teacher/attendance/:sectionId, `?date=` to open another day */
+/** /teacher/attendance/:sectionId, `?date=` to open another day, `?cover=1` for a class covered today */
 export function TeacherAttendancePage() {
   const { t } = useI18n()
-  const { sectionId } = useParams()
+  const id = Number(useParams().sectionId)
+  const covering = useSearchParams()[0].get('cover') === '1' && Number.isInteger(id)
+
+  if (!covering) return <OwnClassAttendance id={id} />
+  return (
+    <section className="space-y-6 py-8">
+      <Link to="/teacher" className="text-sm text-primary-700 hover:underline">
+        {t('teacher.back')}
+      </Link>
+      <CoverAttendance sectionId={id} />
+    </section>
+  )
+}
+
+function OwnClassAttendance({ id }: { id: number }) {
+  const { t } = useI18n()
   const date = useSearchParams()[0].get('date')
-  const id = Number(sectionId)
   const assignments = useCollection<TeacherAssignment>('/my/assignments')
   const section = assignments.items.find((a) => a.section.id === id)?.section
 

@@ -21,6 +21,7 @@ const section = { id: 1, name: 'A', class: grade7, academic_year: { id: 1, name:
 const busy: TeacherToday = {
   date: '2026-11-13',
   day_off: null,
+  covers: [],
   attendance: [{ section, days: [{ date: '2026-11-09', missing: 2 }, { date: '2026-11-13', missing: 2 }] }],
   marks: [{ section, subject: { id: 1, name: 'Mathematics' }, exam_period: { id: 4, name: 'October 2026' }, missing: 3 }],
   reports: [

@@ -34,7 +34,7 @@ const bodyOf = (fetchMock: ReturnType<typeof mockApi>, path: string) => {
 
 describe('family requests: teacher', () => {
   it('shows a Today task when requests are waiting', async () => {
-    const today: TeacherToday = { date: '2026-12-08', day_off: null, attendance: [], marks: [], reports: [], family_requests: 2 }
+    const today: TeacherToday = { date: '2026-12-08', day_off: null, covers: [], attendance: [], marks: [], reports: [], family_requests: 2 }
     mockApi({
       ...signInAs(teacherUser),
       'GET /my/assignments': () => json(200, { data: [] }),

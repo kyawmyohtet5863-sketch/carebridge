@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\SectionRequest;
 use App\Http\Resources\SectionResource;
 use App\Models\AttendanceRecord;
+use App\Models\LessonCover;
 use App\Models\MonthlyReport;
 use App\Models\Section;
 use App\Services\AuditLogger;
@@ -71,10 +72,11 @@ class SectionController extends Controller
         $inUse = $section->enrollments()->exists()
             || $section->teacherAssignments()->exists()
             || AttendanceRecord::where('section_id', $section->id)->exists()
-            || MonthlyReport::where('section_id', $section->id)->exists();
+            || MonthlyReport::where('section_id', $section->id)->exists()
+            || LessonCover::where('section_id', $section->id)->exists();
 
         if ($inUse) {
-            abort(409, 'This section has students, teacher assignments, attendance, or reports and cannot be deleted.');
+            abort(409, 'This section has students, teacher assignments, attendance, reports, or covered lessons and cannot be deleted.');
         }
 
         DB::transaction(function () use ($section) {

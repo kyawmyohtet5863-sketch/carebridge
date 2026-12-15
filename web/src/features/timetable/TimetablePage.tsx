@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { ErrorBanner, SelectField, TextField } from '../../components/Form'
 import { DataTable } from '../../components/DataTable'
 import { type ResourceState, useResource } from '../../hooks/useResource'
@@ -10,7 +10,7 @@ import type { Teacher } from '../../types/people'
 import type { DayTimetable, TeacherTimetable } from '../../types/timetable'
 import { sectionLabel } from '../academic-structure/sectionLabel'
 import { useAccess } from '../auth/useAccess'
-import { isoWeekday, weekdayKey } from '../calendar/weekday'
+import { dayLabel } from '../calendar/weekday'
 import { SectionWeek } from './SectionWeek'
 import { TeacherWeek } from './TeacherWeek'
 
@@ -162,7 +162,7 @@ function ByDay({ date, onDate }: { date: string; onDate: (date: string) => void 
           return (
             <div className="space-y-3">
               <h2 className="text-lg font-semibold text-neutral-900">
-                {t(weekdayKey(isoWeekday(data.date)))}, {formatDate(`${data.date}T00:00:00`, { month: 'long', day: 'numeric', year: 'numeric' })}
+                {dayLabel(data.date, t, formatDate)}
               </h2>
               <LimitedNote show={data.limited} />
               {data.day_off ? (
@@ -186,8 +186,21 @@ function ByDay({ date, onDate }: { date: string; onDate: (date: string) => void 
                     { header: t('common.subject'), cell: (l) => l.subject.name },
                     {
                       header: t('common.teacher'),
-                      cell: (l) =>
-                        l.needs_teacher ? <span className="font-medium text-warning-800">{t('timetable.needsTeacher')}</span> : l.teacher.name,
+                      cell: (l) => {
+                        if (l.needs_teacher) return <span className="font-medium text-warning-800">{t('timetable.needsTeacher')}</span>
+                        if (!l.away) return l.teacher.name
+                        return (
+                          <>
+                            {t('absences.isAway', { name: l.teacher.name })}{' '}
+                            <Link
+                              to={`/admin/absences/${l.away.absence_id}`}
+                              className={`block font-medium underline ${l.away.cover ? 'text-primary-700' : 'text-warning-800'}`}
+                            >
+                              {l.away.cover ? t('absences.coveredBy', { name: l.away.cover.name }) : t('absences.needsCover')}
+                            </Link>
+                          </>
+                        )
+                      },
                     },
                   ]}
                 />

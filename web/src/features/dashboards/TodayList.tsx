@@ -25,6 +25,20 @@ export function TodayList() {
   const day = (date: string) => formatDate(`${date}T00:00:00`, { weekday: 'long', day: 'numeric', month: 'long' })
 
   const tasks: Task[] = []
+  // At a fixed time today, so before everything else.
+  for (const row of data?.covers ?? []) {
+    tasks.push({
+      key: `cover-${row.period.id}`,
+      text: t('today.cover', {
+        period: `${row.period.name} (${row.period.starts_at}–${row.period.ends_at})`,
+        subject: row.subject.name,
+        section: `${row.section.class.name} ${row.section.name}`,
+        name: row.for_teacher,
+      }),
+      to: `/teacher/attendance/${row.section.id}?cover=1`,
+      action: t('teacher.takeAttendance'),
+    })
+  }
   for (const row of data?.attendance ?? []) {
     const section = sectionLabel(row.section)
     const first = row.days[0]

@@ -2,10 +2,11 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { ErrorBanner } from '../../components/Form'
 import { useResource } from '../../hooks/useResource'
-import { useI18n } from '../../i18n/I18nContext'
+import { type I18nValue, useI18n } from '../../i18n/I18nContext'
 import type { Overview } from '../../types/overview'
 import { sectionLabel } from '../academic-structure/sectionLabel'
 import { useAuth } from '../auth/AuthContext'
+import { dayLabel } from '../calendar/weekday'
 
 interface Task {
   key: string
@@ -24,7 +25,7 @@ export function AdminOverviewPage() {
   const { user } = useAuth()
   const { t, formatDate } = useI18n()
   const overview = useResource<Overview>('/overview')
-  const tasks = overview.data ? tasksFrom(overview.data, t) : []
+  const tasks = overview.data ? tasksFrom(overview.data, t, formatDate) : []
 
   return (
     <section className="space-y-6">
@@ -80,8 +81,8 @@ export function AdminOverviewPage() {
 
 type Translate = ReturnType<typeof useI18n>['t']
 
-/** One task per kind of work (and per class and period for reports), the longest waiting first. */
-function tasksFrom(overview: Overview, t: Translate): Task[] {
+/** One task per kind of work (and per class and period for reports): lessons without cover, then the longest waiting. */
+function tasksFrom(overview: Overview, t: Translate, formatDate: I18nValue['formatDate']): Task[] {
   const tasks: Task[] = []
   const links = overview.link_requests
   if (links && links.waiting > 0) {
@@ -133,5 +134,18 @@ function tasksFrom(overview: Overview, t: Translate): Task[] {
     })
   }
   // Nothing known about when it started waiting: last.
-  return tasks.sort((a, b) => (a.oldestAt ?? '9999').localeCompare(b.oldestAt ?? '9999'))
+  tasks.sort((a, b) => (a.oldestAt ?? '9999').localeCompare(b.oldestAt ?? '9999'))
+  // Before all of it: a class without a teacher cannot wait its turn.
+  const cover = overview.cover
+  if (cover?.first_on) {
+    const vars = { count: cover.lessons, date: dayLabel(cover.first_on, t, formatDate) }
+    tasks.unshift({
+      key: 'cover',
+      text: cover.lessons === 1 ? t('overview.cover.one', vars) : t('overview.cover.other', vars),
+      oldestAt: null,
+      to: '/admin/absences',
+      action: t('overview.openCover'),
+    })
+  }
+  return tasks
 }

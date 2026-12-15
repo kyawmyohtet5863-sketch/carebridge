@@ -39,6 +39,7 @@ use App\Http\Controllers\Api\V1\SubAdminController;
 use App\Http\Controllers\Api\V1\SubjectController;
 use App\Http\Controllers\Api\V1\SupportGoalController;
 use App\Http\Controllers\Api\V1\SupportOversightController;
+use App\Http\Controllers\Api\V1\TeacherAbsenceController;
 use App\Http\Controllers\Api\V1\TeacherAssignmentController;
 use App\Http\Controllers\Api\V1\TeacherController;
 use App\Http\Controllers\Api\V1\TeacherFamilyRequestController;
@@ -127,6 +128,10 @@ Route::prefix('v1')->group(function () {
             Route::get('timetable/teachers/{teacher}', [TimetableController::class, 'teacher']);
             Route::get('timetable/sections/{section}', [TimetableController::class, 'section'])->whereNumber('section');
             Route::put('timetable/sections/{section}/slot', [TimetableController::class, 'updateSlot'])->whereNumber('section');
+
+            // Teacher absence and cover (assignments.manage: the absence school-wide, cover per section)
+            Route::apiResource('teacher-absences', TeacherAbsenceController::class)->whereNumber('teacher_absence');
+            Route::put('teacher-absences/{teacher_absence}/cover', [TeacherAbsenceController::class, 'updateCover'])->whereNumber('teacher_absence');
 
             // Guardian links (guardian_links.verify, per section of the student)
             Route::get('link-requests', [LinkRequestController::class, 'index']);
