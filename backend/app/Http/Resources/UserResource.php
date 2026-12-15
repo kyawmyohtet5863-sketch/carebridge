@@ -25,7 +25,7 @@ class UserResource extends JsonResource
             'name' => $this->name,
             'email' => $this->email,
             'role' => $this->role->value,
-            // Signed in with a temporary password: nothing else opens until they choose their own.
+            // Signed in with a first or temporary password: nothing else opens until they choose their own.
             'must_change_password' => $this->must_change_password,
             // The account's own display language, or null to follow the school default.
             'locale' => $this->locale,

@@ -135,7 +135,7 @@ Colours, fonts, type sizes, spacing and radius come from [design/tokens.json](..
 
 ## Forgotten passwords
 
-The Main Admin opens "Set a new password" from a teacher's or guardian's row, or a Sub-admin's page, and writes how they checked who is asking. The temporary password is shown once, in that panel only. Someone signed in with one (`must_change_password`) sees `ChooseOwnPassword` in place of every page, from `RequireAuth`, until they have chosen their own.
+The Main Admin opens "Set a new password" from a teacher's or guardian's row, or a Sub-admin's page, and writes how they checked who is asking. The temporary password is shown once, in that panel only. Someone signed in with one, or with the first password an administrator typed for a new account (`must_change_password`), sees `ChooseOwnPassword` in place of every page, from `RequireAuth`, until they have chosen their own.
 
 ## Language (English and Myanmar)
 

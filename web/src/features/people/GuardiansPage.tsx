@@ -86,7 +86,8 @@ export function GuardiansPage() {
             {t('guardians.add')}
           </PrimaryButton>
         </div>
-        <div className="col-span-full">
+        <div className="col-span-full space-y-3">
+          <p className="text-sm text-neutral-600">{t('common.firstPasswordHint')}</p>
           <ErrorBanner message={save.error} />
         </div>
       </form>

@@ -208,6 +208,7 @@ Rules:
 - Every account changes its own password with its current one. That signs out all its other devices and is audited as `user.password_changed`, without values.
 - A session is a Sanctum token, named by the client when signing in (`device_name`). No address or location is kept. Signing out other devices is audited as `user.sessions_revoked`. Tokens do not expire by themselves.
 - A Main Admin replaces a forgotten password with a temporary one ([PasswordResetController](app/Http/Controllers/Api/V1/PasswordResetController.php)). The server makes it and returns it once; it is never stored readable. The reason (how the person was checked) is audited as `user.password_reset`, without the password. The account must be active (`409`), and a Main Admin's account is not found here (`404`). `PATCH` on an account refuses `password`.
+- An administrator types the first password of a new account, so `must_change_password` starts as true there too. Accounts made before this rule keep their password.
 - Until the person has chosen their own password, `must_change_password` is true in `GET /me` and every route answers `403` `password_change_required`, except `GET` and `PATCH /me`, `PUT /me/password` and signing out ([EnsureOwnPassword](app/Http/Middleware/EnsureOwnPassword.php)).
 - Deactivating an account or resetting its password deletes its tokens. Tokens of inactive users are also rejected on every request ([AppServiceProvider](app/Providers/AppServiceProvider.php)).
 - Account emails are stored in lower case. Passwords need at least 8 characters.

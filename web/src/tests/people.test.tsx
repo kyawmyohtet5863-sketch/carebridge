@@ -232,6 +232,7 @@ describe('guardians page', () => {
 
     await user.type(await screen.findByLabelText('Name'), 'New Guardian')
     await user.type(screen.getByLabelText('Email'), 'new@example.test')
+    expect(screen.getByText(/chooses their own when they first sign in/)).toBeInTheDocument()
     await user.type(screen.getByLabelText('First password'), 'first-password')
     await user.click(screen.getByRole('button', { name: 'Add guardian' }))
 

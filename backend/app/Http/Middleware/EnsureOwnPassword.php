@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Someone signed in with a temporary password an administrator has seen must
+ * Someone signed in with a first or temporary password an administrator has seen must
  * choose their own before anything else, so that nobody else can act or read
  * as them. Must run after `auth:sanctum`. The few routes needed for that
  * (own account, language, password, signing out) are exempt in routes/api.php.

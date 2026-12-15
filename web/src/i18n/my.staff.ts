@@ -40,6 +40,7 @@ export const myStaff: Partial<Record<keyof typeof enStaff, string>> = {
   'common.endsOn': 'ပြီးဆုံးသည့်ရက်',
   'common.endsAfter': 'ကုန်ဆုံးမည့်ရက် (မဖြစ်မနေ မဟုတ်)',
   'common.firstPassword': 'ပထမ စကားဝှက်',
+  'common.firstPasswordHint': 'ပထမ စကားဝှက်သည် အကောင့် စတင်ဖွင့်ရန်သာ ဖြစ်ပါသည်။ ပထမဆုံး ဝင်သောအခါ ကိုယ်ပိုင်စကားဝှက် ရွေးရပါမည်။',
   'passwordReset.open': 'စကားဝှက်အသစ် သတ်မှတ်ရန်',
   'passwordReset.openAria': '{name} အတွက် စကားဝှက်အသစ် သတ်မှတ်ရန်',
   'passwordReset.title': '{name} အတွက် စကားဝှက်အသစ် သတ်မှတ်ခြင်း',
