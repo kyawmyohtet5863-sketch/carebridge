@@ -10,7 +10,7 @@ CareBridge uses PostgreSQL. SQL is the query language; PostgreSQL is the relatio
 | --- | --- |
 | Identity | `users`, `password_reset_tokens`, `personal_access_tokens` |
 | People | `students`, `teachers`, `guardians`, `guardian_students` |
-| Academic | `academic_years`, `classes`, `sections`, `subjects`, `teacher_assignments` |
+| Academic | `academic_years`, `classes`, `sections`, `subjects`, `teacher_assignments`, `lesson_periods`, `timetable_lessons` |
 | Attendance | `attendance_records` |
 | Assessment | `exam_periods`, `assessment_results`, `report_comments` |
 | Publishing | `monthly_reports`, `report_publications`, `report_receipts`, `publication_policies` |
@@ -24,6 +24,7 @@ CareBridge uses PostgreSQL. SQL is the query language; PostgreSQL is the relatio
 - A school has academic years, users, students, and academic structures.
 - A class contains sections; students belong to a section for an academic year.
 - Teachers are related to sections and subjects through `teacher_assignments`.
+- A timetable lesson is one teacher assignment on a weekday in a lesson period.
 - Guardians and students are many-to-many through `guardian_students`.
 - Attendance belongs to a student and school date.
 - Assessment results belong to a student, subject, and examination period.
@@ -38,6 +39,7 @@ CareBridge uses PostgreSQL. SQL is the query language; PostgreSQL is the relatio
 
 - Unique attendance: `student_id + attendance_date`
 - Unique result: `student_id + exam_period_id + subject_id`
+- Unique timetable slot: `section_id + weekday + lesson_period_id`
 - Marks must be between zero and the configured maximum.
 - Attendance status must be `present`, `absent`, `late`, or `leave`.
 - Foreign keys prevent orphaned academic records.

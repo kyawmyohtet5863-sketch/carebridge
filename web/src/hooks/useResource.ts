@@ -4,7 +4,7 @@ import { useAuth } from '../features/auth/AuthContext'
 import { useI18n } from '../i18n/I18nContext'
 import { errorMessage } from '../i18n/errors'
 
-interface ResourceState<T> {
+export interface ResourceState<T> {
   data: T | null
   loading: boolean
   error: string | null

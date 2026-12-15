@@ -5,10 +5,9 @@ import { useResource } from '../../hooks/useResource'
 import { useI18n } from '../../i18n/I18nContext'
 import type { SchoolCalendar, SchoolClosure } from '../../types/calendar'
 import { dateRange } from './dateRange'
+import { weekdayKey } from './weekday'
 
-/** 2024-01-01 was a Monday: ISO weekday n is that date plus n - 1 days. */
 const weekdays = [1, 2, 3, 4, 5, 6, 7]
-const weekdayDate = (day: number) => `2024-01-0${day}T00:00:00`
 
 const emptyClosure = { name: '', starts_on: '', ends_on: '' }
 
@@ -45,7 +44,7 @@ export function SchoolCalendarPage() {
 }
 
 function WeeklyDaysOff({ saved, onSaved }: { saved: number[]; onSaved: () => Promise<void> }) {
-  const { t, formatDate } = useI18n()
+  const { t } = useI18n()
   const action = useApiAction()
   const [days, setDays] = useState(saved)
   const changed = days.join() !== saved.join()
@@ -70,7 +69,7 @@ function WeeklyDaysOff({ saved, onSaved }: { saved: number[]; onSaved: () => Pro
                   setDays(e.target.checked ? [...days, day].sort() : days.filter((d) => d !== day))
                 }
               />
-              {formatDate(weekdayDate(day), { weekday: 'long' })}
+              {t(weekdayKey(day))}
             </label>
           ))}
         </div>

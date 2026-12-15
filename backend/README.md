@@ -50,7 +50,7 @@ Four roles ([planning report v1.1](../docs/PANELS_AND_PERMISSIONS_PLAN.md), sect
 | `settings.academic` | Whole school only | Create, change, delete years, classes, sections, subjects, exam periods |
 | `students.manage` | Section or school | Students list, create, edit, enroll, delete (only students currently in the section) |
 | `guardian_links.verify` | Section or school | Approve or reject family link requests, link directly, remove links, read guardian contact details and link history |
-| `assignments.manage` | Section or school | Teacher assignments; the teacher list |
+| `assignments.manage` | Section or school | Teacher assignments; the teacher list; the weekly timetable |
 | `attendance.record` | Section or school | Attendance registers for the last few days, and fixing an entry on the day it was saved. Earlier entries are `locked` |
 | `attendance.correct` | Section or school | Attendance registers for any date in the year, and correcting earlier entries with a reason (includes `attendance.record`) |
 | `assessments.edit` | Section or school | Marks and comments; submitting reports |
@@ -69,7 +69,6 @@ Four roles ([planning report v1.1](../docs/PANELS_AND_PERMISSIONS_PLAN.md), sect
 - Grants record who gave them, why, and an optional expiry. Revoking keeps the grant as history with who and why. Both are audited.
 - Grants are checked on every request: a revocation, expiry, or deactivation applies on the next request. Clients get the current access in `GET /me` (`access`) for their menus only.
 - A Sub-admin can never grant or revoke anything, for themselves or anyone else.
-
 
 ## Current API
 
@@ -122,7 +121,13 @@ Four roles ([planning report v1.1](../docs/PANELS_AND_PERMISSIONS_PLAN.md), sect
 | GET, POST | `/api/v1/guardians?q=&page=&per_page=` | Main Admin |
 | GET, PATCH, DELETE | `/api/v1/guardians/{uuid}` | Main Admin |
 | GET, POST | `/api/v1/teacher-assignments?teacher_id=&section_id=&academic_year_id=` | Administrator |
-| GET, PATCH, DELETE | `/api/v1/teacher-assignments/{id}` | Administrator (PATCH only changes `is_active`) |
+| GET, PATCH, DELETE | `/api/v1/teacher-assignments/{id}` | Administrator (PATCH only changes `is_active`; DELETE answers `409` while the assignment is in the timetable) |
+| GET | `/api/v1/lesson-periods` | Administrator (the school's lesson times, in order) |
+| POST, PUT, DELETE | `/api/v1/lesson-periods`, `/api/v1/lesson-periods/{id}` | `settings.academic` (`{ name, starts_at: "08:00", ends_at: "08:45" }`; no overlap; DELETE answers `409` while lessons use it) |
+| GET | `/api/v1/timetable/sections/{id}` | `assignments.manage` for the section (its week, and the assignments that can be planned in it) |
+| PUT | `/api/v1/timetable/sections/{id}/slot` | `assignments.manage` for the section (`{ weekday: 1-7, lesson_period_id, assignment_id, seen_assignment_id }`; `assignment_id: null` empties the slot; `409` if the slot no longer holds `seen_assignment_id`) |
+| GET | `/api/v1/timetable/teachers/{uuid}` | `assignments.manage` (the teacher's week in the year in effect; only lessons in sections this administrator looks after, `limited: true` when that is not the whole school) |
+| GET | `/api/v1/timetable/day?date=` | `assignments.manage` (who teaches on a date, today by default; same limit; `day_off` as in the register) |
 | GET, POST | `/api/v1/assignment-copies?from_section_id=&to_section_id=` | `assignments.manage` for both sections ([AssignmentCopyController](app/Http/Controllers/Api/V1/AssignmentCopyController.php)). GET: the from section's active assignments, each `new`, `exists` (already in the target section, active or not) or `teacher_inactive`. POST `{ from_section_id, to_section_id }`: creates the `new` ones (audited) and returns `created` with the new preview |
 | GET | `/api/v1/audit-log?category=all\|accounts\|families\|school\|reports&page=` | Main Admin, every category; a Sub-admin with `audit.read`, `school` and `reports` only (`403` for another category; `meta.categories` lists what the reader may read). Governance events, newest first, 25 a page: who, what, which record, values before and after. Leaves out portfolio entries, which are private to their author, and attendance, marks, comments, family requests and support goals, which have their own history; and addresses and browsers) |
 | GET, PUT | `/api/v1/school/timezone` | Main Admin (`{ timezone }`; GET lists every timezone with its time now) |
@@ -134,6 +139,7 @@ Four roles ([planning report v1.1](../docs/PANELS_AND_PERMISSIONS_PLAN.md), sect
 | GET, POST | `/api/v1/sub-admins/{uuid}/grants` | Main Admin (`{ capability, section_id, expires_at?, reason }`) |
 | POST | `/api/v1/access-grants/{id}/revoke` | Main Admin (`{ reason }`) |
 | GET | `/api/v1/my/assignments` | Teacher (own active assignments in the year in effect, with student counts. The year in effect is the one marked current, or else the latest year that has started ([AcademicYear::inEffect](app/Models/AcademicYear.php)); Today uses the same sections, so next year's classes appear once that year is made current) |
+| GET | `/api/v1/my/timetable` | Teacher (own lessons each week in the year in effect, from active assignments; `today` is the ISO weekday at school) |
 | GET | `/api/v1/my/today` | Teacher (unfinished work in their own classes: school days in their correction window with students not marked, students with no mark in their subject for the current exam period (the latest that has started), reports returned for correction, and drafts ready to submit; `day_off` for today. Counts only) |
 | GET | `/api/v1/my/students` | Teacher (the students in the sections they teach now, by section, with how many verified family members each has) |
 | GET | `/api/v1/my/family-requests?status=open\|resolved`, `/api/v1/my/family-requests/{uuid}` | Teacher (requests handed to them for students they still teach; waiting ones oldest first; `404` for any other) |
@@ -209,6 +215,16 @@ Attendance rules ([AttendanceService](app/Services/AttendanceService.php)):
 - "Today" follows the school's timezone ([SchoolClock](app/Services/SchoolClock.php)), which the Main Admin sets in the app. `SCHOOL_TIMEZONE` is only the value a new database starts with (default `UTC`). **Set it to the school's timezone**, for example `Asia/Yangon`.
 - Moments are stored in UTC and shown in the school's timezone, on screen and in PDFs. Changing the timezone changes no stored record and is audited. An `expires_at` sent without a timezone means the school's time, so "until 31 December" ends with that day at the school.
 - Every created or changed record is audited; resaving an unchanged register writes nothing.
+
+Timetable rules ([Timetable](app/Services/Timetable.php)). The v1.1 plan does not mention a timetable; the school asked for it. Recording that a teacher is away, and arranging cover, are not built:
+
+- Lesson times (`lesson_periods`) are the same every school day. A gap between two of them is a break.
+- A lesson is an active teacher assignment in one slot: a section, a weekday and a lesson time. The database allows one lesson per slot.
+- A teacher is in one class at a time within a school year (`timetable_teacher_busy`). The other class is named only to someone who may see its timetable. Two classes taught together cannot be planned.
+- Lessons are planned on school days only. If a weekday becomes a day off, its lessons stay stored but are not shown.
+- When an assignment or the teacher's account is switched off, the lesson stays and is marked `needs_teacher`. Choose another teacher in the slot to replace them.
+- A closed year's timetable is read only (`year_closed`). Copying assignments to a new year does not copy the timetable.
+- The timetable gives no access: what a teacher may open still comes from their assignments. Each change is audited as `timetable.updated`.
 
 Results and report rules ([ResultsService](app/Services/ResultsService.php), [ReportService](app/Services/ReportService.php)):
 

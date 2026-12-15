@@ -47,12 +47,14 @@ npm run dev            # http://localhost:5173
 | `/admin/teachers` | Administrator | Add, deactivate, and delete teacher accounts |
 | `/admin/guardians` | Main Admin | Search, add, deactivate, and delete guardian accounts |
 | `/admin/assignments` | Administrator | Assign teachers to subjects in sections; deactivate or remove |
+| `/admin/timetable` | `assignments.manage` | Timetable: plan one class's week (each slot saves when chosen), or see one teacher's week (`?view=teacher&teacher=`) or one day (`?view=day&date=`). The teachers page links to each teacher's week |
 | `/admin/copy-assignments` | `assignments.manage` | Copy a class's active teacher assignments into another class, usually next year's; shows which are new, already there, or left out because the teacher is deactivated |
 | `/admin/attendance` | `attendance.record` or `attendance.correct` | Take attendance for recent days, or correct it for any date. With only `attendance.record`, entries from an earlier day are locked |
 | `/admin/reports` | Administrator | Each section's monthly report progress for an exam period. `?section=&period=` opens one, as the overview does |
 | `/admin/reports/:id` | Administrator | Review a report; publish it or return it with a reason; reopen a published report for correction (an archived one, from an earlier year: Main Admin only) |
 | `/admin/exam-periods` | Administrator | List, add, and delete exam periods |
 | `/admin/exam-periods/:id/grades` | `settings.academic` | The school's own grades for one exam period, or marks only; copy them from another period. Locked once a report of the period is published |
+| `/admin/settings/lesson-times` | `settings.academic` | Lesson times, the same every school day: add, change, delete |
 | `/admin/settings/calendar` | `settings.academic` | School calendar: weekly days off, and holidays and closures. The attendance register says when there is no school |
 | `/admin/sub-admins` | Main Admin | Sub-admin accounts and their current access |
 | `/admin/sub-admins/:id` | Main Admin | Give access (with a preview of the result) or remove it, always with a reason |
@@ -71,6 +73,7 @@ npm run dev            # http://localhost:5173
 | `/teacher/results/:sectionId/:subjectId` | Teacher | Enter marks and subject comments for an exam period. `?period=` opens one. In a closed year only a report the Main Admin reopened is open |
 | `/teacher/sections/:sectionId/reports` | Teacher | Monthly report progress for every student in the section. `?period=` opens one |
 | `/teacher/reports/:id` | Teacher | A report: general comment and submit for approval |
+| `/teacher/timetable` | Teacher | My timetable: their own lessons this school year, with today marked |
 | `/teacher/students` | Teacher | My students: the students they teach, by section, with how many verified family members each has |
 | `/teacher/requests` | Teacher | Family requests the school handed to them: waiting or answered; Today shows how many wait |
 | `/teacher/requests/:id` | Teacher | Answer a handed request, or hand it back to the school |

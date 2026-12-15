@@ -55,6 +55,9 @@ import { TeacherReportsPage } from '../features/results/TeacherReportsPage'
 import { useTheme } from '../features/theme/useTheme'
 import { AuditLogPage } from '../features/audit/AuditLogPage'
 import { SchoolCalendarPage } from '../features/calendar/SchoolCalendarPage'
+import { LessonTimesPage } from '../features/timetable/LessonTimesPage'
+import { MyTimetablePage } from '../features/timetable/MyTimetablePage'
+import { TimetablePage } from '../features/timetable/TimetablePage'
 import { AdminLayout } from '../layouts/AdminLayout'
 import { MainLayout } from '../layouts/MainLayout'
 import { HomePage } from './HomePage'
@@ -231,6 +234,22 @@ export function AppRoutes() {
             }
           />
           <Route
+            path="timetable"
+            element={
+              <RequireAccess allow={(a) => a.canAnywhere('assignments.manage')}>
+                <TimetablePage />
+              </RequireAccess>
+            }
+          />
+          <Route
+            path="settings/lesson-times"
+            element={
+              <RequireAccess allow={(a) => a.can('settings.academic')}>
+                <LessonTimesPage />
+              </RequireAccess>
+            }
+          />
+          <Route
             path="settings/calendar"
             element={
               <RequireAccess allow={(a) => a.can('settings.academic')}>
@@ -349,6 +368,7 @@ export function AppRoutes() {
           <Route path="results/:sectionId/:subjectId" element={<TeacherMarksPage />} />
           <Route path="sections/:sectionId/reports" element={<TeacherReportsPage />} />
           <Route path="reports/:reportId" element={<ReportDetailPage backTo="/teacher" backLabel="teacher.title" />} />
+          <Route path="timetable" element={<MyTimetablePage />} />
           <Route path="students" element={<MyStudentsPage />} />
           <Route path="students/:studentId" element={<MyStudentPage />} />
           <Route path="requests" element={<TeacherRequestsPage />} />
