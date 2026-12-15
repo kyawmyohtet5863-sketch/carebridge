@@ -305,6 +305,30 @@ export const myStaff: Partial<Record<keyof typeof enStaff, string>> = {
   'teacherReports.intro':
     'ယေဘုယျ မှတ်ချက် ထည့်ရန် အစီရင်ခံစာကို ဖွင့်ပါ။ ဘာသာရပ်တိုင်းတွင် အမှတ်ရှိပြီးလျှင် အတည်ပြုချက်အတွက် တင်သွင်းပါ။',
 
+  // Corrections: conflicts, reasons and history (attendance and marks)
+  'error.record_changed': 'သင် ဖွင့်ပြီးနောက် အခြားသူတစ်ဦးက ဤမှတ်တမ်းများကို ပြောင်းထားသည်။ ပြောင်းလဲမှုများကို စစ်ဆေးပြီး ထပ်မံ သိမ်းပါ။',
+  'validation.correction_reason_required': 'ယခင်ရက်က သိမ်းထားသော တန်ဖိုးများကို အဘယ်ကြောင့် ပြောင်းသည်ကို ဖော်ပြပါ။',
+  'corrections.conflict.one':
+    'သင် ဤစာမျက်နှာကို ဖွင့်ပြီးနောက် အခြားသူတစ်ဦးက ကျောင်းသား ၁ ဦးအတွက် ပြောင်းလဲမှုကို သိမ်းထားသည်။ မည်သည့်အရာမျှ မသိမ်းရသေးပါ။ ၎င်းတို့၏ တန်ဖိုးကို သင့်ထည့်သွင်းချက်အောက်တွင် ပြထားသည်- သင့်ဟာကို ထားပါ သို့မဟုတ် ၎င်းတို့ဟာကို သုံးပါ၊ ထို့နောက် ထပ်မံ သိမ်းပါ။',
+  'corrections.conflict.other':
+    'သင် ဤစာမျက်နှာကို ဖွင့်ပြီးနောက် အခြားသူတစ်ဦးက ကျောင်းသား {count} ဦးအတွက် ပြောင်းလဲမှုများကို သိမ်းထားသည်။ မည်သည့်အရာမျှ မသိမ်းရသေးပါ။ ၎င်းတို့၏ တန်ဖိုးများကို သင့်ထည့်သွင်းချက်များအောက်တွင် ပြထားသည်- သင့်ဟာကို ထားပါ သို့မဟုတ် ၎င်းတို့ဟာကို သုံးပါ၊ ထို့နောက် ထပ်မံ သိမ်းပါ။',
+  'corrections.race': 'အခြားသူတစ်ဦးက တစ်ချိန်တည်းတွင် သိမ်းခဲ့သည်။ မည်သည့်အရာမျှ မသိမ်းရသေးပါ။ စာမျက်နှာကို ပြန်ဖွင့်ပြီး မသိမ်းမီ စစ်ဆေးပါ။',
+  'corrections.nowSaved': '{date} တွင် {name} က သိမ်းထားသည်- {value}',
+  'corrections.useSaved': 'ဤတန်ဖိုးကို သုံးရန်',
+  'corrections.useSavedAria': '{name} အတွက် သိမ်းထားသော တန်ဖိုးကို သုံးရန်',
+  'corrections.reason': 'ပြင်ဆင်ရသည့် အကြောင်းရင်း',
+  'corrections.reasonHint': 'ပြောင်းလဲမှုအချို့သည် ယခင်ရက်က သိမ်းထားသော တန်ဖိုးများကို ပြင်ဆင်ခြင်း ဖြစ်သည်။ အကြောင်းရင်းကို မှတ်တမ်းတွင် သိမ်းထားမည်။',
+  'corrections.history': 'မှတ်တမ်း',
+  'corrections.historyAria': '{name} ၏ မှတ်တမ်း',
+  'corrections.noHistory': 'ပြောင်းလဲမှု မှတ်တမ်း မရှိသေးပါ။',
+  'corrections.recorded': 'မှတ်တမ်းတင်သည်- {value}',
+  'corrections.changed': 'ပြောင်းသည်- {old} → {new}',
+  'corrections.removed': 'ဖယ်ရှားသည်- {value}',
+  'corrections.by': '{date} · {name}',
+  'corrections.value.none': 'မရှိ',
+  'corrections.value.noMark': 'အမှတ်မရှိ',
+  'corrections.value.withNote': '{value} · “{note}”',
+
   // Results and monthly reports
   'examPeriod.label': 'စာမေးပွဲကာလ',
   'examPeriod.none': 'ဤပညာသင်နှစ်အတွက် စာမေးပွဲကာလ မသတ်မှတ်ရသေးပါ။ ကျောင်း စီမံခန့်ခွဲသူကို ဆက်သွယ်ပါ။',

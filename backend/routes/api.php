@@ -102,6 +102,7 @@ Route::prefix('v1')->group(function () {
             Route::get('attendance', [AttendanceController::class, 'index']);
             Route::post('attendance/bulk', [AttendanceController::class, 'bulk']);
             Route::get('attendance/summary', [AttendanceController::class, 'summary']);
+            Route::get('attendance/history', [AttendanceController::class, 'history']);
         });
 
         // Marks, comments, and report submission: teachers for the sections and
@@ -113,6 +114,7 @@ Route::prefix('v1')->group(function () {
 
             Route::get('results', [ResultsController::class, 'index']);
             Route::post('results/bulk', [ResultsController::class, 'bulk']);
+            Route::get('results/history', [ResultsController::class, 'history']);
 
             Route::get('monthly-reports', [MonthlyReportController::class, 'index']);
             Route::get('monthly-reports/{report}', [MonthlyReportController::class, 'show']);

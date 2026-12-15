@@ -44,9 +44,35 @@ class AttendanceController extends Controller
         $date = CarbonImmutable::createFromFormat('!Y-m-d', $request->string('date'));
 
         $this->attendance->assertDateAllowed($request->user(), $section, $date);
-        $this->attendance->saveMany($request->user(), $section, $date, $request->validated('records'));
+        $this->attendance->saveMany(
+            $request->user(),
+            $section,
+            $date,
+            $request->validated('records'),
+            $request->validated('reason'),
+        );
 
         return $this->register($request->user(), $section, $date);
+    }
+
+    /**
+     * GET /attendance/history?section_id=1&date=2026-11-02&student_id={uuid}
+     * Every change to one student's attendance on one day, newest first:
+     * old and new values, who, when, and why.
+     */
+    public function history(Request $request): JsonResponse
+    {
+        $request->validate([
+            'section_id' => ['required', 'integer'],
+            'date' => ['required', 'date_format:Y-m-d'],
+            'student_id' => ['required', 'uuid'],
+        ]);
+
+        $section = $this->authorizedSection($request);
+        $student = $this->enrolledStudent($section, $request->string('student_id'));
+        $date = CarbonImmutable::createFromFormat('!Y-m-d', $request->string('date'));
+
+        return response()->json(['data' => $this->attendance->history($student, $date)]);
     }
 
     /**
@@ -103,10 +129,26 @@ class AttendanceController extends Controller
         return $section;
     }
 
+    /** A student enrolled in this section (current or former), or 404. */
+    private function enrolledStudent(Section $section, string $publicId): Student
+    {
+        $student = Student::query()
+            ->where('public_id', $publicId)
+            ->whereHas('enrollments', fn ($q) => $q->where('section_id', $section->id))
+            ->first();
+
+        if (! $student) {
+            abort(404, 'Student not found in this section.');
+        }
+
+        return $student;
+    }
+
     private function register(User $user, Section $section, CarbonImmutable $date): JsonResponse
     {
         $students = $this->attendance->students($section);
         $records = $this->attendance->recordsFor($students, $date);
+        $withHistory = $this->attendance->studentsWithHistory($students, $date);
 
         return response()->json([
             'data' => [
@@ -114,7 +156,7 @@ class AttendanceController extends Controller
                 'date' => $date->toDateString(),
                 // False when this user may no longer change this date (future, outside the year, or too old).
                 'editable' => $this->attendance->isEditable($user, $section, $date),
-                'students' => $students->map(function (Student $student) use ($records) {
+                'students' => $students->map(function (Student $student) use ($records, $withHistory) {
                     $record = $records->get($student->id);
 
                     return [
@@ -125,6 +167,11 @@ class AttendanceController extends Controller
                         'remarks' => $record?->remarks,
                         'recorded_by' => $record?->recorder->name,
                         'recorded_at' => $record?->updated_at?->toIso8601String(),
+                        // Send back when saving; a different version means someone saved in between.
+                        'version' => $this->attendance->version($record),
+                        // Changing this row needs a reason: it was saved on an earlier day.
+                        'needs_reason' => $this->attendance->needsReason($record),
+                        'has_history' => isset($withHistory[$student->id]),
                     ];
                 })->values(),
             ],

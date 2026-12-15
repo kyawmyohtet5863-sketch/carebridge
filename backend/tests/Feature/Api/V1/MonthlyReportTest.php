@@ -13,11 +13,13 @@ use App\Models\Subject;
 use App\Models\User;
 use Database\Seeders\DemoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\SendsRecordVersions;
 use Tests\TestCase;
 
 class MonthlyReportTest extends TestCase
 {
     use RefreshDatabase;
+    use SendsRecordVersions;
 
     private User $admin;
 
@@ -52,7 +54,7 @@ class MonthlyReportTest extends TestCase
 
     private function mark(User $teacher, string $subjectCode, string $studentNumber, float $mark, ?string $comment = null, ?Section $section = null): void
     {
-        $this->actingAs($teacher)->postJson('/api/v1/results/bulk', [
+        $this->actingAs($teacher)->postJson('/api/v1/results/bulk', $this->withMarkVersions([
             'section_id' => ($section ?? $this->section7A)->id,
             'subject_id' => Subject::where('code', $subjectCode)->value('id'),
             'exam_period_id' => $this->november->id,
@@ -61,7 +63,7 @@ class MonthlyReportTest extends TestCase
                 'mark' => $mark,
                 'comment' => $comment,
             ]],
-        ])->assertOk();
+        ]))->assertOk();
     }
 
     private function reportFor(string $studentNumber): MonthlyReport
@@ -277,12 +279,12 @@ class MonthlyReportTest extends TestCase
 
         $this->actingAs($this->admin)->postJson($this->url($report, 'return'), ['reason' => 'Late change'])
             ->assertUnprocessable();
-        $this->actingAs($this->mathTeacher)->postJson('/api/v1/results/bulk', [
+        $this->actingAs($this->mathTeacher)->postJson('/api/v1/results/bulk', $this->withMarkVersions([
             'section_id' => $this->section7A->id,
             'subject_id' => Subject::where('code', 'MATH')->value('id'),
             'exam_period_id' => $this->november->id,
             'records' => [['student_id' => $this->student('S-0001')->public_id, 'mark' => 10]],
-        ])->assertUnprocessable();
+        ]))->assertUnprocessable();
 
         $this->assertSame('published', $report->fresh()->status->value);
     }

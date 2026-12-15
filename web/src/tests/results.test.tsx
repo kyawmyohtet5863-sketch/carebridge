@@ -28,6 +28,9 @@ const row = (id: string, name: string, overrides: Partial<MarkSheetStudent> = {}
   entered_by: null,
   report_status: null,
   editable: true,
+  version: null,
+  needs_reason: false,
+  has_history: false,
   ...overrides,
 })
 
@@ -118,8 +121,8 @@ describe('teacher marks entry', () => {
           subject_id: 1,
           exam_period_id: 5,
           records: [
-            { student_id: 's-1', mark: 85.5, comment: 'Strong algebra work.' },
-            { student_id: 's-2', mark: null, comment: null },
+            // The untouched student is not sent, so nobody else's mark is overwritten.
+            { student_id: 's-1', mark: 85.5, comment: 'Strong algebra work.', version: null },
           ],
         },
       },
@@ -165,7 +168,7 @@ describe('teacher marks entry', () => {
     await user.click(screen.getByRole('button', { name: 'Save marks' }))
 
     await screen.findByText('Marks saved.')
-    expect(postBodies(fetchMock)[0].body.records).toEqual([{ student_id: 's-1', mark: 70, comment: null }])
+    expect(postBodies(fetchMock)[0].body.records).toEqual([{ student_id: 's-1', mark: 70, comment: null, version: null }])
   })
 
   it('switches exam period without carrying typed marks over', async () => {

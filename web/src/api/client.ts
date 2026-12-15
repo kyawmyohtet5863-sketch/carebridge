@@ -13,6 +13,8 @@ export class ApiError extends Error {
   readonly code: string | null
   /** Stable codes per field, e.g. { email: ['auth.failed'] }. */
   readonly errorCodes: Record<string, string[]>
+  /** The whole error body, for errors that carry more, e.g. `conflicts` with code "record_changed". */
+  readonly details: Record<string, unknown>
 
   constructor(
     status: number,
@@ -20,6 +22,7 @@ export class ApiError extends Error {
     errors: Record<string, string[]> = {},
     code: string | null = null,
     errorCodes: Record<string, string[]> = {},
+    details: Record<string, unknown> = {},
   ) {
     super(message)
     this.name = 'ApiError'
@@ -27,6 +30,7 @@ export class ApiError extends Error {
     this.errors = errors
     this.code = code
     this.errorCodes = errorCodes
+    this.details = details
   }
 }
 
@@ -69,6 +73,7 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
       payload?.errors ?? {},
       payload?.code ?? null,
       payload?.error_codes ?? {},
+      payload && typeof payload === 'object' ? payload : {},
     )
   }
 

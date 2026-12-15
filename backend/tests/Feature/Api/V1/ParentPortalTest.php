@@ -12,11 +12,13 @@ use App\Models\Subject;
 use App\Models\User;
 use Database\Seeders\DemoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\SendsRecordVersions;
 use Tests\TestCase;
 
 class ParentPortalTest extends TestCase
 {
     use RefreshDatabase;
+    use SendsRecordVersions;
 
     private User $admin;
 
@@ -48,12 +50,12 @@ class ParentPortalTest extends TestCase
 
     private function mark(User $teacher, string $subject, string $number, float $mark, int $grade = 7): void
     {
-        $this->actingAs($teacher)->postJson('/api/v1/results/bulk', [
+        $this->actingAs($teacher)->postJson('/api/v1/results/bulk', $this->withMarkVersions([
             'section_id' => Section::whereHas('schoolClass', fn ($q) => $q->where('grade_level', $grade))->value('id'),
             'subject_id' => Subject::where('code', $subject)->value('id'),
             'exam_period_id' => ExamPeriod::value('id'),
             'records' => [['student_id' => $this->student($number)->public_id, 'mark' => $mark, 'comment' => "{$subject} comment"]],
-        ])->assertOk();
+        ]))->assertOk();
     }
 
     /** Demo Student One's November report, marked, submitted, and published. */

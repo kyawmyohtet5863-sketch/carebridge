@@ -8,7 +8,10 @@ use Illuminate\Validation\Rule;
 
 /**
  * POST /attendance/bulk
- * { section_id, date: "2026-11-02", records: [{ student_id, status, remarks? }] }
+ * { section_id, date: "2026-11-02", reason?, records: [{ student_id, status, remarks?, version }] }
+ *
+ * `version` is the row's version from GET /attendance (null if nothing was
+ * saved). `reason` is needed when correcting values saved on an earlier day.
  *
  * Permission and date rules are checked in AttendanceService.
  */
@@ -31,6 +34,8 @@ class BulkAttendanceRequest extends FormRequest
             'records.*.student_id' => ['required', 'uuid', 'distinct'],
             'records.*.status' => ['required', Rule::enum(AttendanceStatus::class)],
             'records.*.remarks' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'records.*.version' => ['present', 'nullable', 'string', 'max:64'],
+            'reason' => ['sometimes', 'nullable', 'string', 'max:500'],
         ];
     }
 
@@ -42,6 +47,7 @@ class BulkAttendanceRequest extends FormRequest
         return [
             'records.*.student_id.distinct' => 'Each student may only appear once.',
             'records.*.status.enum' => 'The status must be present, absent, late, or leave.',
+            'records.*.version.present' => 'Send the version each row was loaded with (null if nothing was saved).',
         ];
     }
 }

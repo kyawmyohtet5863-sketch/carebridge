@@ -42,9 +42,41 @@ class ResultsController extends Controller
     {
         [$section, $subject, $period] = $this->authorizedContext($request);
 
-        $this->results->saveMany($request->user(), $section, $subject, $period, $request->validated('records'));
+        $this->results->saveMany(
+            $request->user(),
+            $section,
+            $subject,
+            $period,
+            $request->validated('records'),
+            $request->validated('reason'),
+        );
 
         return $this->sheet($section, $subject, $period);
+    }
+
+    /**
+     * GET /results/history?section_id=1&subject_id=1&exam_period_id=1&student_id={uuid}
+     * Every change to one student's mark and subject comment, newest first.
+     */
+    public function history(Request $request): JsonResponse
+    {
+        $request->validate([
+            'section_id' => ['required', 'integer'],
+            'subject_id' => ['required', 'integer'],
+            'exam_period_id' => ['required', 'integer'],
+            'student_id' => ['required', 'uuid'],
+        ]);
+
+        [$section, $subject, $period] = $this->authorizedContext($request);
+        $student = Student::query()
+            ->where('public_id', $request->string('student_id'))
+            ->whereHas('enrollments', fn ($q) => $q->where('section_id', $section->id))
+            ->first();
+        if (! $student) {
+            abort(404, 'Student not found in this section.');
+        }
+
+        return response()->json(['data' => $this->results->history($student, $period, $subject)]);
     }
 
     /**
@@ -78,26 +110,33 @@ class ResultsController extends Controller
         $reports = $this->results->reportsFor($students, $period);
         $results = $this->results->resultsFor($students, $period, $subject);
         $comments = $this->results->commentsFor($reports, $subject);
+        $withHistory = $this->results->studentsWithHistory($students, $period, $subject);
 
         return response()->json([
             'data' => [
                 'section' => new SectionResource($section),
                 'subject' => new SubjectResource($subject),
                 'exam_period' => new ExamPeriodResource($period),
-                'students' => $students->map(function (Student $student) use ($reports, $results, $comments) {
+                'students' => $students->map(function (Student $student) use ($reports, $results, $comments, $withHistory) {
                     $report = $reports->get($student->id);
                     $result = $results->get($student->id);
+                    $comment = $comments->get($student->id);
 
                     return [
                         'id' => $student->public_id,
                         'student_number' => $student->student_number,
                         'name' => $student->name,
                         'mark' => $result ? (float) $result->mark : null,
-                        'comment' => $comments->get($student->id)?->body,
+                        'comment' => $comment?->body,
                         'entered_by' => $result?->enteredBy->name,
                         // null until something has been saved for this student.
                         'report_status' => $report?->status->value,
                         'editable' => ! $report || $report->status->isEditableByTeacher(),
+                        // Send back when saving; a different version means someone saved in between.
+                        'version' => $this->results->version($result, $comment),
+                        // Changing this row needs a reason: it was saved on an earlier day.
+                        'needs_reason' => $this->results->needsReason($result, $comment),
+                        'has_history' => isset($withHistory[$student->id]),
                     ];
                 })->values(),
             ],
