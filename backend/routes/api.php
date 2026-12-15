@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\V1\MonthlyReportController;
 use App\Http\Controllers\Api\V1\MyAssignmentsController;
 use App\Http\Controllers\Api\V1\MyLinkRequestController;
 use App\Http\Controllers\Api\V1\ParentPortalController;
+use App\Http\Controllers\Api\V1\PortfolioController;
 use App\Http\Controllers\Api\V1\ResultsController;
 use App\Http\Controllers\Api\V1\SchoolClassController;
 use App\Http\Controllers\Api\V1\SchoolSettingsController;
@@ -122,6 +123,19 @@ Route::prefix('v1')->group(function () {
             Route::get('monthly-reports/{report}/pdf', [MonthlyReportController::class, 'pdf']);
             Route::put('monthly-reports/{report}/comment', [MonthlyReportController::class, 'comment']);
             Route::post('monthly-reports/{report}/submit', [MonthlyReportController::class, 'submit']);
+        });
+
+        // Growth portfolio: teachers and guardians in a student's portfolio
+        // circle (PortfolioService). Drafts are private to their author;
+        // administrators have no portfolio access, by design.
+        Route::middleware('role:teacher,guardian')->prefix('portfolio')->group(function () {
+            Route::get('students', [PortfolioController::class, 'students']);
+            Route::get('students/{student}', [PortfolioController::class, 'show']);
+            Route::post('students/{student}/entries', [PortfolioController::class, 'store']);
+            Route::patch('entries/{entry}', [PortfolioController::class, 'update']);
+            Route::delete('entries/{entry}', [PortfolioController::class, 'destroy']);
+            Route::post('entries/{entry}/share', [PortfolioController::class, 'share']);
+            Route::post('entries/{entry}/withdraw', [PortfolioController::class, 'withdraw']);
         });
 
         // Teachers: their own work. The teacher always comes from the token.

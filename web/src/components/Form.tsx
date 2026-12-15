@@ -1,4 +1,11 @@
-import { type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, useId } from 'react'
+import {
+  type ButtonHTMLAttributes,
+  type InputHTMLAttributes,
+  type ReactNode,
+  type SelectHTMLAttributes,
+  type TextareaHTMLAttributes,
+  useId,
+} from 'react'
 
 const controlClass =
   'mt-1 w-full rounded-md border border-neutral-300 bg-white px-3 py-2 focus:border-primary-600 focus:outline-none aria-invalid:border-danger-600'
@@ -37,6 +44,31 @@ export function TextField({ label, errors, ...input }: FieldProps & InputHTMLAtt
         {label}
       </label>
       <input {...input} {...controlProps} className={controlClass} />
+      <FieldErrors id={errorId} errors={errors} />
+    </div>
+  )
+}
+
+export function TextAreaField({
+  label,
+  hint,
+  errors,
+  ...textarea
+}: FieldProps & { hint?: string } & TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  const { id, errorId, controlProps } = useFieldIds(errors)
+  const hintId = `${id}-hint`
+  const describedBy = [hint ? hintId : null, controlProps['aria-describedby']].filter(Boolean).join(' ') || undefined
+  return (
+    <div>
+      <label htmlFor={id} className="text-sm font-medium text-neutral-700">
+        {label}
+      </label>
+      {hint && (
+        <p id={hintId} className="text-xs text-neutral-600">
+          {hint}
+        </p>
+      )}
+      <textarea {...textarea} {...controlProps} aria-describedby={describedBy} className={controlClass} />
       <FieldErrors id={errorId} errors={errors} />
     </div>
   )

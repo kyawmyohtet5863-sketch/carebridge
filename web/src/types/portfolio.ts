@@ -1,0 +1,57 @@
+import type { Section } from './academic'
+import type { ChildSummary } from './parent'
+import type { UserRole } from './user'
+
+export type PortfolioKind = 'activity' | 'interest' | 'achievement'
+export type PortfolioContext = 'school' | 'home'
+export type PortfolioStatus = 'draft' | 'shared' | 'withdrawn'
+
+/** GET /portfolio/students */
+export interface PortfolioStudent extends ChildSummary {
+  section: Section | null
+}
+
+/** Someone an entry can be shared with: a verified guardian or a current teacher. */
+export interface CircleMember {
+  id: string
+  name: string
+  role: 'guardian' | 'teacher'
+  /** The relationship (e.g. "mother") or the subjects taught. */
+  detail: string
+}
+
+/** The fields an author writes. */
+export interface PortfolioContent {
+  kind: PortfolioKind
+  context: PortfolioContext
+  occurred_on: string
+  title: string
+  observation: string
+  interpretation: string | null
+  student_words: string | null
+  next_step: string | null
+}
+
+export interface PortfolioEntry extends PortfolioContent {
+  id: string
+  author: { name: string; role: UserRole }
+  is_mine: boolean
+  revision: number
+  revised_at: string | null
+  revision_reason: string | null
+  shared_at: string | null
+  // Only for the author's own entries:
+  status?: PortfolioStatus
+  was_shared?: boolean
+  audience?: { id: string; name: string }[]
+  student_agreed_at?: string | null
+  withdrawn_at?: string | null
+  withdrawal_reason?: string | null
+}
+
+/** GET /portfolio/students/{id} */
+export interface StudentPortfolio {
+  student: ChildSummary
+  circle: CircleMember[]
+  entries: PortfolioEntry[]
+}

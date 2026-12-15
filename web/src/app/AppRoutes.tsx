@@ -17,6 +17,8 @@ import { ChildReportsPage } from '../features/parent-reports/ChildReportsPage'
 import { AddChildPage } from '../features/parent-reports/AddChildPage'
 import { ParentHomePage } from '../features/parent-reports/ParentHomePage'
 import { PublishedReportPage } from '../features/parent-reports/PublishedReportPage'
+import { PortfolioStudentsPage } from '../features/portfolio/PortfolioStudentsPage'
+import { StudentPortfolioPage } from '../features/portfolio/StudentPortfolioPage'
 import { LinkRequestDetailPage } from '../features/guardian-links/LinkRequestDetailPage'
 import { LinkRequestsPage } from '../features/guardian-links/LinkRequestsPage'
 import { GuardiansPage } from '../features/people/GuardiansPage'
@@ -211,6 +213,11 @@ export function AppRoutes() {
           <Route path="results/:sectionId/:subjectId" element={<TeacherMarksPage />} />
           <Route path="sections/:sectionId/reports" element={<TeacherReportsPage />} />
           <Route path="reports/:reportId" element={<ReportDetailPage backTo="/teacher" backLabel="teacher.title" />} />
+          <Route path="portfolio" element={<PortfolioStudentsPage />} />
+          <Route
+            path="portfolio/:studentId"
+            element={<StudentPortfolioPage backTo="/teacher/portfolio" backLabel="portfolio.allStudents" />}
+          />
         </Route>
         <Route
           path="parent"
@@ -225,6 +232,10 @@ export function AppRoutes() {
           <Route path="children/:studentId/reports" element={<ChildReportsPage />} />
           <Route path="children/:studentId/reports/:reportId" element={<PublishedReportPage />} />
           <Route path="children/:studentId/attendance" element={<ChildAttendancePage />} />
+          <Route
+            path="children/:studentId/portfolio"
+            element={<StudentPortfolioPage backTo="/parent" backLabel="parent.title" />}
+          />
         </Route>
 
         <Route path="*" element={<NotFoundPage />} />

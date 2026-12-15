@@ -127,6 +127,12 @@ Four roles ([planning report v1.1](../docs/PANELS_AND_PERMISSIONS_PLAN.md), sect
 | GET | `/api/v1/my/children/{uuid}/reports/{report-uuid}?revision=` | Guardian (the latest published snapshot, or an earlier one) |
 | GET | `/api/v1/my/children/{uuid}/reports/{report-uuid}/pdf?revision=&lang=` | Guardian (that version as a PDF) |
 | GET | `/api/v1/my/children/{uuid}/attendance?month=YYYY-MM` | Guardian (day-by-day status, no teacher remarks) |
+| GET | `/api/v1/portfolio/students` | Teacher or guardian (students they may write about) |
+| GET | `/api/v1/portfolio/students/{uuid}` | Teacher or guardian in the student's circle (entries they may read, and who an entry can be shared with) |
+| POST | `/api/v1/portfolio/students/{uuid}/entries` | Teacher or guardian in the student's circle (a new private draft) |
+| PATCH, DELETE | `/api/v1/portfolio/entries/{uuid}` | The author (`reason` needed once shared; only never-shared drafts can be deleted) |
+| POST | `/api/v1/portfolio/entries/{uuid}/share` | The author (`{ audience: [user uuids], student_agreed: true }`) |
+| POST | `/api/v1/portfolio/entries/{uuid}/withdraw` | The author (`{ reason? }`) |
 
 Rules:
 
@@ -177,6 +183,17 @@ Report PDFs ([ReportPdf](app/Services/ReportPdf.php), planning report v1.1, sect
 - The page ([reports/pdf.blade.php](resources/views/reports/pdf.blade.php)) is rendered by **Gotenberg** (Chromium), which shapes Myanmar correctly; Noto Sans Myanmar is sent with it and embedded ([resources/fonts](resources/fonts/README.md), OFL). Set `GOTENBERG_URL` (default `http://127.0.0.1:3000`). Keep the service private: JavaScript is off and it only loads the files it is sent.
 - If the service fails, the API answers `503` with code `pdf_unavailable`; the report is still readable and printable on screen. Every export is audited as `report_publication.exported`. Responses are `Cache-Control: private, no-store`.
 - Tests fake the service (`Http::fake`), so `php artisan test` needs no Docker.
+
+Growth portfolio rules ([PortfolioService](app/Services/PortfolioService.php), planning report v1.1, section 5):
+
+- A student's **circle** is their verified guardians (active links) and the teachers with an active assignment in the student's current section. Only the circle can open the student's portfolio (anyone else gets `404`) or write about the student.
+- An entry records the type (activity, interest, achievement), where (school, home), the date (not in the future), what happened, and optionally what it might show, the student's own words and a next step. What happened and what it might show are separate fields; there are no scores.
+- A new entry is a **draft, private to its author**. There is no administrator override: administrators have no portfolio routes at all until an explicit oversight responsibility is agreed. The audit log records that a draft was created or changed, not what it says.
+- The author shares an entry with people chosen from the circle (never the author, never the whole school) and confirms the student agreed (`student_agreed`). Anyone else gives `422` with code `portfolio_audience_not_allowed`. Sharing again changes the audience.
+- Readers see a shared entry only while they are listed **and** still in the circle: a revoked guardian link or an ended assignment ends access on the next request. Readers do not see the entry's status, audience or withdrawal note, and cannot change it (`403`).
+- Changing an entry after it was first shared is a **revision**: it needs `reason` (otherwise `422` with `portfolio_revision_reason_required`), raises `revision`, and readers see when and why. The audit log keeps what it replaced.
+- **Withdrawing** hides a shared entry from its readers; the author keeps it and can share it again. Withdrawing does not undo what readers already read or saved, and the screen says so. A shared entry can no longer be deleted (`409`).
+- Audited as `portfolio_entry.created`, `.updated`, `.revised`, `.shared`, `.withdrawn` and `.deleted`.
 
 Parent portal rules ([ParentPortalController](app/Http/Controllers/Api/V1/ParentPortalController.php)):
 
