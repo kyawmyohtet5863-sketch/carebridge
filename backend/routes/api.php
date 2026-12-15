@@ -4,10 +4,12 @@ use App\Http\Controllers\Api\V1\AcademicYearController;
 use App\Http\Controllers\Api\V1\AttendanceController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\ExamPeriodController;
+use App\Http\Controllers\Api\V1\FamilyRequestController;
 use App\Http\Controllers\Api\V1\GuardianController;
 use App\Http\Controllers\Api\V1\LinkRequestController;
 use App\Http\Controllers\Api\V1\MonthlyReportController;
 use App\Http\Controllers\Api\V1\MyAssignmentsController;
+use App\Http\Controllers\Api\V1\MyFamilyRequestController;
 use App\Http\Controllers\Api\V1\MyLinkRequestController;
 use App\Http\Controllers\Api\V1\ParentPortalController;
 use App\Http\Controllers\Api\V1\PortfolioController;
@@ -78,6 +80,12 @@ Route::prefix('v1')->group(function () {
             Route::get('students/{student}/guardian-links', [StudentGuardianController::class, 'index']);
             Route::post('students/{student}/guardians', [StudentGuardianController::class, 'store']);
             Route::post('students/{student}/guardians/{guardian}/revoke', [StudentGuardianController::class, 'revoke']);
+
+            // Family requests (requests.manage, per section of the student)
+            Route::get('family-requests', [FamilyRequestController::class, 'index']);
+            Route::get('family-requests/{family_request}', [FamilyRequestController::class, 'show']);
+            Route::post('family-requests/{family_request}/take', [FamilyRequestController::class, 'take']);
+            Route::post('family-requests/{family_request}/resolve', [FamilyRequestController::class, 'resolve']);
 
             // Report approval (reports.review / reports.publish, per section)
             Route::post('monthly-reports/{report}/return', [MonthlyReportController::class, 'return']);
@@ -162,6 +170,9 @@ Route::prefix('v1')->group(function () {
             Route::get('link-requests', [MyLinkRequestController::class, 'index']);
             Route::post('link-requests', [MyLinkRequestController::class, 'store'])->middleware('throttle:10,1');
             Route::post('link-requests/{link_request}/withdraw', [MyLinkRequestController::class, 'withdraw']);
+            Route::get('requests', [MyFamilyRequestController::class, 'index']);
+            Route::post('requests/{family_request}/withdraw', [MyFamilyRequestController::class, 'withdraw']);
+            Route::post('children/{student}/requests', [MyFamilyRequestController::class, 'store'])->middleware('throttle:10,1');
             Route::get('children', [ParentPortalController::class, 'children']);
             Route::get('children/{student}/reports', [ParentPortalController::class, 'reports']);
             Route::get('children/{student}/reports/{report}', [ParentPortalController::class, 'report']);

@@ -92,9 +92,10 @@ class SupportService
 
     /**
      * A guardian agrees (a note is optional). A teacher records an agreement
-     * the family gave in person and must say how it was given.
+     * the family gave in person and must say how it was given. `$revision` is
+     * the version they read: nobody agrees to a revision they have not seen.
      */
-    public function agree(User $user, SupportGoal $goal, ?string $note): SupportGoal
+    public function agree(User $user, SupportGoal $goal, int $revision, ?string $note): SupportGoal
     {
         if ($user->role === UserRole::Teacher && blank($note)) {
             throw CodedValidationException::withCodes([
@@ -103,8 +104,11 @@ class SupportService
         }
 
         return $this->step($goal, $user, [SupportGoalStatus::Proposed, SupportGoalStatus::Agreed], SupportGoalStatus::Agreed, 'agreed', $note,
-            guard: function () use ($user, $goal) {
-                if ($this->hasAgreed($user, $goal)) {
+            guard: function (SupportGoal $locked) use ($user, $revision) {
+                if ($locked->revision !== $revision) {
+                    abort(409, 'This goal was revised since you opened it. Reload and read the new version before agreeing.');
+                }
+                if ($this->hasAgreed($user, $locked)) {
                     abort(409, 'You have already agreed to this version of the goal.');
                 }
             });
@@ -217,7 +221,7 @@ class SupportService
                 abort(409, 'This goal has moved on since you opened it. Reload to see its current state.');
             }
             if ($guard) {
-                $guard();
+                $guard($locked);
             }
 
             $before = $locked->status;

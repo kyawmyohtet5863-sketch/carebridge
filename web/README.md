@@ -38,6 +38,8 @@ npm run dev            # http://localhost:5173
 | `/admin/students/:id` | Administrator | Section, status, delete; verified guardians with history, removal with a reason |
 | `/admin/link-requests` | Verifier | Families waiting for a guardian link, oldest first |
 | `/admin/link-requests/:id` | Verifier | Compare the claim with the school record; approve with how it was checked and why, or reject |
+| `/admin/family-requests` | `requests.manage` | Correction and conversation requests from families, oldest first |
+| `/admin/family-requests/:id` | `requests.manage` | Take a request (or take it over), then answer it |
 | `/admin/teachers` | Administrator | Add, deactivate, and delete teacher accounts |
 | `/admin/guardians` | Main Admin | Search, add, deactivate, and delete guardian accounts |
 | `/admin/assignments` | Administrator | Assign teachers to subjects in sections; deactivate or remove |
@@ -62,6 +64,7 @@ npm run dev            # http://localhost:5173
 | `/teacher/support/:studentId` | Teacher | A student's support goals: propose, record agreement, start, review, complete or continue, revise, close |
 | `/parent` | Parent / guardian | My children: verified children with their class and report count |
 | `/parent/add-child` | Parent / guardian | Ask the school to link a child; see and withdraw requests |
+| `/parent/requests` | Parent / guardian | Ask for a correction or a conversation, read answers, withdraw. `?child=&topic=&about=` fills in the form (linked from attendance and reports) |
 | `/parent/children/:id/reports` | Parent / guardian | Published reports, newest first |
 | `/parent/children/:id/reports/:reportId` | Parent / guardian | A published report, printable; a corrected one says why and links to the earlier version (`?revision=`) |
 | `/parent/children/:id/attendance` | Parent / guardian | Attendance for one month at a time |

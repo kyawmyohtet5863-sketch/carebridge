@@ -356,7 +356,9 @@ function StepForm({ goal, step, field, label, hint, required, withDate, submit, 
 
   async function send(event: FormEvent) {
     event.preventDefault()
-    const body: Record<string, string | null> = { [field]: text.trim() === '' ? null : text }
+    const body: Record<string, string | number | null> = { [field]: text.trim() === '' ? null : text }
+    // Agree to the version on screen, never to a revision not seen yet.
+    if (step === 'agree') body.revision = goal.revision
     if (withDate) body.follow_up_on = date
     if (await action.run('POST', `/support/goals/${goal.id}/${step}`, body)) await onDone()
   }

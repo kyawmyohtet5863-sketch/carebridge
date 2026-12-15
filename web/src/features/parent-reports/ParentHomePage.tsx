@@ -20,12 +20,20 @@ export function ParentHomePage() {
           <h1 className="mt-1 text-2xl font-semibold text-neutral-900">{t('parent.title')}</h1>
           <p className="mt-2 text-neutral-600">{t('parent.welcome', { name: user?.name ?? '' })}</p>
         </div>
-        <Link
-          to="/parent/add-child"
-          className="rounded-md border border-primary-700 px-3 py-1.5 text-sm font-medium text-primary-800 hover:bg-primary-50"
-        >
-          {t('parent.addChild')}
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link
+            to="/parent/requests"
+            className="rounded-md border border-primary-700 px-3 py-1.5 text-sm font-medium text-primary-800 hover:bg-primary-50"
+          >
+            {t('myRequests.title')}
+          </Link>
+          <Link
+            to="/parent/add-child"
+            className="rounded-md border border-primary-700 px-3 py-1.5 text-sm font-medium text-primary-800 hover:bg-primary-50"
+          >
+            {t('parent.addChild')}
+          </Link>
+        </div>
       </div>
 
       <ErrorBanner message={children.error} />

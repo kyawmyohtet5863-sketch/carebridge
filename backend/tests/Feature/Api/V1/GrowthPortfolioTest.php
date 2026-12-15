@@ -285,4 +285,18 @@ class GrowthPortfolioTest extends TestCase
             'title' => 'Spelling', 'observation' => 'Not yet.',
         ])->assertUnprocessable()->assertJsonValidationErrors('occurred_on');
     }
+
+    public function test_a_malformed_entry_id_is_not_found(): void
+    {
+        $this->actingAs($this->mathTeacher)->patchJson('/api/v1/portfolio/entries/not-a-uuid', ['title' => 'x'])->assertNotFound();
+    }
+
+    public function test_today_is_the_schools_day_not_the_servers(): void
+    {
+        config(['school.timezone' => 'Asia/Yangon']);
+        // 02:30 on 6 December in Yangon, still 5 December in UTC.
+        $this->travelTo('2026-12-05 20:00:00');
+
+        $this->draft($this->mathTeacher, ['occurred_on' => '2026-12-06']);
+    }
 }
