@@ -44,6 +44,17 @@ export function TodayList() {
       action: t('teacher.takeAttendance'),
     })
   }
+  if (data && data.family_requests > 0) {
+    tasks.push({
+      key: 'family-requests',
+      text:
+        data.family_requests === 1
+          ? t('today.familyRequests.one')
+          : t('today.familyRequests.other', { count: data.family_requests }),
+      to: '/teacher/requests',
+      action: t('today.openRequests'),
+    })
+  }
   for (const row of data?.reports.filter((r) => r.kind === 'returned') ?? []) {
     const vars = { count: row.count, section: sectionLabel(row.section), period: row.exam_period.name }
     tasks.push({

@@ -33,4 +33,8 @@ export interface FamilyRequest extends MyFamilyRequest {
   is_mine: boolean
   /** How this kind of request can be resolved. */
   outcomes: FamilyRequestOutcome[]
+  /** The school handed it to a teacher. */
+  owner_is_teacher: boolean
+  /** Administrators' detail view only: teachers who teach the student now, who it can be handed to. */
+  teachers?: { id: string; name: string }[]
 }

@@ -39,6 +39,7 @@ const received: FamilyRequest = {
   student: { id: 's-1', student_number: 'S-0001', name: 'Demo Student One', section: null },
   guardian: { name: 'Demo Guardian One' },
   is_mine: false,
+  owner_is_teacher: false,
   outcomes: ['corrected', 'declined'],
 }
 

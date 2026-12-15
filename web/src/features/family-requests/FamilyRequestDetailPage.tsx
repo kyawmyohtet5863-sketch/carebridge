@@ -9,8 +9,9 @@ import { sectionLabel } from '../academic-structure/sectionLabel'
 import { RequestStatusBadge } from './RequestStatusBadge'
 
 /**
- * /admin/family-requests/:requestId: take a request, then answer it. Only its
- * owner can answer; taking over from someone else asks first.
+ * /admin/family-requests/:requestId: take a request, or hand it to a teacher
+ * who teaches the student, then answer it. Only its owner can answer; taking
+ * over from someone else asks first.
  */
 export function FamilyRequestDetailPage() {
   const { t } = useI18n()
@@ -29,28 +30,57 @@ export function FamilyRequestDetailPage() {
       ) : !request.data ? (
         <ErrorBanner message={request.status === 404 ? t('familyRequest.notFound') : request.error} />
       ) : (
-        <RequestView request={request.data} reload={request.reload} />
+        <RequestView request={request.data} reload={request.reload} base="/family-requests" />
       )}
     </section>
   )
 }
 
-function RequestView({ request, reload }: { request: FamilyRequest; reload: () => Promise<void> }) {
+interface RequestViewProps {
+  request: FamilyRequest
+  reload: () => Promise<void>
+  /** The API path for these requests: the school's queue, or the teacher's own. */
+  base: '/family-requests' | '/my/family-requests'
+  /** A teacher it was handed to: answer or hand back; no taking or handing on. */
+  asTeacher?: boolean
+  /** After handing back, the teacher can no longer open it. */
+  onHandedBack?: () => void
+}
+
+/** One request: what the family wrote, and what the reader may do with it. */
+export function RequestView({ request, reload, base, asTeacher = false, onHandedBack }: RequestViewProps) {
   const { t, formatDate } = useI18n()
   const action = useApiAction()
   const [outcome, setOutcome] = useState('')
   const [response, setResponse] = useState('')
+  const [teacher, setTeacher] = useState('')
   const open = request.status === 'submitted' || request.status === 'in_progress'
+  const teachers = request.teachers ?? []
+
+  async function handTo(event: FormEvent) {
+    event.preventDefault()
+    const name = teachers.find((x) => x.id === teacher)?.name ?? ''
+    if (request.owner && !window.confirm(t('familyRequest.handToConfirm', { owner: request.owner, name }))) return
+    if (await action.run('POST', `${base}/${request.id}/assign`, { teacher })) {
+      setTeacher('')
+      await reload()
+    }
+  }
+
+  async function handBack() {
+    if (!window.confirm(t('familyRequest.handBackConfirm'))) return
+    if (await action.run('POST', `${base}/${request.id}/hand-back`)) onHandedBack?.()
+  }
 
   async function take() {
     const takeOver = request.owner !== null
     if (takeOver && !window.confirm(t('familyRequest.takeOverConfirm', { name: request.owner ?? '' }))) return
-    if (await action.run('POST', `/family-requests/${request.id}/take`, { take_over: takeOver })) await reload()
+    if (await action.run('POST', `${base}/${request.id}/take`, { take_over: takeOver })) await reload()
   }
 
   async function resolve(event: FormEvent) {
     event.preventDefault()
-    if (await action.run('POST', `/family-requests/${request.id}/resolve`, { outcome, response })) await reload()
+    if (await action.run('POST', `${base}/${request.id}/resolve`, { outcome, response })) await reload()
   }
 
   return (
@@ -80,11 +110,14 @@ function RequestView({ request, reload }: { request: FamilyRequest; reload: () =
         <p className="whitespace-pre-line text-neutral-900">{request.details}</p>
       </div>
 
-      {open && request.owner && (
-        <p className="text-neutral-700">{t('familyRequest.handledBy', { name: request.owner })}</p>
+      {open && request.owner && !request.is_mine && (
+        <p className="text-neutral-700">
+          {t(request.owner_is_teacher ? 'familyRequest.handledByTeacher' : 'familyRequest.handledBy', { name: request.owner })}
+        </p>
       )}
+      {asTeacher && open && <p className="text-sm text-neutral-700">{t('familyRequest.handedToYou')}</p>}
       <ErrorBanner message={action.error} />
-      {open && !request.is_mine && (
+      {!asTeacher && open && !request.is_mine && (
         <PrimaryButton type="button" onClick={take} disabled={action.submitting}>
           {t(request.owner ? 'familyRequest.takeOver' : 'familyRequest.take')}
         </PrimaryButton>
@@ -120,8 +153,46 @@ function RequestView({ request, reload }: { request: FamilyRequest; reload: () =
             errors={action.fieldErrors.response}
             onChange={(e) => setResponse(e.target.value)}
           />
-          <PrimaryButton type="submit" disabled={action.submitting}>
-            {t('familyRequest.resolve')}
+          <div className="flex flex-wrap gap-3">
+            <PrimaryButton type="submit" disabled={action.submitting}>
+              {t('familyRequest.resolve')}
+            </PrimaryButton>
+            {asTeacher && (
+              <button
+                type="button"
+                onClick={handBack}
+                disabled={action.submitting}
+                className="rounded-md border border-neutral-300 bg-white px-4 py-2 font-medium text-neutral-700 hover:bg-neutral-100 disabled:opacity-60"
+              >
+                {t('familyRequest.handBack')}
+              </button>
+            )}
+          </div>
+        </form>
+      )}
+
+      {!asTeacher && open && teachers.length > 0 && (
+        <form onSubmit={handTo} className="space-y-3 rounded-lg border border-neutral-200 bg-white p-5">
+          <h2 className="text-lg font-semibold text-neutral-900">{t('familyRequest.handTo')}</h2>
+          <p className="text-sm text-neutral-700">{t('familyRequest.handToHelp')}</p>
+          <div className="max-w-xs">
+            <SelectField
+              label={t('familyRequest.teacher')}
+              required
+              value={teacher}
+              errors={action.fieldErrors.teacher}
+              onChange={(e) => setTeacher(e.target.value)}
+            >
+              <option value="">{t('common.select')}</option>
+              {teachers.map((x) => (
+                <option key={x.id} value={x.id}>
+                  {x.name}
+                </option>
+              ))}
+            </SelectField>
+          </div>
+          <PrimaryButton type="submit" disabled={action.submitting || teacher === ''}>
+            {t('familyRequest.handToButton')}
           </PrimaryButton>
         </form>
       )}

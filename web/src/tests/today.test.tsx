@@ -27,6 +27,7 @@ const busy: TeacherToday = {
     { kind: 'ready', section, exam_period: { id: 5, name: 'November 2026' }, count: 2 },
     { kind: 'returned', section, exam_period: { id: 4, name: 'October 2026' }, count: 1 },
   ],
+  family_requests: 0,
 }
 
 function teacherApi(today: TeacherToday, extra: Parameters<typeof mockApi>[0] = {}) {

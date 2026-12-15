@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\FamilyRequestStatus;
 use App\Enums\ReportStatus;
 use App\Models\AssessmentResult;
 use App\Models\AttendanceRecord;
@@ -25,6 +26,7 @@ class TeacherToday
         private readonly SchoolCalendar $calendar,
         private readonly ResultsService $results,
         private readonly ReportService $reports,
+        private readonly FamilyRequestService $requests,
     ) {}
 
     /** @return array<string, mixed> */
@@ -49,6 +51,10 @@ class TeacherToday
                 return $period ? $this->missingMarks($a, $period) : null;
             })->filter()->values()->all(),
             'reports' => $sections->flatMap(fn (Section $s) => $this->reportWork($s, $periods[$s->academic_year_id] ?? null))->values()->all(),
+            // Family requests handed to this teacher and not answered yet.
+            'family_requests' => $teacher->user
+                ? $this->requests->ownedByTeacher($teacher->user)->where('status', FamilyRequestStatus::InProgress)->count()
+                : 0,
         ];
     }
 

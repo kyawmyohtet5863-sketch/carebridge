@@ -19,4 +19,6 @@ export interface TeacherToday {
   marks: { section: TodaySection; subject: { id: number; name: string }; exam_period: { id: number; name: string }; missing: number }[]
   /** Reports returned for correction, and drafts ready to submit. */
   reports: { kind: 'returned' | 'ready'; section: TodaySection; exam_period: { id: number; name: string }; count: number }[]
+  /** Family requests handed to the teacher and not answered yet. */
+  family_requests: number
 }

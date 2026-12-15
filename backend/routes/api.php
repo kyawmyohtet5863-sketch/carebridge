@@ -35,6 +35,7 @@ use App\Http\Controllers\Api\V1\SupportGoalController;
 use App\Http\Controllers\Api\V1\SupportOversightController;
 use App\Http\Controllers\Api\V1\TeacherAssignmentController;
 use App\Http\Controllers\Api\V1\TeacherController;
+use App\Http\Controllers\Api\V1\TeacherFamilyRequestController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -123,6 +124,7 @@ Route::prefix('v1')->group(function () {
             Route::get('family-requests/{family_request}', [FamilyRequestController::class, 'show']);
             Route::post('family-requests/{family_request}/take', [FamilyRequestController::class, 'take']);
             Route::post('family-requests/{family_request}/resolve', [FamilyRequestController::class, 'resolve']);
+            Route::post('family-requests/{family_request}/assign', [FamilyRequestController::class, 'assign']);
 
             // Governance events: everything for the Main Admin, a part with audit.read
             // (see the controller for what is left out, and why).
@@ -221,6 +223,10 @@ Route::prefix('v1')->group(function () {
             Route::get('today', MyTodayController::class);
             Route::get('students', [MyStudentsController::class, 'index']);
             Route::get('students/{student}', [MyStudentsController::class, 'show']);
+            Route::get('family-requests', [TeacherFamilyRequestController::class, 'index']);
+            Route::get('family-requests/{family_request}', [TeacherFamilyRequestController::class, 'show']);
+            Route::post('family-requests/{family_request}/resolve', [TeacherFamilyRequestController::class, 'resolve']);
+            Route::post('family-requests/{family_request}/hand-back', [TeacherFamilyRequestController::class, 'handBack']);
         });
 
         // Parents and guardians: their own verified children only, published
