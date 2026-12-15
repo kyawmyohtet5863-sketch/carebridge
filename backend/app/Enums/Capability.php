@@ -56,7 +56,7 @@ enum Capability: string
             self::SettingsAcademic => 'Academic years, classes, sections, subjects, and exam periods.',
             self::StudentsManage => 'Add, edit, deactivate, and enroll students.',
             self::GuardianLinksVerify => 'Approve or reject family link requests and remove links, with evidence and a reason. Decides which families see a student.',
-            self::AssignmentsManage => 'Choose which teacher teaches which subject in a section.',
+            self::AssignmentsManage => 'Choose which teacher teaches which subject in a section, and plan its timetable.',
             self::AttendanceRecord => 'Registers for the last few days, and fixing an entry on the day it was saved. Earlier entries can be read, not changed.',
             self::AttendanceCorrect => 'Any date in the academic year, not only the last few days, with a reason for changing earlier entries.',
             self::AssessmentsEdit => 'Marks and subject comments for any subject, while reports are not submitted.',

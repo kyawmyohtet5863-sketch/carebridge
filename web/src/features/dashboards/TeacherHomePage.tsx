@@ -24,6 +24,12 @@ export function TeacherHomePage() {
         </div>
         <div className="flex flex-wrap gap-2">
           <Link
+            to="/teacher/timetable"
+            className="rounded-md border border-primary-700 px-3 py-1.5 text-sm font-medium text-primary-800 hover:bg-primary-50"
+          >
+            {t('myTimetable.title')}
+          </Link>
+          <Link
             to="/teacher/students"
             className="rounded-md border border-primary-700 px-3 py-1.5 text-sm font-medium text-primary-800 hover:bg-primary-50"
           >

@@ -1,4 +1,5 @@
 import { type FormEvent, useState } from 'react'
+import { Link } from 'react-router'
 import { DataTable } from '../../components/DataTable'
 import { ErrorBanner, PrimaryButton, TextField } from '../../components/Form'
 import { StatusBadge } from '../../components/StatusBadge'
@@ -95,7 +96,16 @@ export function TeachersPage() {
           {
             header: t('common.actions'),
             cell: (row) => (
-              <AccountActions account={row} busy={change.submitting} onToggleActive={toggleActive} onDelete={handleDelete} />
+              <div className="flex flex-wrap items-center gap-1">
+                <Link
+                  to={`/admin/timetable?view=teacher&teacher=${row.id}`}
+                  aria-label={t('timetable.weekOf', { name: row.name })}
+                  className="rounded-md px-2 py-1 text-sm font-medium text-primary-700 hover:bg-primary-50"
+                >
+                  {t('nav.timetable')}
+                </Link>
+                <AccountActions account={row} busy={change.submitting} onToggleActive={toggleActive} onDelete={handleDelete} />
+              </div>
             ),
           },
         ]}

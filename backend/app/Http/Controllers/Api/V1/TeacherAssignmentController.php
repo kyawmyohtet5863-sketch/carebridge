@@ -10,6 +10,7 @@ use App\Models\Teacher;
 use App\Models\TeacherAssignment;
 use App\Services\AccessService;
 use App\Services\AuditLogger;
+use App\Services\SafeDelete;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -113,15 +114,16 @@ class TeacherAssignmentController extends Controller
     /**
      * Records keep their own recorded_by / entered_by, so removing an
      * assignment never loses who entered existing attendance or results.
+     * One that is in the timetable is not removed (409).
      */
     public function destroy(Request $request, TeacherAssignment $teacherAssignment): Response
     {
         $this->access->authorize($request->user(), Capability::AssignmentsManage, $teacherAssignment->section_id);
 
-        DB::transaction(function () use ($teacherAssignment) {
+        SafeDelete::run(function () use ($teacherAssignment) {
             $teacherAssignment->delete();
             $this->audit->deleted('teacher_assignment', $teacherAssignment);
-        });
+        }, 'This assignment is in the timetable. Take its lessons out first, or deactivate the assignment instead.');
 
         return response()->noContent();
     }

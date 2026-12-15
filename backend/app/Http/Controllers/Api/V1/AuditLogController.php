@@ -12,6 +12,7 @@ use App\Models\Enrollment;
 use App\Models\ExamPeriod;
 use App\Models\Guardian;
 use App\Models\GuardianLink;
+use App\Models\LessonPeriod;
 use App\Models\LinkRequest;
 use App\Models\MonthlyReport;
 use App\Models\ReportPublication;
@@ -56,7 +57,7 @@ class AuditLogController extends Controller
         'families' => ['guardian_link_request.*', 'guardian_link.*'],
         'school' => [
             'academic_year.*', 'class.*', 'section.*', 'subject.*', 'exam_period.*', 'teacher_assignment.*',
-            'student.*', 'enrollment.*', 'school_setting.*', 'school_closure.*', 'branding.*', 'publication_policy.*', 'portfolio_policy.*',
+            'lesson_period.*', 'timetable.*', 'student.*', 'enrollment.*', 'school_setting.*', 'school_closure.*', 'branding.*', 'publication_policy.*', 'portfolio_policy.*',
         ],
         'reports' => [
             'monthly_report.submitted', 'monthly_report.returned', 'monthly_report.reopened',
@@ -175,7 +176,7 @@ class AuditLogController extends Controller
         return match (true) {
             $record instanceof Student => "{$record->name} ({$record->student_number})",
             $record instanceof User, $record instanceof Subject, $record instanceof SchoolClass,
-            $record instanceof AcademicYear, $record instanceof ExamPeriod => $record->name,
+            $record instanceof AcademicYear, $record instanceof ExamPeriod, $record instanceof LessonPeriod => $record->name,
             $record instanceof Teacher, $record instanceof Guardian => $record->user?->name,
             $record instanceof Section => $this->section($record),
             $record instanceof TeacherAssignment => implode(' · ', array_filter([

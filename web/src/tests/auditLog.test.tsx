@@ -48,9 +48,9 @@ describe('change history', () => {
   })
 
   it('shows an unknown kind of change by its code', async () => {
-    mockApi({ ...signInAs(adminUser), 'GET /audit-log?category=all&page=1': () => page([entry(1, 'timetable.moved')]) })
+    mockApi({ ...signInAs(adminUser), 'GET /audit-log?category=all&page=1': () => page([entry(1, 'bus_route.moved')]) })
     renderAt('/admin/audit')
-    expect(await screen.findByText('timetable')).toBeInTheDocument()
+    expect(await screen.findByText('bus_route')).toBeInTheDocument()
     expect(screen.getByText(/moved/)).toBeInTheDocument()
   })
 

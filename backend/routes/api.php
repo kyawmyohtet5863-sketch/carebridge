@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\V1\EnrollmentMoveController;
 use App\Http\Controllers\Api\V1\ExamPeriodController;
 use App\Http\Controllers\Api\V1\FamilyRequestController;
 use App\Http\Controllers\Api\V1\GuardianController;
+use App\Http\Controllers\Api\V1\LessonPeriodController;
 use App\Http\Controllers\Api\V1\LinkRequestController;
 use App\Http\Controllers\Api\V1\MonthlyReportController;
 use App\Http\Controllers\Api\V1\MyAccountController;
@@ -18,6 +19,7 @@ use App\Http\Controllers\Api\V1\MyAssignmentsController;
 use App\Http\Controllers\Api\V1\MyFamilyRequestController;
 use App\Http\Controllers\Api\V1\MyLinkRequestController;
 use App\Http\Controllers\Api\V1\MyStudentsController;
+use App\Http\Controllers\Api\V1\MyTimetableController;
 use App\Http\Controllers\Api\V1\MyTodayController;
 use App\Http\Controllers\Api\V1\OverviewController;
 use App\Http\Controllers\Api\V1\ParentPortalController;
@@ -40,6 +42,7 @@ use App\Http\Controllers\Api\V1\SupportOversightController;
 use App\Http\Controllers\Api\V1\TeacherAssignmentController;
 use App\Http\Controllers\Api\V1\TeacherController;
 use App\Http\Controllers\Api\V1\TeacherFamilyRequestController;
+use App\Http\Controllers\Api\V1\TimetableController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -102,6 +105,7 @@ Route::prefix('v1')->group(function () {
                 Route::apiResource('sections', SectionController::class)->only(['store', 'update', 'destroy']);
                 Route::apiResource('subjects', SubjectController::class)->only(['store', 'update', 'destroy']);
                 Route::apiResource('exam-periods', ExamPeriodController::class)->only(['store', 'update', 'destroy']);
+                Route::apiResource('lesson-periods', LessonPeriodController::class)->only(['store', 'update', 'destroy']);
                 Route::get('exam-periods/{exam_period}/grade-bands', [ExamPeriodController::class, 'gradeBands']);
                 Route::put('exam-periods/{exam_period}/grade-bands', [ExamPeriodController::class, 'updateGradeBands']);
             });
@@ -116,6 +120,13 @@ Route::prefix('v1')->group(function () {
             Route::get('assignment-copies', [AssignmentCopyController::class, 'show']);
             Route::post('assignment-copies', [AssignmentCopyController::class, 'store']);
             Route::get('teachers', [TeacherController::class, 'index']);
+
+            // Weekly timetable (assignments.manage, per section)
+            Route::get('lesson-periods', [LessonPeriodController::class, 'index']);
+            Route::get('timetable/day', [TimetableController::class, 'day']);
+            Route::get('timetable/teachers/{teacher}', [TimetableController::class, 'teacher']);
+            Route::get('timetable/sections/{section}', [TimetableController::class, 'section'])->whereNumber('section');
+            Route::put('timetable/sections/{section}/slot', [TimetableController::class, 'updateSlot'])->whereNumber('section');
 
             // Guardian links (guardian_links.verify, per section of the student)
             Route::get('link-requests', [LinkRequestController::class, 'index']);
@@ -233,6 +244,7 @@ Route::prefix('v1')->group(function () {
         Route::middleware('role:teacher')->prefix('my')->group(function () {
             Route::get('assignments', MyAssignmentsController::class);
             Route::get('today', MyTodayController::class);
+            Route::get('timetable', MyTimetableController::class);
             Route::get('students', [MyStudentsController::class, 'index']);
             Route::get('students/{student}', [MyStudentsController::class, 'show']);
             Route::get('family-requests', [TeacherFamilyRequestController::class, 'index']);
