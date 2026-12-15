@@ -27,6 +27,18 @@ docs/7-api-conventions
 6. Squash-merge after approval.
 7. Merge `develop` into `main` only for tested milestones or releases.
 
+## Automated checks
+
+GitHub runs `.github/workflows/ci.yml` on every pull request whose merged result contains it, and on pushes to `develop` and `main`:
+
+| Check | Runs |
+| --- | --- |
+| Backend (sqlite) | Code style (`vendor/bin/pint --test`) and `php artisan test` |
+| Backend (pgsql) | Migrations forward, back and forward again, then `php artisan test` on PostgreSQL 17 |
+| Web | `npm run lint`, `npm test` and `npm run build` (includes the type check) |
+
+The backend and web checks are skipped while a branch has no code for them. The checks use demo data and need no secrets.
+
 ## Commit convention
 
 Use Conventional Commit-style messages:
