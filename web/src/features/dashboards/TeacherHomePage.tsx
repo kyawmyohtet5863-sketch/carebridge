@@ -22,12 +22,20 @@ export function TeacherHomePage() {
           <h1 className="mt-1 text-2xl font-semibold text-neutral-900">{t('teacher.title')}</h1>
           <p className="mt-2 text-neutral-600">{t('common.welcome', { name: user?.name ?? '' })}</p>
         </div>
-        <Link
-          to="/teacher/portfolio"
-          className="rounded-md border border-primary-700 px-3 py-1.5 text-sm font-medium text-primary-800 hover:bg-primary-50"
-        >
-          {t('growth.title')}
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link
+            to="/teacher/students"
+            className="rounded-md border border-primary-700 px-3 py-1.5 text-sm font-medium text-primary-800 hover:bg-primary-50"
+          >
+            {t('myStudents.title')}
+          </Link>
+          <Link
+            to="/teacher/portfolio"
+            className="rounded-md border border-primary-700 px-3 py-1.5 text-sm font-medium text-primary-800 hover:bg-primary-50"
+          >
+            {t('growth.title')}
+          </Link>
+        </div>
       </div>
 
       <TodayList />

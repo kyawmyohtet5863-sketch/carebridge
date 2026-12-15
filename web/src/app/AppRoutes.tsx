@@ -20,6 +20,8 @@ import { ParentHomePage } from '../features/parent-reports/ParentHomePage'
 import { PublishedReportPage } from '../features/parent-reports/PublishedReportPage'
 import { PortfolioStudentsPage } from '../features/portfolio/PortfolioStudentsPage'
 import { StudentPortfolioPage } from '../features/portfolio/StudentPortfolioPage'
+import { MyStudentPage } from '../features/students/MyStudentPage'
+import { MyStudentsPage } from '../features/students/MyStudentsPage'
 import { SupportGoalsPage } from '../features/support/SupportGoalsPage'
 import { SupportOversightGoalPage } from '../features/support/SupportOversightGoalPage'
 import { SupportOversightPage } from '../features/support/SupportOversightPage'
@@ -326,6 +328,8 @@ export function AppRoutes() {
           <Route path="results/:sectionId/:subjectId" element={<TeacherMarksPage />} />
           <Route path="sections/:sectionId/reports" element={<TeacherReportsPage />} />
           <Route path="reports/:reportId" element={<ReportDetailPage backTo="/teacher" backLabel="teacher.title" />} />
+          <Route path="students" element={<MyStudentsPage />} />
+          <Route path="students/:studentId" element={<MyStudentPage />} />
           <Route path="portfolio" element={<PortfolioStudentsPage />} />
           <Route
             path="portfolio/:studentId"
