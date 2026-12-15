@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\V1\FamilyRequestController;
 use App\Http\Controllers\Api\V1\GuardianController;
 use App\Http\Controllers\Api\V1\LinkRequestController;
 use App\Http\Controllers\Api\V1\MonthlyReportController;
+use App\Http\Controllers\Api\V1\MyAccountController;
 use App\Http\Controllers\Api\V1\MyAssignmentsController;
 use App\Http\Controllers\Api\V1\MyFamilyRequestController;
 use App\Http\Controllers\Api\V1\MyLinkRequestController;
@@ -45,6 +46,11 @@ Route::prefix('v1')->group(function () {
         Route::post('auth/logout', [AuthController::class, 'logout']);
         Route::get('me', [AuthController::class, 'me']);
         Route::patch('me', [AuthController::class, 'updateMe']);
+        // Its own limit ("password"): an open session must not help to guess the password.
+        Route::put('me/password', [MyAccountController::class, 'updatePassword'])->middleware('throttle:5,1,password');
+        Route::get('me/sessions', [MyAccountController::class, 'sessions']);
+        Route::delete('me/sessions', [MyAccountController::class, 'destroyOtherSessions']);
+        Route::delete('me/sessions/{session}', [MyAccountController::class, 'destroySession']);
 
         // Administration panel: Main Admin and Sub-admins. A Main Admin may do
         // everything; a Sub-admin only what has been granted to them, checked

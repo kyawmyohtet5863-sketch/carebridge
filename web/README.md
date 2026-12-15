@@ -33,6 +33,7 @@ npm run dev            # http://localhost:5173
 | --- | --- | --- |
 | `/` | Everyone | Home (signed-in users go to their role's page) |
 | `/login` | Guests | Sign in |
+| `/account` | Everyone signed in | Change your password; see and sign out your other devices. Opened from your name in the header |
 | `/admin` | Administrator | Administration home (placeholder) |
 | `/admin/students` | Administrator | Search, page through, and add students |
 | `/admin/students/:id` | Administrator | Section, status, delete; verified guardians with history, removal with a reason |

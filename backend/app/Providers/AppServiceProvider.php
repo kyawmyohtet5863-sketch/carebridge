@@ -43,5 +43,6 @@ class AppServiceProvider extends ServiceProvider
         Route::pattern('goal', '[0-9a-fA-F-]{36}');
         Route::pattern('family_request', '[0-9a-fA-F-]{36}');
         Route::pattern('access_grant', '[0-9]+');
+        Route::pattern('session', '[0-9]{1,18}'); // Fits a bigint, so never a database error.
     }
 }

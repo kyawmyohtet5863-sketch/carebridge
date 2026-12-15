@@ -4,14 +4,16 @@ namespace App\Services;
 
 use App\Enums\UserRole;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 
 /**
- * Creates and updates login accounts for teachers and guardians.
- * Administrators set the first password; users will change it themselves once
- * password reset exists.
+ * Creates and updates login accounts. Administrators set the first password;
+ * users change it themselves on their account page.
  */
 class AccountService
 {
+    public function __construct(private readonly AuditLogger $audit) {}
+
     /**
      * @param  array{name: string, email: string, password: string}  $data
      */
@@ -48,5 +50,16 @@ class AccountService
         if ($deactivated || $passwordChanged) {
             $user->tokens()->delete();
         }
+    }
+
+    /** The user's own change: every device is signed out except the one they are using. */
+    public function changeOwnPassword(User $user, string $password, int $currentTokenId): void
+    {
+        DB::transaction(function () use ($user, $password, $currentTokenId) {
+            $user->password = $password;
+            $user->save();
+            $user->tokens()->whereKeyNot($currentTokenId)->delete();
+            $this->audit->record('user.password_changed', $user);
+        });
     }
 }
