@@ -8,6 +8,7 @@ import { useI18n } from '../../i18n/I18nContext'
 import type { CircleMember, PortfolioEntry, StudentPortfolio } from '../../types/portfolio'
 import type { SharingRule } from '../../types/portfolioPolicy'
 import { EntryForm } from './EntryForm'
+import { EarlierVersions } from './EarlierVersions'
 import { ShareForm } from './ShareForm'
 
 interface StudentPortfolioPageProps {
@@ -187,6 +188,9 @@ function EntryCard({ entry, circle, sharing, studentId, studentName, reload }: E
           {t('portfolio.revised', { date: formatDateTime(entry.revised_at) })}
           {entry.revision_reason && ` ${t('portfolio.revisedReason', { reason: entry.revision_reason })}`}
         </p>
+      )}
+      {entry.earlier_versions > 0 && (
+        <EarlierVersions entryId={entry.id} count={entry.earlier_versions} studentName={studentName} />
       )}
 
       {entry.is_mine && entry.status === 'withdrawn' && (

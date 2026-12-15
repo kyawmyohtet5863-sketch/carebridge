@@ -7,6 +7,7 @@ use App\Http\Requests\Api\V1\PortfolioEntryRequest;
 use App\Http\Requests\Api\V1\SharePortfolioEntryRequest;
 use App\Http\Resources\SectionResource;
 use App\Models\PortfolioEntry;
+use App\Models\PortfolioEntryRevision;
 use App\Models\PortfolioPolicy;
 use App\Models\Student;
 use App\Models\User;
@@ -107,6 +108,35 @@ class PortfolioController extends Controller
         return response()->json(['data' => $this->entry($own->load('author', 'audience'), $request->user())]);
     }
 
+    /**
+     * GET /portfolio/entries/{entry}/revisions: the entry's earlier shared
+     * versions, newest first, for anyone who may read the entry now.
+     */
+    public function revisions(Request $request, string $entry): JsonResponse
+    {
+        $found = PortfolioEntry::where('public_id', $entry)->with('student')->first();
+        if (! $found || ! $this->portfolio->canRead($request->user(), $found)) {
+            abort(404, 'Entry not found.');
+        }
+
+        return response()->json([
+            'data' => $found->revisions()->orderByDesc('revision')->get()->map(fn (PortfolioEntryRevision $r) => [
+                'revision' => $r->revision,
+                'kind' => $r->kind->value,
+                'context' => $r->context->value,
+                'occurred_on' => $r->occurred_on->toDateString(),
+                'title' => $r->title,
+                'observation' => $r->observation,
+                'interpretation' => $r->interpretation,
+                'student_words' => $r->student_words,
+                'next_step' => $r->next_step,
+                'reason' => $r->reason,
+                'made_at' => $r->made_at?->toIso8601String(),
+                'replaced_at' => $r->replaced_at->toIso8601String(),
+            ])->values(),
+        ]);
+    }
+
     /** DELETE /portfolio/entries/{entry}: drafts that were never shared. */
     public function destroy(Request $request, string $entry): Response
     {
@@ -166,6 +196,8 @@ class PortfolioController extends Controller
             'revision' => $entry->revision,
             'revised_at' => $entry->revised_at?->toIso8601String(),
             'revision_reason' => $entry->revision_reason,
+            // Earlier shared versions the reader can open (GET /portfolio/entries/{id}/revisions).
+            'earlier_versions' => $entry->revisions_count ?? $entry->revisions()->count(),
             'shared_at' => $entry->shared_at?->toIso8601String(),
             ...($mine ? [
                 'status' => $entry->status->value,
