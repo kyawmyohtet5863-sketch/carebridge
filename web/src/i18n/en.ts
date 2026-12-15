@@ -142,6 +142,13 @@ export const en = {
   'report.generalComment': 'General comment',
   'report.publishedBy': 'Published by {name} on {date}',
   'report.correctedVersion': 'Version {revision} (corrected)',
+  'report.correctionTitle': 'This report was corrected',
+  'report.correctionText': 'It replaces the version published on {date}.',
+  'report.correctionReason': 'Reason: {reason}',
+  'report.seeEarlier': 'See the earlier version',
+  'report.earlierTitle': 'This is an earlier version',
+  'report.earlierText': 'The school corrected this report. The earlier version is kept so you can compare.',
+  'report.seeCurrent': 'See the current version',
 
   'childAttendance.title': 'Attendance',
   'childAttendance.month': 'Month',

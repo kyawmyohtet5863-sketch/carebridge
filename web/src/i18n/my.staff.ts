@@ -374,6 +374,15 @@ export const myStaff: Partial<Record<keyof typeof enStaff, string>> = {
   'review.returnTitle': 'ဆရာ/ဆရာမများထံ ပြန်ပို့ရန်',
   'review.returnHint': 'ဘာကို ပြင်ဆင်ရန် လိုသနည်း။',
   'review.returnButton': 'ပြင်ဆင်ရန် ပြန်ပို့ရန်',
+  'review.correcting': 'ထုတ်ပြန်ပြီး မူ {revision} ကို ပြင်ဆင်နေသည်',
+  'review.correctingText':
+    'ပြင်ဆင်ချက်ကို ထုတ်ပြန်သည်အထိ မိသားစုများသည် မူ {revision} ကို ဆက်မြင်ရပါမည်။ ထို့နောက် ပြင်ဆင်ထားသော မူနှင့် ဤအကြောင်းရင်းကို မြင်ရပါမည်။',
+  'review.reopenTitle': 'ထုတ်ပြန်ပြီး ဤအစီရင်ခံစာကို ပြင်ဆင်ရန်',
+  'review.reopenHelp':
+    'အစီရင်ခံစာသည် ဆရာ/ဆရာမများထံ ပြန်သွားပါမည်။ ပြင်ဆင်ချက်ကို ထုတ်ပြန်သည်အထိ မိသားစုများသည် ထုတ်ပြန်ပြီးမူကို ဆက်မြင်ရပါမည်။',
+  'review.reopenHint': 'ဘာမှားနေသနည်း။ ပြင်ဆင်ထားသော မူနှင့်အတူ မိသားစုများက ဤအကြောင်းရင်းကို မြင်ရပါမည်။',
+  'review.reopenButton': 'ပြင်ဆင်ရန် ပြန်ဖွင့်မည်',
+  'review.correctionReason': 'ပြင်ဆင်ချက်- {reason}',
   'review.history': 'မှတ်တမ်း',
   'review.submittedBy': '{date} တွင် {name} က တင်သွင်းခဲ့သည်',
   'review.returnedOn': '{date} တွင် {name} က ပြန်ပို့ခဲ့သည်',

@@ -42,7 +42,11 @@ export interface PublishedReport {
   subjects: { code: string; name: string; mark: number | null; not_assessed: boolean; max_mark: number; comment: string | null }[]
   general_comment: string | null
   attendance: AttendanceCounts
-  revisions: { revision: number; published_at: string }[]
+  /** Set when this version corrects an earlier one. */
+  correction: { reason: string | null; replaces_revision: number; replaces_published_at: string } | null
+  /** The newest version; higher than `revision` when an earlier version is shown. */
+  latest_revision: number
+  revisions: { revision: number; published_at: string; correction_reason: string | null }[]
 }
 
 /** GET /my/children/{id}/attendance?month=YYYY-MM */

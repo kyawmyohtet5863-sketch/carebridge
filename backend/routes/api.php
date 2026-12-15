@@ -80,6 +80,7 @@ Route::prefix('v1')->group(function () {
             // Report approval (reports.review / reports.publish, per section)
             Route::post('monthly-reports/{report}/return', [MonthlyReportController::class, 'return']);
             Route::post('monthly-reports/{report}/publish', [MonthlyReportController::class, 'publish']);
+            Route::post('monthly-reports/{report}/reopen', [MonthlyReportController::class, 'reopen']);
         });
 
         // Main Admin only: accounts and who may do what.

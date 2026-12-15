@@ -1,13 +1,17 @@
-import { Link, useParams } from 'react-router'
+import { Link, useParams, useSearchParams } from 'react-router'
 import { ErrorBanner } from '../../components/Form'
 import { useResource } from '../../hooks/useResource'
 import { useI18n } from '../../i18n/I18nContext'
 import type { PublishedReport } from '../../types/parent'
 
 /**
- * /parent/children/:studentId/reports/:reportId
+ * /parent/children/:studentId/reports/:reportId?revision=1
  * The report exactly as the school published it. Printable: navigation and
  * buttons are hidden on paper.
+ *
+ * A corrected report says so, with the school's reason, and links to the
+ * version it replaced (planning report v1.1, section 5). `?revision=` opens
+ * an earlier version.
  *
  * Labels follow the reader's language. Marks, names and comments are shown
  * exactly as published (planning report v1.1, section 7).
@@ -15,8 +19,12 @@ import type { PublishedReport } from '../../types/parent'
 export function PublishedReportPage() {
   const { studentId, reportId } = useParams()
   const { t, formatDate } = useI18n()
-  const report = useResource<PublishedReport>(`/my/children/${studentId}/reports/${reportId}`)
+  const [search] = useSearchParams()
+  const revision = search.get('revision')
+  const path = `/my/children/${studentId}/reports/${reportId}`
+  const report = useResource<PublishedReport>(revision ? `${path}?revision=${encodeURIComponent(revision)}` : path)
   const data = report.data
+  const pagePath = `/parent/children/${studentId}/reports/${reportId}`
 
   return (
     <section className="space-y-6 py-8 print:py-0">
@@ -43,6 +51,31 @@ export function PublishedReportPage() {
         <ErrorBanner message={report.status === 404 ? t('report.notFound') : report.error} />
       ) : (
         <article className="space-y-6 rounded-lg border border-neutral-200 bg-white p-6 print:border-0 print:p-0">
+          {data.revision < data.latest_revision && (
+            <div role="note" className="rounded-md border border-warning-300 bg-warning-50 px-4 py-3 text-sm text-warning-900">
+              <p className="font-medium">{t('report.earlierTitle')}</p>
+              <p className="mt-1">{t('report.earlierText')}</p>
+              <Link to={pagePath} className="mt-1 inline-block font-medium underline print:hidden">
+                {t('report.seeCurrent')}
+              </Link>
+            </div>
+          )}
+          {data.correction && (
+            <div role="note" className="rounded-md border border-accent-200 bg-accent-50 px-4 py-3 text-sm text-accent-900">
+              <p className="font-medium">{t('report.correctionTitle')}</p>
+              <p className="mt-1">{t('report.correctionText', { date: formatDate(data.correction.replaces_published_at) })}</p>
+              {data.correction.reason && (
+                <p className="mt-1">{t('report.correctionReason', { reason: data.correction.reason })}</p>
+              )}
+              <Link
+                to={`${pagePath}?revision=${data.correction.replaces_revision}`}
+                className="mt-1 inline-block font-medium underline print:hidden"
+              >
+                {t('report.seeEarlier')}
+              </Link>
+            </div>
+          )}
+
           <header>
             <p className="text-sm text-neutral-500">{t('report.kicker', { period: data.exam_period.name })}</p>
             <h1 className="mt-1 text-2xl font-semibold text-neutral-900">{data.student.name}</h1>

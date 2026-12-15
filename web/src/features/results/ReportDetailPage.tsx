@@ -18,8 +18,9 @@ interface ReportDetailPageProps {
 
 /**
  * One student's monthly report. Teachers add the general comment and submit;
- * administrators publish or return. The buttons follow the server's `can`
- * flags, and the server checks every action again.
+ * administrators publish or return, and reopen a published report for
+ * correction. The buttons follow the server's `can` flags, and the server
+ * checks every action again.
  */
 export function ReportDetailPage({ backTo, backLabel }: ReportDetailPageProps) {
   const { t } = useI18n()
@@ -51,6 +52,7 @@ function ReportView({ report, reload }: { report: ReportDetail; reload: () => Pr
   const [comment, setComment] = useState(report.general_comment ?? '')
   const [commentSaved, setCommentSaved] = useState(false)
   const [reason, setReason] = useState('')
+  const [reopenReason, setReopenReason] = useState('')
   const base = `/monthly-reports/${report.id}`
 
   async function saveComment(event: FormEvent) {
@@ -76,7 +78,16 @@ function ReportView({ report, reload }: { report: ReportDetail; reload: () => Pr
     if (await action.run('POST', `${base}/return`, { reason })) await reload()
   }
 
+  async function reopen(event: FormEvent) {
+    event.preventDefault()
+    if (await action.run('POST', `${base}/reopen`, { reason: reopenReason })) await reload()
+  }
+
   const workflowError = action.fieldErrors.report?.[0] ?? null
+  // While a published report is corrected, its return reason is the correction reason: show it once.
+  const correcting = report.correction_reason !== null
+  const showReturnNote =
+    report.status === 'returned' && report.return_reason && report.return_reason !== report.correction_reason
 
   return (
     <div className="space-y-6">
@@ -91,7 +102,15 @@ function ReportView({ report, reload }: { report: ReportDetail; reload: () => Pr
         <ReportStatusBadge status={report.status} />
       </div>
 
-      {report.status === 'returned' && report.return_reason && (
+      {correcting && (
+        <div role="note" className="rounded-md border border-warning-300 bg-warning-50 px-4 py-3 text-sm text-warning-900">
+          <p className="font-medium">{t('review.correcting', { revision: report.revision })}</p>
+          <p className="mt-1">{report.correction_reason}</p>
+          <p className="mt-1 text-xs">{t('review.correctingText', { revision: report.revision })}</p>
+        </div>
+      )}
+
+      {showReturnNote && (
         <div role="note" className="rounded-md border border-danger-200 bg-danger-50 px-4 py-3 text-sm text-danger-900">
           <p className="font-medium">
             {report.returned_by ? t('review.returnedBy', { name: report.returned_by }) : t('reportStatus.returned')}
@@ -250,6 +269,38 @@ function ReportView({ report, reload }: { report: ReportDetail; reload: () => Pr
         </form>
       )}
 
+      {report.can.reopen && (
+        <form onSubmit={reopen} className="space-y-2 rounded-lg border border-neutral-200 bg-white p-4">
+          <label htmlFor="reopen-reason" className="text-sm font-semibold text-neutral-900">
+            {t('review.reopenTitle')}
+          </label>
+          <p className="text-sm text-neutral-600">{t('review.reopenHelp')}</p>
+          <textarea
+            id="reopen-reason"
+            value={reopenReason}
+            maxLength={1000}
+            rows={2}
+            placeholder={t('review.reopenHint')}
+            aria-invalid={action.fieldErrors.reason ? true : undefined}
+            aria-describedby={action.fieldErrors.reason ? 'reopen-reason-error' : undefined}
+            onChange={(e) => setReopenReason(e.target.value)}
+            className="block w-full rounded-md border border-neutral-300 px-3 py-2 focus:border-primary-600 focus:outline-none aria-invalid:border-danger-600"
+          />
+          {action.fieldErrors.reason && (
+            <p id="reopen-reason-error" className="text-sm text-danger-700">
+              {action.fieldErrors.reason[0]}
+            </p>
+          )}
+          <button
+            type="submit"
+            disabled={action.submitting}
+            className="rounded-md border border-warning-300 px-3 py-1.5 text-sm font-medium text-warning-900 hover:bg-warning-50 disabled:opacity-60"
+          >
+            {t('review.reopenButton')}
+          </button>
+        </form>
+      )}
+
       <div className="text-sm text-neutral-600">
         <h2 className="font-semibold text-neutral-900">{t('review.history')}</h2>
         <ul className="mt-1 space-y-1">
@@ -262,6 +313,11 @@ function ReportView({ report, reload }: { report: ReportDetail; reload: () => Pr
           {report.publications.map((p) => (
             <li key={p.revision}>
               {t('review.publishedBy', { revision: p.revision, name: p.published_by, date: formatDateTime(p.published_at) })}
+              {p.correction_reason && (
+                <span className="block text-xs text-neutral-500">
+                  {t('review.correctionReason', { reason: p.correction_reason })}
+                </span>
+              )}
             </li>
           ))}
           {!report.submitted_at && report.publications.length === 0 && <li>{t('review.notSubmitted')}</li>}

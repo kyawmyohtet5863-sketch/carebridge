@@ -45,10 +45,14 @@ class MonthlyReport extends Model
         ];
     }
 
-    /** Only reports a guardian is allowed to see. */
+    /**
+     * Only reports a guardian is allowed to see: those published at least once.
+     * Guardians read the publications, so a report reopened for correction
+     * still shows its last published version.
+     */
     public function scopeVisibleToGuardians(Builder $query): void
     {
-        $query->whereIn('status', ReportStatus::guardianVisibleValues());
+        $query->whereHas('publications');
     }
 
     /** @return BelongsTo<Student, $this> */

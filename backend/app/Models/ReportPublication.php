@@ -6,7 +6,11 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['monthly_report_id', 'revision', 'published_by', 'published_at', 'snapshot'])]
+/**
+ * One published version of a report, never changed afterwards. A correction
+ * is a new publication that `supersedes` the previous one, with the reason.
+ */
+#[Fillable(['monthly_report_id', 'revision', 'supersedes_id', 'correction_reason', 'published_by', 'published_at', 'snapshot'])]
 class ReportPublication extends Model
 {
     protected function casts(): array
@@ -22,6 +26,12 @@ class ReportPublication extends Model
     public function report(): BelongsTo
     {
         return $this->belongsTo(MonthlyReport::class, 'monthly_report_id');
+    }
+
+    /** @return BelongsTo<self, $this> */
+    public function supersedes(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'supersedes_id');
     }
 
     /** @return BelongsTo<User, $this> */

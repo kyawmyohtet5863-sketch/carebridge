@@ -117,11 +117,12 @@ Four roles ([planning report v1.1](../docs/PANELS_AND_PERMISSIONS_PLAN.md), sect
 | PUT | `/api/v1/monthly-reports/{uuid}/comment` | Administrator, or teacher assigned to the report's section |
 | POST | `/api/v1/monthly-reports/{uuid}/submit` | Administrator, or teacher assigned to the report's section |
 | POST | `/api/v1/monthly-reports/{uuid}/return`, `.../publish` | Administrator |
+| POST | `/api/v1/monthly-reports/{uuid}/reopen` | Administrator with `reports.review` (`{ reason }`; a published report, for correction) |
 | GET | `/api/v1/my/children` | Guardian (own verified children) |
 | GET, POST | `/api/v1/my/link-requests` | Guardian (`{ student_number, student_name, date_of_birth?, relationship, note? }`; 10 per minute) |
 | POST | `/api/v1/my/link-requests/{uuid}/withdraw` | Guardian (own pending request) |
 | GET | `/api/v1/my/children/{uuid}/reports` | Guardian (published reports only) |
-| GET | `/api/v1/my/children/{uuid}/reports/{report-uuid}` | Guardian (the latest published snapshot) |
+| GET | `/api/v1/my/children/{uuid}/reports/{report-uuid}?revision=` | Guardian (the latest published snapshot, or an earlier one) |
 | GET | `/api/v1/my/children/{uuid}/attendance?month=YYYY-MM` | Guardian (day-by-day status, no teacher remarks) |
 
 Rules:
@@ -155,7 +156,8 @@ Results and report rules ([ResultsService](app/Services/ResultsService.php), [Re
 - Administrators publish a submitted report, or return it with a reason. A returned report is corrected and submitted again.
 - Publishing increases `revision` and stores a snapshot in `report_publications` (marks, comments, attendance for the period dates).
 - Workflow steps are audited as `monthly_report.submitted`, `.returned`, and `.published`.
-- Not built yet: correcting a published report (archive and republish).
+- A published report is never changed. To correct it, an administrator with `reports.review` **reopens** it with a reason (audited as `monthly_report.reopened`). It goes back to `returned`, so teachers can change marks and comments (earlier-day changes still need their own reason), submit it, and it is published again as the next revision.
+- That publication `supersedes` the previous one and keeps the correction reason; its snapshot has `correction: { reason, replaces_revision, replaces_published_at }`. A normal return during the correction does not replace the correction reason. **Families see the reason**, so it should say plainly what was wrong.
 
 Record corrections ([planning report v1.1](../docs/PANELS_AND_PERMISSIONS_PLAN.md), section 5; [RecordChanges](app/Services/RecordChanges.php)) apply to attendance and marks:
 
@@ -169,7 +171,7 @@ Parent portal rules ([ParentPortalController](app/Http/Controllers/Api/V1/Parent
 
 - The guardian always comes from the token. Only children with an active link in `guardian_students` (verified, not revoked, not expired) are visible; any other child, and any unpublished report, is a `404`, so the response does not reveal that it exists.
 - Removing a link, or its expiry, ends access on the next request.
-- Guardians read the published snapshot (`report_publications`), never the live marks.
+- Guardians read the published snapshot (`report_publications`), never the live marks. A report is visible once it has been published, whatever its status now: while it is being corrected, families keep the last published version. `?revision=` opens an earlier version; `latest_revision` says whether a newer one exists.
 - Attendance shows status per day for one month (default: the current month in `SCHOOL_TIMEZONE`). Teachers' remarks are not shown.
 
 Guardian links ([planning report v1.1](../docs/PANELS_AND_PERMISSIONS_PLAN.md), section 5; [GuardianLinkService](app/Services/GuardianLinkService.php)). **Verifier** means the Main Admin, or a Sub-admin with `guardian_links.verify` for the student's current section:

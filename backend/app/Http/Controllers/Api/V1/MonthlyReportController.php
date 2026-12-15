@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Enums\ReportStatus;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\V1\ReopenReportRequest;
 use App\Http\Requests\Api\V1\ReturnReportRequest;
 use App\Http\Resources\ExamPeriodResource;
 use App\Http\Resources\SectionResource;
@@ -129,6 +130,21 @@ class MonthlyReportController extends Controller
         return $this->detail($request->user(), $report);
     }
 
+    /**
+     * POST /monthly-reports/{report}/reopen { reason }: correct a published report.
+     * It goes back to the teachers; families keep the published version until
+     * the correction is published as a new one.
+     */
+    public function reopen(ReopenReportRequest $request, MonthlyReport $report): JsonResponse
+    {
+        if (! $this->reports->canReturn($request->user(), $report->section)) {
+            abort(403, 'You may not reopen reports for this section.');
+        }
+        $this->reports->reopen($request->user(), $report, $request->validated('reason'));
+
+        return $this->detail($request->user(), $report);
+    }
+
     /** POST /monthly-reports/{report}/publish: make visible to guardians. */
     public function publish(Request $request, MonthlyReport $report): JsonResponse
     {
@@ -182,11 +198,14 @@ class MonthlyReportController extends Controller
                 'return_reason' => $report->return_reason,
                 'published_by' => $report->publisher?->name,
                 'published_at' => $report->published_at?->toIso8601String(),
+                // Set while a published report is being corrected.
+                'correction_reason' => $report->correction_reason,
                 'publications' => $report->publications()->with('publisher')->orderByDesc('revision')->get()
                     ->map(fn (ReportPublication $p) => [
                         'revision' => $p->revision,
                         'published_at' => $p->published_at->toIso8601String(),
                         'published_by' => $p->publisher->name,
+                        'correction_reason' => $p->correction_reason,
                     ])->values(),
                 // What this user can do now; the server checks again on every action.
                 'can' => [
@@ -194,7 +213,8 @@ class MonthlyReportController extends Controller
                     'submit' => $status->isEditableByTeacher() && $missing === []
                         && $this->reports->canSubmit($user, $section)
                         && $this->reports->requiredSubjects($section)->isNotEmpty(),
-                    'return' => $status->canTransitionTo(ReportStatus::Returned) && $this->reports->canReturn($user, $section),
+                    'return' => $status === ReportStatus::Submitted && $this->reports->canReturn($user, $section),
+                    'reopen' => $status === ReportStatus::Published && $this->reports->canReturn($user, $section),
                     'publish' => $status->canTransitionTo(ReportStatus::Published) && $this->reports->canPublish($user, $section),
                 ],
             ],

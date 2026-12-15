@@ -35,7 +35,9 @@ const published: PublishedReport = {
   ],
   general_comment: 'A settled month.',
   attendance: { present: 18, absent: 1, late: 2, leave: 0 },
-  revisions: [{ revision: 1, published_at: '2026-12-02T09:00:00+00:00' }],
+  correction: null,
+  latest_revision: 1,
+  revisions: [{ revision: 1, published_at: '2026-12-02T09:00:00+00:00', correction_reason: null }],
 }
 
 const november: ChildAttendance = {
@@ -129,6 +131,44 @@ describe('parent portal', () => {
     const english = (await screen.findByRole('rowheader', { name: 'English' })).closest('tr')!
     expect(within(english).getByText('Not assessed')).toBeInTheDocument()
     expect(within(english).getByText('Away for the exam week.')).toBeInTheDocument()
+  })
+
+  it('explains a corrected report and opens the version it replaced', async () => {
+    const revisions = [
+      { revision: 2, published_at: '2026-12-04T09:00:00+00:00', correction_reason: 'The Mathematics mark was typed as 88 instead of 68.' },
+      { revision: 1, published_at: '2026-12-02T09:00:00+00:00', correction_reason: null },
+    ]
+    parentApi({
+      'GET /my/children/s-1/reports/r-1': () =>
+        json(200, {
+          data: {
+            ...published,
+            revision: 2,
+            latest_revision: 2,
+            subjects: [published.subjects[0], { ...published.subjects[1], mark: 68 }],
+            correction: {
+              reason: 'The Mathematics mark was typed as 88 instead of 68.',
+              replaces_revision: 1,
+              replaces_published_at: '2026-12-02T09:00:00+00:00',
+            },
+            revisions,
+          },
+        }),
+      'GET /my/children/s-1/reports/r-1?revision=1': () =>
+        json(200, { data: { ...published, latest_revision: 2, revisions } }),
+    })
+    renderAt('/parent/children/s-1/reports/r-1')
+    const user = userEvent.setup()
+
+    expect(await screen.findByText('This report was corrected')).toBeInTheDocument()
+    expect(screen.getByText('Reason: The Mathematics mark was typed as 88 instead of 68.')).toBeInTheDocument()
+    expect(screen.getByText('68 / 100')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('link', { name: 'See the earlier version' }))
+
+    expect(await screen.findByText('This is an earlier version')).toBeInTheDocument()
+    expect(screen.getByText('88 / 100')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'See the current version' })).toHaveAttribute('href', '/parent/children/s-1/reports/r-1')
   })
 
   it('prints the report', async () => {

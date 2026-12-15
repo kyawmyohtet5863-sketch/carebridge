@@ -101,6 +101,7 @@ GET    /api/v1/monthly-reports/{report}
 POST   /api/v1/monthly-reports/{report}/submit
 POST   /api/v1/monthly-reports/{report}/return
 POST   /api/v1/monthly-reports/{report}/publish
+POST   /api/v1/monthly-reports/{report}/reopen
 ```
 
 The final endpoint design must be represented in an OpenAPI document and tested against both React and Flutter clients.
