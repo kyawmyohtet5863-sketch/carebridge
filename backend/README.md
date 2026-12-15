@@ -124,6 +124,7 @@ Four roles ([planning report v1.1](../docs/PANELS_AND_PERMISSIONS_PLAN.md), sect
 | GET, POST | `/api/v1/sub-admins/{uuid}/grants` | Main Admin (`{ capability, section_id, expires_at?, reason }`) |
 | POST | `/api/v1/access-grants/{id}/revoke` | Main Admin (`{ reason }`) |
 | GET | `/api/v1/my/assignments` | Teacher (own active assignments, with student counts) |
+| GET | `/api/v1/my/today` | Teacher (unfinished work in their own classes: school days in their correction window with students not marked, students with no mark in their subject for the current exam period (the latest that has started), reports returned for correction, and drafts ready to submit; `day_off` for today. Counts only) |
 | GET | `/api/v1/attendance?section_id=&date=` | Administrator, or teacher assigned to the section (`day_off`: why there is no school that day, or null) |
 | POST | `/api/v1/attendance/bulk` | Administrator, or teacher assigned to the section |
 | GET | `/api/v1/attendance/history?section_id=&date=&student_id=` | Administrator, or teacher assigned to the section |

@@ -4,10 +4,11 @@ import { useCollection } from '../../hooks/useCollection'
 import { useI18n } from '../../i18n/I18nContext'
 import type { TeacherAssignment } from '../../types/assignments'
 import { useAuth } from '../auth/AuthContext'
+import { TodayList } from './TodayList'
 
 const sectionName = (a: TeacherAssignment) => `${a.section.class.name} ${a.section.name}`
 
-/** The teacher's home page: the sections and subjects they teach. */
+/** The teacher's home page: today's unfinished work, then the sections and subjects they teach. */
 export function TeacherHomePage() {
   const { user } = useAuth()
   const { t } = useI18n()
@@ -29,6 +30,9 @@ export function TeacherHomePage() {
         </Link>
       </div>
 
+      <TodayList />
+
+      <h2 className="text-lg font-semibold text-neutral-900">{t('teacher.classes')}</h2>
       <ErrorBanner message={assignments.error} />
 
       {assignments.loading ? (

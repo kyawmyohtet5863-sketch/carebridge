@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\V1\MyAccountController;
 use App\Http\Controllers\Api\V1\MyAssignmentsController;
 use App\Http\Controllers\Api\V1\MyFamilyRequestController;
 use App\Http\Controllers\Api\V1\MyLinkRequestController;
+use App\Http\Controllers\Api\V1\MyTodayController;
 use App\Http\Controllers\Api\V1\OverviewController;
 use App\Http\Controllers\Api\V1\ParentPortalController;
 use App\Http\Controllers\Api\V1\PortfolioController;
@@ -193,6 +194,7 @@ Route::prefix('v1')->group(function () {
         // Teachers: their own work. The teacher always comes from the token.
         Route::middleware('role:teacher')->prefix('my')->group(function () {
             Route::get('assignments', MyAssignmentsController::class);
+            Route::get('today', MyTodayController::class);
         });
 
         // Parents and guardians: their own verified children only, published

@@ -233,6 +233,24 @@ export const myStaff: Partial<Record<keyof typeof enStaff, string>> = {
   'register.closed': 'ဤနေ့တွင် ကျောင်းမဖွင့်ပါ ({name})။ ကျောင်းတက်ရောက်မှု မှတ်ရန် မလိုပါ။',
   'audit.type.school_closure': 'အားလပ်ရက် သို့မဟုတ် ပိတ်ရက်',
 
+  // Teacher: Today
+  'teacher.classes': 'သင်၏ အတန်းများ',
+  'today.title': 'ယနေ့',
+  'today.nothing': 'သင့်ကို စောင့်နေသည့် အရာ မရှိပါ။',
+  'today.weeklyDayOff': 'ယနေ့ ကျောင်းမဖွင့်ပါ။',
+  'today.closed': 'ယနေ့ ကျောင်းမဖွင့်ပါ ({name})။',
+  'today.attendanceToday.one': '{section}- ကျောင်းသား ၁ ဦးအတွက် ယနေ့ ကျောင်းတက်ရောက်မှု မမှတ်ရသေးပါ။',
+  'today.attendanceToday.other': '{section}- ကျောင်းသား {count} ဦးအတွက် ယနေ့ ကျောင်းတက်ရောက်မှု မမှတ်ရသေးပါ။',
+  'today.attendanceDay.one': '{section}- ကျောင်းသား ၁ ဦးအတွက် {date} တွင် ကျောင်းတက်ရောက်မှု မမှတ်ရသေးပါ။',
+  'today.attendanceDay.other': '{section}- ကျောင်းသား {count} ဦးအတွက် {date} တွင် ကျောင်းတက်ရောက်မှု မမှတ်ရသေးပါ။',
+  'today.attendanceDays': '{section}- {date} မှစ၍ ကျောင်းဖွင့်ရက် {count} ရက် ကျောင်းတက်ရောက်မှု မမှတ်ရသေးပါ။',
+  'today.returned.one': 'ပြင်ဆင်ရန် ပြန်ပို့ထားသော အစီရင်ခံစာ ၁ စောင်- {section}၊ {period}။',
+  'today.returned.other': 'ပြင်ဆင်ရန် ပြန်ပို့ထားသော အစီရင်ခံစာ {count} စောင်- {section}၊ {period}။',
+  'today.marks.one': '{subject}၊ {section}- {period} အတွက် အမှတ် မရှိသေးသော ကျောင်းသား ၁ ဦး။',
+  'today.marks.other': '{subject}၊ {section}- {period} အတွက် အမှတ် မရှိသေးသော ကျောင်းသား {count} ဦး။',
+  'today.ready.one': 'တင်သွင်းရန် အသင့်ဖြစ်သော အစီရင်ခံစာ ၁ စောင်- {section}၊ {period}။',
+  'today.ready.other': 'တင်သွင်းရန် အသင့်ဖြစ်သော အစီရင်ခံစာ {count} စောင်- {section}၊ {period}။',
+
   // Overview
   'overview.waiting': 'သင့်ကို စောင့်နေသည်များ',
   'overview.nothing': 'သင့်ကို စောင့်နေသည့် အရာ မရှိပါ။',

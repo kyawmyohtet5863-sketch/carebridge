@@ -231,6 +231,24 @@ export const enStaff = {
   'register.closed': 'There is no school on this day ({name}), so there is no attendance to take.',
   'audit.type.school_closure': 'Holiday or closure',
 
+  // Teacher: Today
+  'teacher.classes': 'Your classes',
+  'today.title': 'Today',
+  'today.nothing': 'Nothing is waiting for you.',
+  'today.weeklyDayOff': 'There is no school today.',
+  'today.closed': 'There is no school today ({name}).',
+  'today.attendanceToday.one': '{section}: attendance not taken today for 1 student.',
+  'today.attendanceToday.other': '{section}: attendance not taken today for {count} students.',
+  'today.attendanceDay.one': '{section}: attendance not taken on {date} for 1 student.',
+  'today.attendanceDay.other': '{section}: attendance not taken on {date} for {count} students.',
+  'today.attendanceDays': '{section}: attendance missing on {count} school days, from {date}.',
+  'today.returned.one': '1 report returned for correction: {section}, {period}.',
+  'today.returned.other': '{count} reports returned for correction: {section}, {period}.',
+  'today.marks.one': '{subject}, {section}: 1 student has no mark yet for {period}.',
+  'today.marks.other': '{subject}, {section}: {count} students have no mark yet for {period}.',
+  'today.ready.one': '1 report ready to submit: {section}, {period}.',
+  'today.ready.other': '{count} reports ready to submit: {section}, {period}.',
+
   // Overview
   'overview.waiting': 'Waiting for you',
   'overview.nothing': 'Nothing is waiting for you.',
