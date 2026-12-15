@@ -7,15 +7,17 @@ import { ExamPeriodSelect } from './ExamPeriodSelect'
 
 interface ExamPeriodPanelProps {
   academicYearId: number
+  /** Open on this period when it exists, e.g. from a link on the overview. */
+  initialPeriodId?: number
   /** Rendered for the chosen period; re-created when the period changes. */
   children: (period: ExamPeriod) => ReactNode
 }
 
-/** Exam period picker for one academic year. Opens on the newest period. */
-export function ExamPeriodPanel({ academicYearId, children }: ExamPeriodPanelProps) {
+/** Exam period picker for one academic year. Opens on the newest period, or the one asked for. */
+export function ExamPeriodPanel({ academicYearId, initialPeriodId, children }: ExamPeriodPanelProps) {
   const { t } = useI18n()
   const periods = useCollection<ExamPeriod>(`/exam-periods?academic_year_id=${academicYearId}`)
-  const [chosenId, setChosenId] = useState<number | null>(null)
+  const [chosenId, setChosenId] = useState<number | null>(initialPeriodId ?? null)
   const period = periods.items.find((p) => p.id === chosenId) ?? periods.items[0] ?? null
 
   if (periods.loading) {

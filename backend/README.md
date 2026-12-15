@@ -86,6 +86,7 @@ Four roles ([planning report v1.1](../docs/PANELS_AND_PERMISSIONS_PLAN.md), sect
 | POST, DELETE | `/api/v1/branding/draft/logo` | `branding.edit` (POST is multipart: `revision`, `logo`; 20 per minute) |
 | POST | `/api/v1/branding/draft/restore` | `branding.edit` (`{ revision, version }`; version 0 is the CareBridge default) |
 | POST | `/api/v1/branding/publish` | `branding.publish` (`{ revision }`) |
+| GET | `/api/v1/overview` | Administrator (what is waiting for them, within their own access: pending guardian links, new and own family requests, submitted reports per section and period; counts and the oldest waiting time only, and null for what they cannot handle) |
 | GET, POST | `/api/v1/academic-years` | Administrator |
 | GET, PUT, DELETE | `/api/v1/academic-years/{id}` | Administrator |
 | GET, POST | `/api/v1/classes` | Administrator |

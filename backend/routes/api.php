@@ -13,6 +13,7 @@ use App\Http\Controllers\Api\V1\MyAccountController;
 use App\Http\Controllers\Api\V1\MyAssignmentsController;
 use App\Http\Controllers\Api\V1\MyFamilyRequestController;
 use App\Http\Controllers\Api\V1\MyLinkRequestController;
+use App\Http\Controllers\Api\V1\OverviewController;
 use App\Http\Controllers\Api\V1\ParentPortalController;
 use App\Http\Controllers\Api\V1\PortfolioController;
 use App\Http\Controllers\Api\V1\ResultsController;
@@ -57,6 +58,9 @@ Route::prefix('v1')->group(function () {
         // by `capability:` here (school-wide actions) or per section in the
         // controllers and services (see AccessService).
         Route::middleware('role:main_admin,sub_admin')->group(function () {
+            // The overview's work queue, within each administrator's own access.
+            Route::get('overview', OverviewController::class);
+
             // School structure: anyone in the panel may read it; changing it needs settings.academic.
             Route::apiResource('academic-years', AcademicYearController::class)->only(['index', 'show']);
             Route::apiResource('classes', SchoolClassController::class)->only(['index', 'show']);

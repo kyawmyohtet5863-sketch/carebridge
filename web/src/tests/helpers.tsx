@@ -48,13 +48,21 @@ export function mockApi(handlers: Record<string, Handler>) {
     const key = `${init.method ?? 'GET'} ${url.replace(API, '')}`
     // Every page asks for the school's branding, and signed-out ones for its
     // default language: English and no branding unless a test says otherwise.
-    const handler = handlers[key] ?? (key === 'GET /school' ? schoolDefault('en') : undefined)
+    // The overview has nothing waiting unless a test says otherwise.
+    const handler = handlers[key] ?? defaults()[key]
     if (!handler) throw new Error(`Unexpected request: ${key}`)
     return handler(init)
   })
   vi.stubGlobal('fetch', fetchMock)
   return fetchMock
 }
+
+/** Requests most tests do not care about. */
+const defaults = (): Record<string, Handler> => ({
+  'GET /school': schoolDefault('en'),
+  // The Administration overview: nothing waiting.
+  'GET /overview': () => json(200, { data: { link_requests: null, family_requests: null, reports: null } }),
+})
 
 /** GET /school answering with this default language. */
 export const schoolDefault = (locale: 'en' | 'my') => () =>

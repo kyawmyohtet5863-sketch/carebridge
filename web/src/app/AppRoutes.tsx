@@ -11,7 +11,7 @@ import { RequireAccess } from '../features/auth/RequireAccess'
 import { RequireAuth } from '../features/auth/RequireAuth'
 import { adminRoles } from '../features/auth/roles'
 import { TeacherAssignmentsPage } from '../features/administration/TeacherAssignmentsPage'
-import { AdminDashboardPage } from '../features/dashboards/DashboardPage'
+import { AdminOverviewPage } from '../features/dashboards/AdminOverviewPage'
 import { TeacherHomePage } from '../features/dashboards/TeacherHomePage'
 import { ChildAttendancePage } from '../features/parent-reports/ChildAttendancePage'
 import { ChildReportsPage } from '../features/parent-reports/ChildReportsPage'
@@ -70,7 +70,7 @@ export function AppRoutes() {
             </RequireAuth>
           }
         >
-          <Route index element={<AdminDashboardPage />} />
+          <Route index element={<AdminOverviewPage />} />
           <Route
             path="academic-years"
             element={

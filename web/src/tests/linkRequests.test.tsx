@@ -199,8 +199,8 @@ describe('school: verifying requests', () => {
   it('shows the queue to a section verifier and the waiting count on the overview', async () => {
     mockApi({
       ...signInAs(subAdminUser({ 'guardian_links.verify': [1] })),
-      'GET /link-requests?status=pending&per_page=1': () =>
-        json(200, { data: [matched], meta: { current_page: 1, last_page: 2, per_page: 1, total: 2 } }),
+      'GET /overview': () =>
+        json(200, { data: { link_requests: { waiting: 2, oldest_at: '2026-12-01T09:00:00+00:00' }, family_requests: null, reports: null } }),
     })
     renderAt('/admin')
 
