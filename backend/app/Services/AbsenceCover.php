@@ -28,7 +28,7 @@ use Illuminate\Support\Facades\DB;
  * - Its lessons come from the timetable: the teacher's lessons on the school
  *   days inside it.
  * - Cover is planned per lesson and date, for today or later, by a teacher who
- *   is at school that day and free at that time.
+ *   is at school that day and free at that time. Or the lesson is cancelled.
  * - Someone who covers and is then recorded absent no longer covers.
  * - Covering opens the class's attendance on that day only
  *   (AttendanceService::canRecord), and nothing else.
@@ -36,6 +36,9 @@ use Illuminate\Support\Facades\DB;
 class AbsenceCover
 {
     public const MAX_DAYS = 31;
+
+    /** Chosen instead of a teacher: the lesson does not take place. */
+    public const CANCELLED = 'cancelled';
 
     public function __construct(
         private readonly Timetable $timetable,
@@ -124,7 +127,7 @@ class AbsenceCover
                 }
                 $cover = $covers->pull("{$date}-{$lesson->section_id}-{$lesson->lesson_period_id}");
                 // A planned cover whose account was switched off since is no cover.
-                if ($cover && ! $cover->teacher->user->is_active && ! $this->isPast($day)) {
+                if ($cover && ! $cover->counts($this->clock->today())) {
                     $cover = null;
                 }
                 $rows->push([
@@ -184,7 +187,8 @@ class AbsenceCover
                 'lesson_period_id' => $row['period']->id,
                 'section' => new SectionResource($row['section']),
                 'subject' => new SubjectResource($row['subject']),
-                'cover' => $row['cover'] ? $this->person($row['cover']->teacher) : null,
+                'cover' => $row['cover']?->teacher ? $this->person($row['cover']->teacher) : null,
+                'cancelled' => $this->choice($row['cover']) === self::CANCELLED,
                 // False for past days: what happened stays as it was.
                 'open' => $open,
                 'free' => $free,
@@ -193,18 +197,18 @@ class AbsenceCover
     }
 
     /**
-     * Choose who takes a lesson on a date, or nobody (null). `$seen` is the
-     * cover the user saw (an account's public id); when someone else changed
-     * it in between, nothing is saved (409).
+     * Choose who takes a lesson on a date (an account's public id), CANCELLED,
+     * or undecided (null). `$seen` is what the user saw there; when someone
+     * else changed it in between, nothing is saved (409).
      */
-    public function setCover(User $user, TeacherAbsence $absence, CarbonImmutable $date, int $sectionId, int $periodId, ?string $teacherId, ?string $seen): void
+    public function setCover(User $user, TeacherAbsence $absence, CarbonImmutable $date, int $sectionId, int $periodId, ?string $choice, ?string $seen): void
     {
         if ($this->isPast($date)) {
             throw CodedValidationException::withCodes(['date' => ['cover_past', 'Cover can only be planned for today or later.']]);
         }
 
         try {
-            DB::transaction(function () use ($user, $absence, $date, $sectionId, $periodId, $teacherId, $seen) {
+            DB::transaction(function () use ($user, $absence, $date, $sectionId, $periodId, $choice, $seen) {
                 // The absence, the section, then the teacher, always in this order.
                 $absence = TeacherAbsence::whereKey($absence->id)->lockForUpdate()->first() ?? $this->changedMeanwhile();
                 Section::whereKey($sectionId)->lockForUpdate()->first();
@@ -212,19 +216,20 @@ class AbsenceCover
                     fn (array $r) => $r['date']->toDateString() === $date->toDateString() && $r['period']->id === $periodId,
                 );
                 // No such lesson: the timetable or the absence changed after the page was opened.
-                if (! $row || $row['cover']?->teacher->user->public_id !== $seen) {
+                if (! $row || $this->choice($row['cover']) !== $seen) {
                     $this->changedMeanwhile();
                 }
-                if ($teacherId === $seen) {
+                if ($choice === $seen) {
                     return;
                 }
-                if ($teacherId === null) {
+                if ($choice === null) {
                     $this->covers->drop(collect([$row['cover']]));
 
                     return;
                 }
 
-                $teacher = $this->availableTeacher($teacherId, $row);
+                $teacher = $choice === self::CANCELLED ? null : $this->availableTeacher($choice, $row);
+                $before = $row['cover']?->decision();
                 $slot = ['section_id' => $sectionId, 'lesson_period_id' => $periodId];
                 // Also finds a cover by an account that was switched off since.
                 $cover = LessonCover::query()->where($slot)->whereDate('date', $date->toDateString())->first()
@@ -232,10 +237,10 @@ class AbsenceCover
                 $cover->fill([
                     'teacher_absence_id' => $absence->id,
                     'subject_id' => $row['subject']->id,
-                    'teacher_id' => $teacher->id,
+                    'teacher_id' => $teacher?->id,
                     'assigned_by' => $user->id,
                 ])->save();
-                $this->covers->record($cover, $row['cover']?->teacher->user->name, $teacher->user->name);
+                $this->covers->record($cover, $before, $cover->load('teacher.user')->decision());
             });
         } catch (UniqueConstraintViolationException) {
             $this->changedMeanwhile();
@@ -243,7 +248,7 @@ class AbsenceCover
     }
 
     /**
-     * Lessons from today on that nobody covers yet, with the earliest date.
+     * Lessons from today on that are neither covered nor cancelled yet, with the earliest date.
      *
      * @param  list<int>|null  $sections
      * @return array{lessons: int, first_on: ?string}
@@ -264,7 +269,7 @@ class AbsenceCover
      * For one day's timetable: which of these lessons' teachers are away, and who covers.
      *
      * @param  Collection<int, TimetableLesson>  $lessons
-     * @return array<int, array{absence_id: int, cover: array{id: string, name: string}|null}> lesson id => absence
+     * @return array<int, array{absence_id: int, cover: array{id: string, name: string}|null, cancelled: bool}> lesson id => absence
      */
     public function onDay(CarbonImmutable $date, Collection $lessons): array
     {
@@ -277,7 +282,7 @@ class AbsenceCover
             ->with('teacher.user')
             ->whereDate('date', $date->toDateString())
             ->get()
-            ->filter(fn (LessonCover $c) => $c->teacher->user->is_active || $this->isPast($date))
+            ->filter(fn (LessonCover $c) => $c->counts($this->clock->today()))
             ->keyBy(fn (LessonCover $c) => "{$c->section_id}-{$c->lesson_period_id}");
 
         $away = [];
@@ -285,7 +290,7 @@ class AbsenceCover
             $absence = $lesson->assignment->is_active ? $absences->get($lesson->assignment->teacher_id) : null;
             if ($absence) {
                 $cover = $covers->get("{$lesson->section_id}-{$lesson->lesson_period_id}");
-                $away[$lesson->id] = ['absence_id' => $absence->id, 'cover' => $cover ? $this->person($cover->teacher) : null];
+                $away[$lesson->id] = ['absence_id' => $absence->id, 'cover' => $cover?->teacher ? $this->person($cover->teacher) : null, 'cancelled' => $this->choice($cover) === self::CANCELLED];
             }
         }
 
@@ -365,6 +370,12 @@ class AbsenceCover
             (bool) $assignments?->contains('subject_id', $row['subject']->id) => 'subject',
             default => null,
         };
+    }
+
+    /** What was decided, as clients send it: a public id, CANCELLED, or null for nothing yet. */
+    private function choice(?LessonCover $cover): ?string
+    {
+        return $cover ? ($cover->teacher ? $cover->teacher->user->public_id : self::CANCELLED) : null;
     }
 
     /** @return array{id: string, name: string} */

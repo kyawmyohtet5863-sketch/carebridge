@@ -194,9 +194,11 @@ function ByDay({ date, onDate }: { date: string; onDate: (date: string) => void 
                             {t('absences.isAway', { name: l.teacher.name })}{' '}
                             <Link
                               to={`/admin/absences/${l.away.absence_id}`}
-                              className={`block font-medium underline ${l.away.cover ? 'text-primary-700' : 'text-warning-800'}`}
+                              className={`block font-medium underline ${l.away.cover || l.away.cancelled ? 'text-primary-700' : 'text-warning-800'}`}
                             >
-                              {l.away.cover ? t('absences.coveredBy', { name: l.away.cover.name }) : t('absences.needsCover')}
+                              {l.away.cover
+                                ? t('absences.coveredBy', { name: l.away.cover.name })
+                                : t(l.away.cancelled ? 'absences.cancelled' : 'absences.needsCover')}
                             </Link>
                           </>
                         )

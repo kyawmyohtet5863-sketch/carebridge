@@ -90,7 +90,7 @@ class TimetableController extends Controller
 
     /**
      * GET /timetable/day?date= (default: today at school): everyone's lessons on that date.
-     * A lesson whose teacher is away carries `away` { absence_id, cover }.
+     * A lesson whose teacher is away carries `away` { absence_id, cover, cancelled }.
      */
     public function day(Request $request): JsonResponse
     {

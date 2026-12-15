@@ -274,6 +274,7 @@ Route::prefix('v1')->group(function () {
             Route::get('children/{student}/reports/{report}/pdf', [ParentPortalController::class, 'reportPdf']);
             Route::post('children/{student}/reports/{report}/receipt', [ParentPortalController::class, 'confirmReceipt']);
             Route::get('children/{student}/attendance', [ParentPortalController::class, 'attendance']);
+            Route::get('children/{student}/timetable', [ParentPortalController::class, 'timetable']);
             Route::get('children/{student}/profile', [ChildProfileController::class, 'show']);
         });
     });

@@ -327,7 +327,7 @@ class AbsenceCoverTest extends TestCase
         $this->assertSame(['Mathematics', 'English', 'Mathematics'], array_column(array_column($lessons, 'subject'), 'name'));
         $this->assertSame([$absence->id, 'Demo Science Teacher'], [$lessons[0]['away']['absence_id'], $lessons[0]['away']['cover']['name']]);
         $this->assertNull($lessons[1]['away']);
-        $this->assertSame(['absence_id' => $absence->id, 'cover' => null], $lessons[2]['away']);
+        $this->assertSame(['absence_id' => $absence->id, 'cover' => null, 'cancelled' => false], $lessons[2]['away']);
         $this->assertSame([null], array_column($this->getJson('/api/v1/timetable/day?date='.self::THURSDAY)->json('data.lessons'), 'away'));
     }
 
@@ -410,6 +410,91 @@ class AbsenceCoverTest extends TestCase
         $other = $this->away($this->science, self::THURSDAY);
         $this->actingAs($this->office7A)->getJson("/api/v1/teacher-absences/{$other->id}")->assertNotFound();
         $this->getJson('/api/v1/teacher-absences')->assertJsonCount(1, 'data');
+    }
+
+    private function cancel(TeacherAbsence $absence, Section $section, LessonPeriod $period, array $more = []): TestResponse
+    {
+        return $this->actingAs($this->admin)->putJson("/api/v1/teacher-absences/{$absence->id}/cover", $more + [
+            'date' => self::TUESDAY, 'section_id' => $section->id, 'lesson_period_id' => $period->id,
+            'teacher_id' => null, 'cancelled' => true, 'seen_teacher_id' => null,
+        ]);
+    }
+
+    public function test_a_lesson_is_cancelled_instead_of_covered(): void
+    {
+        $absence = $this->away($this->math, self::TUESDAY);
+        $this->cancel($absence, $this->section7A, $this->first)->assertOk()
+            ->assertJsonPath('data.lessons.0.cancelled', true)->assertJsonPath('data.lessons.0.cover', null);
+        $this->getJson('/api/v1/overview')->assertJsonPath('data.cover.lessons', 1);
+        $this->getJson('/api/v1/teacher-absences')->assertJsonPath('data.0.covered', 1);
+        $this->getJson('/api/v1/timetable/day?date='.self::TUESDAY)->assertJsonPath('data.lessons.0.away.cancelled', true);
+        $this->assertSame('cancelled', AuditLog::where('action', 'lesson_cover.updated')->latest('id')->first()->new_values['cover']);
+
+        // Two lessons at the same time may both be cancelled.
+        $english = $this->away($this->english, self::TUESDAY);
+        $this->cancel($absence, $this->section8A, $this->second)->assertOk();
+        $this->cancel($english, $this->section7A, $this->second)->assertOk();
+
+        // Someone who still sees "undecided" does not overwrite it.
+        $this->cover($this->admin, $absence, self::TUESDAY, $this->section7A, $this->first, $this->science)->assertConflict();
+        $this->cancel($absence, $this->section7A, $this->first, [
+            'teacher_id' => $this->science->public_id, 'cancelled' => false, 'seen_cancelled' => true,
+        ])->assertOk()->assertJsonPath('data.lessons.0.cover.name', 'Demo Science Teacher')->assertJsonPath('data.lessons.0.cancelled', false);
+        $this->cancel($absence, $this->section7A, $this->first, ['teacher_id' => $this->science->public_id])->assertUnprocessable();
+    }
+
+    public function test_families_see_cover_and_cancelled_lessons_but_never_an_absence(): void
+    {
+        $guardian = $this->user('guardian.one');
+        $child = $guardian->guardian->students()->firstOrFail();
+        $this->assertSame($this->section7A->id, $child->currentEnrollment->section_id);
+        $week = fn (string $query = '') => $this->actingAs($guardian)->getJson("/api/v1/my/children/{$child->public_id}/timetable{$query}");
+
+        $absence = $this->away($this->math, self::TUESDAY, self::THURSDAY);
+        $absence->update(['note' => 'Private']);
+        // Nothing decided yet: the plan as usual.
+        $response = $week()->assertOk()->assertJsonPath('data.section.name', 'A')->assertJsonPath('data.today', '2026-11-09');
+        $this->assertSame(['2026-11-09', self::TUESDAY, '2026-11-11', self::THURSDAY, '2026-11-13'], $response->json('data.days.*.date'));
+        $this->assertSame([
+            ['Mathematics', 'Demo Math Teacher', null, false], ['English', 'Demo English Teacher', null, false],
+        ], array_map(fn ($l) => [$l['subject']['name'], $l['teacher'], $l['cover_teacher'], $l['cancelled']], $response->json('data.days.1.lessons')));
+        $this->assertStringNotContainsStringIgnoringCase('absen', $response->getContent());
+        $this->assertStringNotContainsString('away', $response->getContent());
+
+        $this->cover($this->admin, $absence, self::TUESDAY, $this->section7A, $this->first, $this->science)->assertOk();
+        $this->cancel($absence, $this->section7A, $this->first, ['date' => self::THURSDAY])->assertOk();
+        $response = $week()->assertOk()
+            ->assertJsonPath('data.days.1.lessons.0.cover_teacher', 'Demo Science Teacher')
+            ->assertJsonPath('data.days.3.lessons.0.cancelled', true)
+            ->assertJsonPath('data.days.3.lessons.0.cover_teacher', null);
+        $this->assertStringNotContainsString('Private', $response->getContent());
+
+        // Next week is the plan again; a holiday has no lessons.
+        SchoolClosure::create(['name' => 'Full moon', 'starts_on' => '2026-11-19', 'ends_on' => '2026-11-19', 'created_by' => $this->admin->id]);
+        $week('?week=next')->assertOk()->assertJsonPath('data.days.0.date', '2026-11-16')
+            ->assertJsonPath('data.days.1.lessons.0.cover_teacher', null)
+            ->assertJsonPath('data.days.3.day_off.name', 'Full moon')->assertJsonPath('data.days.3.lessons', []);
+        $week('?week=2020-01-01')->assertUnprocessable();
+
+        // A covering account switched off since is no cover.
+        $this->science->update(['is_active' => false]);
+        $week()->assertJsonPath('data.days.1.lessons.0.cover_teacher', null);
+    }
+
+    public function test_a_family_sees_only_their_own_childs_timetable(): void
+    {
+        $guardian = $this->user('guardian.one');
+        $own = $guardian->guardian->students()->firstOrFail();
+        $other = Student::whereDoesntHave('guardians', fn ($q) => $q->whereKey($guardian->guardian->id))->firstOrFail();
+
+        $this->actingAs($guardian)->getJson("/api/v1/my/children/{$other->public_id}/timetable")->assertNotFound();
+        $this->actingAs($this->admin)->getJson("/api/v1/my/children/{$own->public_id}/timetable")->assertForbidden();
+        $this->actingAs($this->math)->getJson("/api/v1/my/children/{$own->public_id}/timetable")->assertForbidden();
+
+        // A child who left has no class any more.
+        $own->update(['is_active' => false]);
+        $this->actingAs($guardian)->getJson("/api/v1/my/children/{$own->public_id}/timetable")->assertOk()
+            ->assertJsonPath('data.section', null)->assertJsonPath('data.days', []);
     }
 
     public function test_teachers_and_guardians_do_not_see_absences(): void

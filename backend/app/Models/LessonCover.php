@@ -8,7 +8,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * A teacher taking one lesson of an absent colleague on one date.
+ * What happens to one lesson of an absent teacher on one date: a colleague
+ * takes it, or it is cancelled (no teacher).
  *
  * @property CarbonImmutable $date
  */
@@ -18,6 +19,18 @@ class LessonCover extends Model
     protected function casts(): array
     {
         return ['date' => 'immutable_date'];
+    }
+
+    /** What the school decided, in words for the audit log. */
+    public function decision(): string
+    {
+        return $this->teacher ? $this->teacher->user->name : 'cancelled';
+    }
+
+    /** False when the covering teacher's account was switched off before the day came. Past covers stay. */
+    public function counts(CarbonImmutable $today): bool
+    {
+        return $this->teacher === null || $this->teacher->user->is_active || $this->date->toDateString() < $today->toDateString();
     }
 
     /** @return BelongsTo<TeacherAbsence, $this> */

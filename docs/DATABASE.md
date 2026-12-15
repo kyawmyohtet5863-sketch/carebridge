@@ -25,7 +25,7 @@ CareBridge uses PostgreSQL. SQL is the query language; PostgreSQL is the relatio
 - A class contains sections; students belong to a section for an academic year.
 - Teachers are related to sections and subjects through `teacher_assignments`.
 - A timetable lesson is one teacher assignment on a weekday in a lesson period.
-- A lesson cover belongs to a teacher absence and names who takes one lesson on one date. It copies the section, subject and lesson period, so it stays true when the timetable changes.
+- A lesson cover belongs to a teacher absence and names who takes one lesson on one date; without a teacher, the lesson is cancelled. It copies the section, subject and lesson period, so it stays true when the timetable changes.
 - Guardians and students are many-to-many through `guardian_students`.
 - Attendance belongs to a student and school date.
 - Assessment results belong to a student, subject, and examination period.
