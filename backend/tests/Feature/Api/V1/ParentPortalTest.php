@@ -51,7 +51,7 @@ class ParentPortalTest extends TestCase
     private function mark(User $teacher, string $subject, string $number, float $mark, int $grade = 7): void
     {
         $this->actingAs($teacher)->postJson('/api/v1/results/bulk', $this->withMarkVersions([
-            'section_id' => Section::whereHas('schoolClass', fn ($q) => $q->where('grade_level', $grade))->value('id'),
+            'section_id' => Section::whereHas('schoolClass', fn ($q) => $q->where('grade_level', $grade))->where('name', 'A')->value('id'),
             'subject_id' => Subject::where('code', $subject)->value('id'),
             'exam_period_id' => ExamPeriod::value('id'),
             'records' => [['student_id' => $this->student($number)->public_id, 'mark' => $mark, 'comment' => "{$subject} comment"]],
