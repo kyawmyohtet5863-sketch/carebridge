@@ -13,6 +13,22 @@ export interface Child {
   published_reports_count: number
   /** Reports whose latest version this guardian has not confirmed receiving. */
   new_reports_count: number
+  /** Agreed support goals still open, soonest follow-up first. */
+  next_steps: NextStep[]
+  /** Proposed support goals waiting for this guardian's answer. */
+  goals_to_answer: number
+}
+
+/** One agreed support goal, as the family home shows it. */
+export interface NextStep {
+  id: string
+  title: string
+  action: string
+  responsible: string | null
+  /** The guardian reading this is the one who takes this step. */
+  responsible_is_you: boolean
+  follow_up_on: string | null
+  status: 'agreed' | 'active' | 'reviewed'
 }
 
 export interface ChildSummary {

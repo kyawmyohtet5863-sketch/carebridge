@@ -139,7 +139,7 @@ Four roles ([planning report v1.1](../docs/PANELS_AND_PERMISSIONS_PLAN.md), sect
 | POST | `/api/v1/monthly-reports/{uuid}/return`, `.../publish` | Administrator |
 | GET | `/api/v1/monthly-reports/{uuid}/pdf?revision=&lang=` | Anyone who may see the report (published versions only) |
 | POST | `/api/v1/monthly-reports/{uuid}/reopen` | Administrator with `reports.review` (`{ reason }`; a published report, for correction) |
-| GET | `/api/v1/my/children` | Guardian (own verified children) |
+| GET | `/api/v1/my/children` | Guardian (own verified children; each with its agreed next steps and the number of proposed support goals waiting for this guardian's answer) |
 | GET, POST | `/api/v1/my/link-requests` | Guardian (`{ student_number, student_name, date_of_birth?, relationship, note? }`; 10 per minute) |
 | POST | `/api/v1/my/link-requests/{uuid}/withdraw` | Guardian (own pending request) |
 | GET | `/api/v1/my/children/{uuid}/reports` | Guardian (published reports only) |

@@ -2,7 +2,7 @@ import { Link } from 'react-router'
 import { ErrorBanner } from '../../components/Form'
 import { useCollection } from '../../hooks/useCollection'
 import { useI18n } from '../../i18n/I18nContext'
-import type { Child } from '../../types/parent'
+import type { Child, NextStep } from '../../types/parent'
 import { sectionLabel } from '../academic-structure/sectionLabel'
 import { useAuth } from '../auth/AuthContext'
 
@@ -71,6 +71,19 @@ export function ParentHomePage() {
                   </span>
                 )}
               </p>
+              {child.goals_to_answer > 0 && (
+                <p className="mt-3 rounded-md border border-warning-200 bg-warning-50 px-3 py-2 text-sm text-warning-900">
+                  {child.goals_to_answer === 1 ? t('parent.goalsToAnswer.one') : t('parent.goalsToAnswer.other', { count: child.goals_to_answer })}{' '}
+                  <Link
+                    to={`/parent/children/${child.id}/support`}
+                    aria-label={t('parent.goalsToAnswerFor', { name: child.name })}
+                    className="font-medium underline"
+                  >
+                    {t('parent.goalsToAnswerLink')}
+                  </Link>
+                </p>
+              )}
+              {child.next_steps.length > 0 && <NextSteps steps={child.next_steps} />}
               <div className="mt-4 flex flex-wrap gap-2">
                 <Link
                   to={`/parent/children/${child.id}/reports`}
@@ -106,10 +119,46 @@ export function ParentHomePage() {
                   </Link>
                 )}
               </div>
+              <Link
+                to={`/parent/requests?child=${child.id}&topic=profile`}
+                aria-label={t('parent.detailsWrongFor', { name: child.name })}
+                className="mt-3 inline-block text-sm text-primary-700 hover:underline"
+              >
+                {t('parent.detailsWrong')}
+              </Link>
             </li>
           ))}
         </ul>
       )}
     </section>
+  )
+}
+
+/** Agreed next steps (planning report v1.1, section 3): one practical action each, who helps, and when to look again. */
+function NextSteps({ steps }: { steps: NextStep[] }) {
+  const { t, formatDate } = useI18n()
+  return (
+    <div className="mt-3">
+      <h3 className="text-sm font-medium text-neutral-900">{t('parent.nextSteps')}</h3>
+      <ul className="mt-1 space-y-2">
+        {steps.map((step) => (
+          <li key={step.id} className="rounded-md bg-neutral-50 px-3 py-2 text-sm">
+            <p className="font-medium text-neutral-900">{step.title}</p>
+            <p className="text-neutral-700">{step.action}</p>
+            <p className="text-neutral-600">
+              {[
+                step.responsible_is_you
+                  ? t('parent.nextStepWithYou')
+                  : step.responsible && t('parent.nextStepWith', { name: step.responsible }),
+                step.follow_up_on &&
+                  t('parent.nextStepFollowUp', { date: formatDate(`${step.follow_up_on}T00:00:00`, { day: 'numeric', month: 'long' }) }),
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }
