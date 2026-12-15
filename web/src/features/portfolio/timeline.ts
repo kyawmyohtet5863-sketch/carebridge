@@ -12,8 +12,11 @@ export function byMonth(entries: PortfolioEntry[]): { month: string; entries: Po
   return [...months].map(([month, list]) => ({ month, entries: list }))
 }
 
-/** How many shared entries there are of each kind; the reader's own drafts and withdrawn entries do not count. */
+/** Only shared entries count: not the reader's own drafts or withdrawn entries. */
+export const isCounted = (entry: PortfolioEntry) => !entry.status || entry.status === 'shared'
+
+/** How many shared entries there are of each kind. */
 export function countKinds(entries: PortfolioEntry[]): { kind: PortfolioKind; count: number }[] {
-  const shared = entries.filter((e) => !e.status || e.status === 'shared')
+  const shared = entries.filter(isCounted)
   return kinds.map((kind) => ({ kind, count: shared.filter((e) => e.kind === kind).length })).filter((k) => k.count > 0)
 }

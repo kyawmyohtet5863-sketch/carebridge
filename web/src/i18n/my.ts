@@ -322,6 +322,7 @@ export const my: Partial<Record<MessageKey, string>> = {
   'portfolio.kind.interest': 'စိတ်ဝင်စားမှု',
   'portfolio.kind.achievement': 'အောင်မြင်မှု',
   'portfolio.thisYear': 'ဤပညာသင်နှစ် ({year})- {counts}။',
+  'portfolio.onlyShared': 'မျှဝေထားသော မှတ်တမ်းများကိုသာ ရေတွက်ထားပါသည်။',
   'portfolio.count.activity.one': 'လှုပ်ရှားမှု 1 ခု',
   'portfolio.count.activity.other': 'လှုပ်ရှားမှု {count} ခု',
   'portfolio.count.interest.one': 'စိတ်ဝင်စားမှု 1 ခု',

@@ -318,6 +318,7 @@ export const en = {
   'portfolio.kind.interest': 'Interest',
   'portfolio.kind.achievement': 'Achievement',
   'portfolio.thisYear': 'This school year ({year}): {counts}.',
+  'portfolio.onlyShared': 'Only shared entries are counted.',
   'portfolio.count.activity.one': '1 activity',
   'portfolio.count.activity.other': '{count} activities',
   'portfolio.count.interest.one': '1 interest',

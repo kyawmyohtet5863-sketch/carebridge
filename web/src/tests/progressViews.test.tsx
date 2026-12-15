@@ -90,6 +90,21 @@ describe('growth timeline', () => {
     expect(screen.queryByRole('img', { name: /month/i })).not.toBeInTheDocument()
   })
 
+  it('says why a month with a draft lists more entries than it counts', async () => {
+    const data: StudentPortfolio = {
+      student, circle: [], sharing: { guardians: true, teachers: true, preselect: 'none' }, seen_as_of: '2026-12-10T09:00:00+00:00', school_year: null,
+      entries: [
+        entry('a', '2026-11-20', 'activity'), entry('b', '2026-11-05', 'activity', { is_mine: true, status: 'draft' }),
+        entry('c', '2026-10-02', 'interest'), entry('d', '2026-09-02', 'interest', { is_mine: true, status: 'draft' }),
+      ],
+    }
+    mockApi({ ...signInAs(guardian), 'GET /portfolio/students/s-1': () => json(200, { data }) })
+    renderAt('/parent/children/s-1/portfolio')
+    expect(await screen.findByText('1 activity · Only shared entries are counted.')).toBeInTheDocument()
+    expect(screen.getByText('1 interest')).toBeInTheDocument()
+    expect(screen.getAllByText(/Only shared entries/)).toHaveLength(1)
+  })
+
   it('does not count drafts and withdrawn entries', () => {
     expect(countKinds([
       entry('a', '2026-11-20', 'activity', { status: 'shared' }), entry('b', '2026-11-20', 'activity', { status: 'draft' }),

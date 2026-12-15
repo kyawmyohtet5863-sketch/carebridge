@@ -12,7 +12,7 @@ import { EarlierVersions } from './EarlierVersions'
 import { NewBadge } from '../../components/NewBadge'
 import { useMarkSeen } from '../../hooks/useMarkSeen'
 import { ShareForm } from './ShareForm'
-import { byMonth, countKinds } from './timeline'
+import { byMonth, countKinds, isCounted } from './timeline'
 
 interface StudentPortfolioPageProps {
   /** e.g. "/teacher/portfolio" or "/parent". */
@@ -117,8 +117,16 @@ function useKindCounts(entries: PortfolioEntry[]): string {
 }
 
 function KindCounts({ entries }: { entries: PortfolioEntry[] }) {
+  const { t } = useI18n()
   const counts = useKindCounts(entries)
-  return counts ? <p className="text-sm text-neutral-600">{counts}</p> : null
+  if (!counts) return null
+  // An author sees their own drafts listed here too, so say why the number is smaller than the list.
+  return (
+    <p className="text-sm text-neutral-600">
+      {counts}
+      {!entries.every(isCounted) && ` · ${t('portfolio.onlyShared')}`}
+    </p>
+  )
 }
 
 function YearCounts({ data }: { data: StudentPortfolio }) {
