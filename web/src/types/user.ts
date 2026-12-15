@@ -13,6 +13,7 @@ export type Capability =
   | 'reports.publish'
   | 'reports.export'
   | 'requests.manage'
+  | 'support.manage'
   | 'settings.language'
   | 'branding.edit'
   | 'branding.publish'

@@ -30,6 +30,7 @@ use App\Http\Controllers\Api\V1\StudentGuardianController;
 use App\Http\Controllers\Api\V1\SubAdminController;
 use App\Http\Controllers\Api\V1\SubjectController;
 use App\Http\Controllers\Api\V1\SupportGoalController;
+use App\Http\Controllers\Api\V1\SupportOversightController;
 use App\Http\Controllers\Api\V1\TeacherAssignmentController;
 use App\Http\Controllers\Api\V1\TeacherController;
 use Illuminate\Support\Facades\Route;
@@ -120,6 +121,10 @@ Route::prefix('v1')->group(function () {
             Route::get('family-requests/{family_request}', [FamilyRequestController::class, 'show']);
             Route::post('family-requests/{family_request}/take', [FamilyRequestController::class, 'take']);
             Route::post('family-requests/{family_request}/resolve', [FamilyRequestController::class, 'resolve']);
+
+            // Support oversight, read only (support.manage, per section of the student)
+            Route::get('support-goals', [SupportOversightController::class, 'index']);
+            Route::get('support-goals/{goal}', [SupportOversightController::class, 'show']);
 
             // Report approval (reports.review / reports.publish, per section)
             Route::post('monthly-reports/{report}/return', [MonthlyReportController::class, 'return']);

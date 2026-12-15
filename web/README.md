@@ -41,6 +41,8 @@ npm run dev            # http://localhost:5173
 | `/admin/link-requests/:id` | Verifier | Compare the claim with the school record; approve with how it was checked and why, or reject |
 | `/admin/family-requests` | `requests.manage` | Correction and conversation requests from families, oldest first |
 | `/admin/family-requests/:id` | `requests.manage` | Take a request (or take it over), then answer it |
+| `/admin/support` | `support.manage` | Support goals in the reader's sections: past their follow-up date, open, or finished; read only |
+| `/admin/support/:id` | `support.manage` | One support goal with its timeline and who works on it, read only |
 | `/admin/teachers` | Administrator | Add, deactivate, and delete teacher accounts |
 | `/admin/guardians` | Main Admin | Search, add, deactivate, and delete guardian accounts |
 | `/admin/assignments` | Administrator | Assign teachers to subjects in sections; deactivate or remove |

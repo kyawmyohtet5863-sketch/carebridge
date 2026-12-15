@@ -1,3 +1,4 @@
+import type { Section } from './academic'
 import type { ChildSummary } from './parent'
 import type { CircleMember } from './portfolio'
 import type { UserRole } from './user'
@@ -45,6 +46,8 @@ export interface SupportGoal {
   follow_up_on: string
   /** Active and past its follow-up date: waiting for a review. */
   follow_up_due: boolean
+  /** Agreed, not finished, and the follow-up date has passed. */
+  past_follow_up: boolean
   status: SupportGoalStatus
   revision: number
   proposed_by: SupportPerson | null
@@ -60,4 +63,31 @@ export interface StudentSupport {
   circle: CircleMember[]
   can_propose: boolean
   goals: SupportGoal[]
+}
+
+/** A student as support oversight shows them. */
+export interface OverseenStudent {
+  id: string
+  student_number: string
+  name: string
+  section: Section | null
+}
+
+/** GET /support-goals: one row of the read-only list. */
+export interface OverseenGoal {
+  id: string
+  title: string
+  status: SupportGoalStatus
+  follow_up_on: string
+  past_follow_up: boolean
+  responsible: { name: string; role: UserRole } | null
+  student: OverseenStudent
+  updated_at: string
+}
+
+/** GET /support-goals/{id} */
+export interface OverseenGoalDetail {
+  student: OverseenStudent
+  circle: CircleMember[]
+  goal: SupportGoal
 }

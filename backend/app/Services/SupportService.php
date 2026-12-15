@@ -27,7 +27,8 @@ use Illuminate\Support\Facades\DB;
  *   Closing needs a reason and is never presented as failure: a child's
  *   interests can change.
  * - Every step is an event on the goal's timeline and in the audit log.
- * - Administrators are not in the circle: support oversight is not built yet.
+ * - Administrators are not in the circle. Those with `support.manage` read
+ *   goals through SupportOversight, without taking part.
  */
 class SupportService
 {

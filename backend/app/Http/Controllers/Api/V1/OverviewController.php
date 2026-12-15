@@ -15,6 +15,7 @@ use App\Models\User;
 use App\Services\AccessService;
 use App\Services\FamilyRequestService;
 use App\Services\GuardianLinkService;
+use App\Services\SupportOversight;
 use Carbon\CarbonInterface;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -33,6 +34,7 @@ class OverviewController extends Controller
         private readonly AccessService $access,
         private readonly GuardianLinkService $links,
         private readonly FamilyRequestService $requests,
+        private readonly SupportOversight $support,
     ) {}
 
     public function __invoke(Request $request): JsonResponse
@@ -44,6 +46,7 @@ class OverviewController extends Controller
                 'link_requests' => $this->linkRequests($user),
                 'family_requests' => $this->familyRequests($user),
                 'reports' => $this->reports($user),
+                'support' => $this->support($user),
             ],
         ]);
     }
@@ -114,6 +117,25 @@ class OverviewController extends Controller
             'submitted' => (int) $group->getAttribute('submitted'),
             'oldest_at' => $this->time($group->getAttribute('oldest_at')),
         ])->all();
+    }
+
+    /**
+     * Support goals past their follow-up date, with the earliest such date.
+     *
+     * @return array{past_follow_up: int, earliest_follow_up_on: ?string}|null
+     */
+    private function support(User $user): ?array
+    {
+        if (! $this->access->canAnywhere($user, Capability::SupportManage)) {
+            return null;
+        }
+        $past = $this->support->pastFollowUp($this->support->visibleTo($user));
+        $earliest = (clone $past)->min('follow_up_on');
+
+        return [
+            'past_follow_up' => (clone $past)->count(),
+            'earliest_follow_up_on' => $earliest === null ? null : substr((string) $earliest, 0, 10),
+        ];
     }
 
     private function time(mixed $value): ?string

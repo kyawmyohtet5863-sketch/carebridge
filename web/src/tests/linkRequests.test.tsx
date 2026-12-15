@@ -200,7 +200,7 @@ describe('school: verifying requests', () => {
     mockApi({
       ...signInAs(subAdminUser({ 'guardian_links.verify': [1] })),
       'GET /overview': () =>
-        json(200, { data: { link_requests: { waiting: 2, oldest_at: '2026-12-01T09:00:00+00:00' }, family_requests: null, reports: null } }),
+        json(200, { data: { link_requests: { waiting: 2, oldest_at: '2026-12-01T09:00:00+00:00' }, family_requests: null, support: null, reports: null } }),
     })
     renderAt('/admin')
 
