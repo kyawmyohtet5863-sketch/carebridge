@@ -18,6 +18,8 @@ const child = (id: string, name: string): Child => ({
   new_reports_count: 0,
   next_steps: [],
   goals_to_answer: 0,
+  new_entries: 0,
+  new_answers: 0,
 })
 
 const mine: MyFamilyRequest = {

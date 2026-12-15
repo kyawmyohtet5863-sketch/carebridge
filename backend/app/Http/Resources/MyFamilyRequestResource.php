@@ -31,6 +31,8 @@ class MyFamilyRequestResource extends JsonResource
             'outcome' => $this->outcome?->value,
             'response' => $this->response,
             'resolved_at' => $this->resolved_at?->toIso8601String(),
+            // Answered since the guardian last looked at their requests (index only).
+            'is_new' => (bool) $this->resource->getAttribute('is_new'),
         ];
     }
 }

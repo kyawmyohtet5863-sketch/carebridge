@@ -24,6 +24,8 @@ export interface MyFamilyRequest {
   outcome: FamilyRequestOutcome | null
   response: string | null
   resolved_at: string | null
+  /** GET /my/requests: answered since the guardian last looked. */
+  is_new?: boolean
 }
 
 /** GET /family-requests: the school's view. */

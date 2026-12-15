@@ -15,12 +15,15 @@ export interface PageMeta {
 interface ListResponse<T> {
   data: T[]
   meta?: PageMeta
+  seen_as_of?: string
 }
 
 interface CollectionState<T> {
   items: T[]
   /** Null for endpoints that are not paginated. */
   meta: PageMeta | null
+  /** When the server built the list, on lists with "new" badges (see useMarkSeen). */
+  seenAsOf: string | null
   loading: boolean
   error: string | null
   /** Fetch the list again, e.g. after creating or deleting an item. */
@@ -36,6 +39,7 @@ export function useCollection<T>(path: string): CollectionState<T> {
   const { token } = useAuth()
   const [items, setItems] = useState<T[]>([])
   const [meta, setMeta] = useState<PageMeta | null>(null)
+  const [seenAsOf, setSeenAsOf] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const i18n = useI18n()
   // The failure itself, so its message follows a language switch.
@@ -46,6 +50,7 @@ export function useCollection<T>(path: string): CollectionState<T> {
   const apply = useCallback((response: ListResponse<T>) => {
     setItems(response.data)
     setMeta(response.meta ?? null)
+    setSeenAsOf(response.seen_as_of ?? null)
     setFailure(null)
   }, [])
 
@@ -78,5 +83,5 @@ export function useCollection<T>(path: string): CollectionState<T> {
 
   const error = failure === null ? null : errorMessage(failure, i18n)
 
-  return { items, meta, loading, error, reload }
+  return { items, meta, seenAsOf, loading, error, reload }
 }

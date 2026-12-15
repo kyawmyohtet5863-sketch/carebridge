@@ -83,6 +83,24 @@ export function ParentHomePage() {
                   </Link>
                 </p>
               )}
+              {(child.new_entries > 0 || child.new_answers > 0) && (
+                <ul className="mt-3 space-y-1 text-sm" aria-label={t('whatsNew.forChild', { name: child.name })}>
+                  {child.new_entries > 0 && (
+                    <li>
+                      <Link to={`/parent/children/${child.id}/portfolio`} className="font-medium text-primary-700 hover:underline">
+                        {child.new_entries === 1 ? t('whatsNew.entries.one') : t('whatsNew.entries.other', { count: child.new_entries })}
+                      </Link>
+                    </li>
+                  )}
+                  {child.new_answers > 0 && (
+                    <li>
+                      <Link to="/parent/requests" className="font-medium text-primary-700 hover:underline">
+                        {child.new_answers === 1 ? t('whatsNew.answers.one') : t('whatsNew.answers.other', { count: child.new_answers })}
+                      </Link>
+                    </li>
+                  )}
+                </ul>
+              )}
               {child.next_steps.length > 0 && <NextSteps steps={child.next_steps} />}
               <div className="mt-4 flex flex-wrap gap-2">
                 <Link

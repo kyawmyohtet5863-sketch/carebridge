@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import { NewBadge } from '../../components/NewBadge'
 import { ErrorBanner } from '../../components/Form'
 import { useCollection } from '../../hooks/useCollection'
 import { useI18n } from '../../i18n/I18nContext'
@@ -44,6 +45,18 @@ export function PortfolioStudentsPage() {
                   <span>
                     <span className="text-neutral-900">{student.name}</span>{' '}
                     <span className="font-mono text-xs text-neutral-500">{student.student_number}</span>
+                    {student.new_entries > 0 && (
+                      <>
+                        {' '}
+                        <NewBadge
+                          label={
+                            student.new_entries === 1
+                              ? t('whatsNew.entriesShort.one')
+                              : t('whatsNew.entriesShort.other', { count: student.new_entries })
+                          }
+                        />
+                      </>
+                    )}
                   </span>
                   <span className="flex flex-wrap gap-4">
                     <Link

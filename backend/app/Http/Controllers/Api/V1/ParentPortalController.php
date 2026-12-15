@@ -2,21 +2,25 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\FamilyRequestStatus;
 use App\Enums\Locale;
 use App\Enums\SupportGoalStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\SectionResource;
 use App\Models\AttendanceRecord;
+use App\Models\FamilyRequest;
 use App\Models\Guardian;
 use App\Models\MonthlyReport;
 use App\Models\ReportPublication;
 use App\Models\SchoolClosure;
 use App\Models\Student;
 use App\Models\SupportGoal;
+use App\Models\User;
 use App\Services\AttendanceService;
 use App\Services\ReportPdf;
 use App\Services\ReportReceipts;
 use App\Services\SchoolCalendar;
+use App\Services\SeenMarkers;
 use App\Services\StudentCircle;
 use App\Services\SupportService;
 use Carbon\CarbonImmutable;
@@ -41,6 +45,7 @@ class ParentPortalController extends Controller
         private readonly AttendanceService $attendance,
         private readonly ReportPdf $pdf,
         private readonly ReportReceipts $receipts,
+        private readonly SeenMarkers $seen,
     ) {}
 
     /** GET /my/children */
@@ -59,6 +64,7 @@ class ParentPortalController extends Controller
             ->orderBy('name')
             ->get();
         $goals = $this->openGoals($request, $children->pluck('id')->all());
+        $news = $this->news($request->user(), $guardian, $children);
 
         return response()->json([
             'data' => $children->map(fn (Student $child) => [
@@ -76,6 +82,9 @@ class ParentPortalController extends Controller
                 // Support goals (planning report v1.1, section 3: "agreed next steps").
                 'next_steps' => $goals->get($child->id)['next_steps'] ?? [],
                 'goals_to_answer' => $goals->get($child->id)['to_answer'] ?? 0,
+                // Newly shared since the guardian last looked (planning report v1.1, section 3).
+                'new_entries' => $news[$child->id]['entries'],
+                'new_answers' => $news[$child->id]['answers'],
             ])->values(),
         ]);
     }
@@ -297,6 +306,34 @@ class ParentPortalController extends Controller
         }
 
         return $guardian;
+    }
+
+    /**
+     * Per child: growth entries shared with (or changed for) this guardian
+     * since they last opened the child's portfolio, and answers to their
+     * requests about the child since they last opened their requests.
+     *
+     * @param  Collection<int, Student>  $children
+     * @return array<int, array{entries: int, answers: int}>
+     */
+    private function news(User $user, Guardian $guardian, Collection $children): array
+    {
+        $answersSince = $this->seen->lastSeen($user, SeenMarkers::REQUESTS);
+        // Growth entries are for current students only (StudentCircle).
+        $entries = $this->seen->newEntries($user, $children->where('is_active', true));
+        $answers = FamilyRequest::query()
+            ->where('guardian_id', $guardian->id)
+            ->whereIn('student_id', $children->pluck('id'))
+            ->where('status', FamilyRequestStatus::Resolved)
+            ->when($answersSince, fn ($q) => $q->where('resolved_at', '>', $answersSince))
+            ->selectRaw('student_id, count(*) as n')
+            ->groupBy('student_id')
+            ->pluck('n', 'student_id');
+
+        return $children->mapWithKeys(fn (Student $child) => [$child->id => [
+            'entries' => $entries[$child->id] ?? 0,
+            'answers' => (int) ($answers[$child->id] ?? 0),
+        ]])->all();
     }
 
     /** A child linked to the signed-in guardian, or 404. */

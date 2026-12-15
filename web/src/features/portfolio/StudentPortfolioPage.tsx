@@ -9,6 +9,8 @@ import type { CircleMember, PortfolioEntry, StudentPortfolio } from '../../types
 import type { SharingRule } from '../../types/portfolioPolicy'
 import { EntryForm } from './EntryForm'
 import { EarlierVersions } from './EarlierVersions'
+import { NewBadge } from '../../components/NewBadge'
+import { useMarkSeen } from '../../hooks/useMarkSeen'
 import { ShareForm } from './ShareForm'
 
 interface StudentPortfolioPageProps {
@@ -27,6 +29,7 @@ export function StudentPortfolioPage({ backTo, backLabel }: StudentPortfolioPage
   const { t } = useI18n()
   const { studentId = '' } = useParams()
   const portfolio = useResource<StudentPortfolio>(`/portfolio/students/${studentId}`)
+  useMarkSeen(studentId ? { topic: 'portfolio', student: studentId } : null, portfolio.data?.seen_as_of)
   const [creating, setCreating] = useState(false)
   const data = portfolio.data
 
@@ -144,7 +147,15 @@ function EntryCard({ entry, circle, sharing, studentId, studentName, reload }: E
             {formatDate(`${entry.occurred_on}T00:00:00`)} · {t(`portfolio.kind.${entry.kind}`)} ·{' '}
             {t(`portfolio.context.${entry.context}`)}
           </p>
-          <h2 className="mt-1 text-lg font-semibold text-neutral-900">{entry.title}</h2>
+          <h2 className="mt-1 text-lg font-semibold text-neutral-900">
+            {entry.title}
+            {entry.is_new && (
+              <>
+                {' '}
+                <NewBadge label={t('whatsNew.new')} />
+              </>
+            )}
+          </h2>
           <p className="text-sm text-neutral-600">
             {entry.is_mine
               ? t('portfolio.byYou')

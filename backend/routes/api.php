@@ -30,6 +30,7 @@ use App\Http\Controllers\Api\V1\SchoolClassController;
 use App\Http\Controllers\Api\V1\SchoolSettingsController;
 use App\Http\Controllers\Api\V1\SchoolTimezoneController;
 use App\Http\Controllers\Api\V1\SectionController;
+use App\Http\Controllers\Api\V1\SeenController;
 use App\Http\Controllers\Api\V1\StudentController;
 use App\Http\Controllers\Api\V1\StudentGuardianController;
 use App\Http\Controllers\Api\V1\SubAdminController;
@@ -203,6 +204,9 @@ Route::prefix('v1')->group(function () {
         // Growth portfolio: teachers and guardians in a student's portfolio
         // circle (PortfolioService). Drafts are private to their author;
         // administrators have no portfolio access, by design.
+        // "New" badges: the reader has looked at a list (SeenMarkers).
+        Route::post('seen', SeenController::class)->middleware('role:teacher,guardian');
+
         Route::middleware('role:teacher,guardian')->prefix('portfolio')->group(function () {
             Route::get('students', [PortfolioController::class, 'students']);
             Route::get('students/{student}', [PortfolioController::class, 'show']);

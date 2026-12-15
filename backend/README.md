@@ -153,7 +153,7 @@ Four roles ([planning report v1.1](../docs/PANELS_AND_PERMISSIONS_PLAN.md), sect
 | POST | `/api/v1/monthly-reports/{uuid}/return`, `.../publish` | Administrator |
 | GET | `/api/v1/monthly-reports/{uuid}/pdf?revision=&lang=` | Teacher who may see the report, or administrator who may see it and has `reports.export` (published versions only) |
 | POST | `/api/v1/monthly-reports/{uuid}/reopen` | Administrator with `reports.review` (`{ reason }`; a published report, for correction) |
-| GET | `/api/v1/my/children` | Guardian (own verified children; each with its agreed next steps and the number of proposed support goals waiting for this guardian's answer) |
+| GET | `/api/v1/my/children` | Guardian (own verified children; each with its agreed next steps, the number of proposed support goals waiting for this guardian's answer, and what is new: `new_entries` (growth entries shared with or changed for them since they last opened the child's portfolio; 0 for a child no longer enrolled) and `new_answers` (answers to their requests about the child since they last opened their requests)) |
 | GET, POST | `/api/v1/my/link-requests` | Guardian (`{ student_number, student_name, date_of_birth?, relationship, note? }`; 10 per minute) |
 | POST | `/api/v1/my/link-requests/{uuid}/withdraw` | Guardian (own pending request) |
 | GET | `/api/v1/my/children/{uuid}/reports` | Guardian (published reports only) |
@@ -162,15 +162,16 @@ Four roles ([planning report v1.1](../docs/PANELS_AND_PERMISSIONS_PLAN.md), sect
 | POST | `/api/v1/my/children/{uuid}/reports/{report-uuid}/receipt` | Guardian (`{ revision }`: confirm receiving the latest version) |
 | GET | `/api/v1/my/children/{uuid}/attendance?month=YYYY-MM` | Guardian (day-by-day status, no teacher remarks) |
 | GET | `/api/v1/my/children/{uuid}/profile` | Guardian ([ChildProfileController](app/Http/Controllers/Api/V1/ChildProfileController.php): name, student number, date of birth, enrolled or not, current class and every earlier one; this guardian's own link (relationship, date verified, end date); teachers this year by name and subjects; this guardian's open profile corrections) |
-| GET | `/api/v1/my/requests` | Guardian (own requests, for children linked now) |
+| GET | `/api/v1/my/requests` | Guardian (own requests, for children linked now; `is_new` on answers since they last looked, and `seen_as_of`) |
 | POST | `/api/v1/my/children/{uuid}/requests` | Guardian (`{ type, topic, details, related_on? }`; 10 per minute) |
 | POST | `/api/v1/my/requests/{uuid}/withdraw` | Guardian (own open request) |
 | GET | `/api/v1/family-requests?status=`, `/api/v1/family-requests/{uuid}` | Administrator with `requests.manage` |
 | POST | `/api/v1/family-requests/{uuid}/take` | Administrator with `requests.manage` (`{ take_over? }`) |
 | POST | `/api/v1/family-requests/{uuid}/resolve` | The request's owner (`{ outcome, response }`) |
 | POST | `/api/v1/family-requests/{uuid}/assign` | Administrator with `requests.manage` (`{ teacher }`: a teacher who teaches the student now, else `422` `family_request_teacher_not_allowed`; the detail view lists them as `teachers`) |
-| GET | `/api/v1/portfolio/students` | Teacher or guardian (students they may write about) |
-| GET | `/api/v1/portfolio/students/{uuid}` | Teacher or guardian in the student's circle (entries they may read, and who an entry can be shared with) |
+| GET | `/api/v1/portfolio/students` | Teacher or guardian (students they may write about, each with `new_entries`: entries shared with them since they last opened that portfolio) |
+| GET | `/api/v1/portfolio/students/{uuid}` | Teacher or guardian in the student's circle (entries they may read, and who an entry can be shared with; `is_new` on entries shared or changed since they last looked, never on their own, and `seen_as_of`) |
+| POST | `/api/v1/seen` | Teacher or guardian (`{ topic: requests\|portfolio, student?, as_of }`: they have looked at the list as it was at `as_of`, its `seen_as_of`, so what arrived meanwhile stays new. The marker never moves back or past now ([SeenMarkers](app/Services/SeenMarkers.php)). `requests` is for guardians only (`403`); `portfolio` needs the student's circle (`404`)) |
 | POST | `/api/v1/portfolio/students/{uuid}/entries` | Teacher or guardian in the student's circle (a new private draft) |
 | PATCH, DELETE | `/api/v1/portfolio/entries/{uuid}` | The author (`reason` needed once shared; only never-shared drafts can be deleted) |
 | POST | `/api/v1/portfolio/entries/{uuid}/share` | The author (`{ audience: [user uuids], student_agreed: true }`) |

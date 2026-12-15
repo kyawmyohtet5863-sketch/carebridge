@@ -42,6 +42,7 @@ const draft: PortfolioEntry = {
 const portfolio = (entries: PortfolioEntry[], sharing: SharingRule = { guardians: true, teachers: true, preselect: 'none' }): StudentPortfolio => ({
   student,
   sharing,
+  seen_as_of: '2026-12-10T09:00:00+00:00',
   circle: [
     { id: 'g-1', name: 'Demo Guardian One', role: 'guardian', detail: 'mother' },
     { id: 't-2', name: 'Demo English Teacher', role: 'teacher', detail: 'English' },
@@ -58,7 +59,10 @@ const bodyOf = (fetchMock: ReturnType<typeof mockApi>, key: string) => {
 
 describe('growth portfolio', () => {
   it('lists a teacher’s students by section', async () => {
-    const students: PortfolioStudent[] = [{ ...student, section: section7A }]
+    const students: PortfolioStudent[] = [
+      { ...student, section: section7A, new_entries: 2 },
+      { ...student, id: 's-2', name: 'Demo Student Two', section: section7A, new_entries: 0 },
+    ]
     mockApi({ ...signInAs(teacher), 'GET /portfolio/students': () => json(200, { data: students }) })
     renderAt('/teacher/portfolio')
 
@@ -71,6 +75,10 @@ describe('growth portfolio', () => {
       'href',
       '/teacher/support/s-1',
     )
+    // Entries shared with the teacher since they last opened the portfolio.
+    const [one, two] = screen.getAllByRole('listitem')
+    expect(within(one).getByText('2 new entries')).toBeInTheDocument()
+    expect(within(two).queryByText(/new entr/)).not.toBeInTheDocument()
   })
 
   it('saves a new entry as a private draft', async () => {

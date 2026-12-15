@@ -9,6 +9,7 @@ use App\Http\Resources\MyFamilyRequestResource;
 use App\Models\Guardian;
 use App\Services\AttendanceService;
 use App\Services\FamilyRequestService;
+use App\Services\SeenMarkers;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -23,17 +24,23 @@ class MyFamilyRequestController extends Controller
     public function __construct(
         private readonly FamilyRequestService $requests,
         private readonly AttendanceService $attendance, // the school's "today"
+        private readonly SeenMarkers $seen,
     ) {}
 
     /** GET /my/requests: newest first. */
     public function index(Request $request): AnonymousResourceCollection
     {
-        return MyFamilyRequestResource::collection(
-            $this->requests->ownedBy($this->guardian($request))
-                ->with('student', 'owner')
-                ->orderByDesc('id')
-                ->paginate(25),
-        );
+        $asOf = now();
+        $lastSeen = $this->seen->lastSeen($request->user(), SeenMarkers::REQUESTS);
+        $page = $this->requests->ownedBy($this->guardian($request))
+            ->with('student', 'owner')
+            ->orderByDesc('id')
+            ->paginate(25);
+        // Answered since the guardian last looked.
+        $page->getCollection()->each(fn ($r) => $r->setAttribute('is_new', SeenMarkers::isNew($r->resolved_at, $lastSeen)));
+
+        return MyFamilyRequestResource::collection($page)
+            ->additional(['seen_as_of' => $asOf->toIso8601String()]);
     }
 
     /** POST /my/children/{student}/requests { type, topic, details, related_on? } */
