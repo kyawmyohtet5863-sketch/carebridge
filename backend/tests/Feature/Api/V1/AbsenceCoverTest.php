@@ -446,7 +446,7 @@ class AbsenceCoverTest extends TestCase
     public function test_families_see_cover_and_cancelled_lessons_but_never_an_absence(): void
     {
         $guardian = $this->user('guardian.one');
-        $child = $guardian->guardian->students()->firstOrFail();
+        $child = $guardian->guardian->students()->where('student_number', 'S-0001')->firstOrFail();
         $this->assertSame($this->section7A->id, $child->currentEnrollment->section_id);
         $week = fn (string $query = '') => $this->actingAs($guardian)->getJson("/api/v1/my/children/{$child->public_id}/timetable{$query}");
 
@@ -484,7 +484,7 @@ class AbsenceCoverTest extends TestCase
     public function test_a_family_sees_only_their_own_childs_timetable(): void
     {
         $guardian = $this->user('guardian.one');
-        $own = $guardian->guardian->students()->firstOrFail();
+        $own = $guardian->guardian->students()->where('student_number', 'S-0001')->firstOrFail();
         $other = Student::whereDoesntHave('guardians', fn ($q) => $q->whereKey($guardian->guardian->id))->firstOrFail();
 
         $this->actingAs($guardian)->getJson("/api/v1/my/children/{$other->public_id}/timetable")->assertNotFound();
