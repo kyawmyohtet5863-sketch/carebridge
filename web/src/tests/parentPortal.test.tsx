@@ -1,0 +1,160 @@
+import { fireEvent, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it, vi } from 'vitest'
+import type { AcademicYear, Section } from '../types/academic'
+import type { Child, ChildAttendance, ChildReports, PublishedReport } from '../types/parent'
+import type { User } from '../types/user'
+import { json, mockApi, renderAt, signInAs } from './helpers'
+
+const guardian: User = { id: 'g-1', name: 'Demo Guardian One', email: 'g@example.test', role: 'guardian' }
+const year: AcademicYear = { id: 1, name: '2026-2027', starts_on: '2026-06-01', ends_on: '2027-03-31', is_current: true }
+const section7A: Section = { id: 1, name: 'A', class: { id: 7, name: 'Grade 7', grade_level: 7 }, academic_year: year }
+
+const one: Child = {
+  id: 's-1',
+  student_number: 'S-0001',
+  name: 'Demo Student One',
+  relationship: 'mother',
+  is_active: true,
+  section: section7A,
+  published_reports_count: 1,
+}
+const summary = { id: 's-1', student_number: 'S-0001', name: 'Demo Student One' }
+
+const published: PublishedReport = {
+  id: 'r-1',
+  revision: 1,
+  published_at: '2026-12-02T09:00:00+00:00',
+  published_by: 'Demo Administrator',
+  student: summary,
+  section: { class: 'Grade 7', name: 'A', academic_year: '2026-2027' },
+  exam_period: { name: 'November 2026', starts_on: '2026-11-01', ends_on: '2026-11-30' },
+  subjects: [
+    { code: 'ENG', name: 'English', mark: 74, max_mark: 100, comment: null },
+    { code: 'MATH', name: 'Mathematics', mark: 88, max_mark: 100, comment: 'Strong algebra work.' },
+  ],
+  general_comment: 'A settled month.',
+  attendance: { present: 18, absent: 1, late: 2, leave: 0 },
+  revisions: [{ revision: 1, published_at: '2026-12-02T09:00:00+00:00' }],
+}
+
+const november: ChildAttendance = {
+  student: summary,
+  month: '2026-11',
+  totals: { present: 1, absent: 1, late: 0, leave: 0 },
+  days: [
+    { date: '2026-11-02', status: 'present' },
+    { date: '2026-11-03', status: 'absent' },
+  ],
+}
+
+function parentApi(extra: Parameters<typeof mockApi>[0] = {}) {
+  return mockApi({
+    ...signInAs(guardian),
+    'GET /my/children': () =>
+      json(200, { data: [one, { ...one, id: 's-3', name: 'Demo Student Three', published_reports_count: 0 }] }),
+    ...extra,
+  })
+}
+
+describe('parent portal', () => {
+  it('lists the guardian’s children with links to reports and attendance', async () => {
+    parentApi()
+    renderAt('/parent')
+
+    expect(await screen.findByRole('heading', { name: 'Demo Student One' })).toBeInTheDocument()
+    expect(screen.getByText('1 published report')).toBeInTheDocument()
+    expect(screen.getByText('No published reports yet.')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Reports for Demo Student One' })).toHaveAttribute(
+      'href',
+      '/parent/children/s-1/reports',
+    )
+    expect(screen.getByRole('link', { name: 'Attendance for Demo Student Three' })).toHaveAttribute(
+      'href',
+      '/parent/children/s-3/attendance',
+    )
+  })
+
+  it('explains when no children are linked', async () => {
+    parentApi({ 'GET /my/children': () => json(200, { data: [] }) })
+    renderAt('/parent')
+
+    expect(await screen.findByText(/No children are linked to your account yet/)).toBeInTheDocument()
+  })
+
+  it('lists published reports and opens one', async () => {
+    const reports: ChildReports = {
+      student: summary,
+      reports: [
+        {
+          id: 'r-1',
+          exam_period: published.exam_period,
+          revision: 1,
+          published_at: published.published_at,
+        },
+      ],
+    }
+    parentApi({
+      'GET /my/children/s-1/reports': () => json(200, { data: reports }),
+      'GET /my/children/s-1/reports/r-1': () => json(200, { data: published }),
+    })
+    renderAt('/parent/children/s-1/reports')
+    const user = userEvent.setup()
+
+    await user.click(await screen.findByRole('link', { name: 'View November 2026 report' }))
+
+    expect(await screen.findByRole('heading', { name: 'Demo Student One' })).toBeInTheDocument()
+    const maths = screen.getByRole('row', { name: /Mathematics/ })
+    expect(within(maths).getByText('88 / 100')).toBeInTheDocument()
+    expect(within(maths).getByText('Strong algebra work.')).toBeInTheDocument()
+    expect(screen.getByText('A settled month.')).toBeInTheDocument()
+    expect(screen.getByText(/Published by Demo Administrator/)).toBeInTheDocument()
+  })
+
+  it('prints the report', async () => {
+    const print = vi.spyOn(window, 'print').mockImplementation(() => {})
+    parentApi({ 'GET /my/children/s-1/reports/r-1': () => json(200, { data: published }) })
+    renderAt('/parent/children/s-1/reports/r-1')
+    const user = userEvent.setup()
+
+    await user.click(await screen.findByRole('button', { name: 'Print' }))
+    expect(print).toHaveBeenCalled()
+  })
+
+  it('says so when nothing is published yet', async () => {
+    parentApi({ 'GET /my/children/s-1/reports': () => json(200, { data: { student: summary, reports: [] } }) })
+    renderAt('/parent/children/s-1/reports')
+
+    expect(await screen.findByText(/No reports have been published yet/)).toBeInTheDocument()
+  })
+
+  it('does not reveal a child who is not linked', async () => {
+    parentApi({ 'GET /my/children/s-9/reports': () => json(404, { message: 'Student not found.' }) })
+    renderAt('/parent/children/s-9/reports')
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('This child is not linked to your account.')
+  })
+
+  it('shows a month of attendance and switches month', async () => {
+    let resolveOctober: (r: Response) => void = () => {}
+    parentApi({
+      'GET /my/children/s-1/attendance': () => json(200, { data: november }),
+      'GET /my/children/s-1/attendance?month=2026-10': () =>
+        new Promise<Response>((resolve) => {
+          resolveOctober = resolve
+        }),
+    })
+    renderAt('/parent/children/s-1/attendance')
+
+    expect(await screen.findByText('Absent', { selector: 'li span' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Month')).toHaveValue('2026-11')
+
+    fireEvent.change(screen.getByLabelText('Month'), { target: { value: '2026-10' } })
+    // November must not be shown under October while October loads.
+    expect(await screen.findByRole('status')).toHaveTextContent('Loading')
+    expect(screen.queryByText('Absent', { selector: 'li span' })).not.toBeInTheDocument()
+
+    resolveOctober(json(200, { data: { ...november, month: '2026-10', totals: { present: 0, absent: 0, late: 0, leave: 0 }, days: [] } }))
+    expect(await screen.findByText('No attendance has been recorded for this month.')).toBeInTheDocument()
+  })
+})

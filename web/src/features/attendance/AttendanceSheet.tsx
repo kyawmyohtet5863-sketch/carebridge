@@ -1,0 +1,57 @@
+import { useState } from 'react'
+import { ErrorBanner } from '../../components/Form'
+import { useResource } from '../../hooks/useResource'
+import type { AttendanceRegister } from '../../types/attendance'
+import { RegisterForm } from './RegisterForm'
+
+interface AttendanceSheetProps {
+  sectionId: number
+}
+
+/**
+ * Date picker plus the register for one section. Opens on "today" as the
+ * server defines it (the school's timezone).
+ */
+export function AttendanceSheet({ sectionId }: AttendanceSheetProps) {
+  const [date, setDate] = useState<string | null>(null)
+  const path = `/attendance?section_id=${sectionId}${date ? `&date=${date}` : ''}`
+  const register = useResource<AttendanceRegister>(path)
+  // After a date change the previous day's register is still in memory until
+  // the new one arrives. Never show it under the new date, or edits could be
+  // saved to the wrong day.
+  const waitingForDate = date !== null && register.data !== null && register.data.date !== date
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-end gap-4">
+        <div>
+          <label htmlFor="attendance-date" className="text-sm font-medium text-slate-700">
+            Date
+          </label>
+          <input
+            id="attendance-date"
+            type="date"
+            value={date ?? register.data?.date ?? ''}
+            onChange={(e) => e.target.value && setDate(e.target.value)}
+            className="mt-1 block rounded-md border border-slate-300 bg-white px-3 py-2 focus:border-teal-600 focus:outline-none"
+          />
+        </div>
+      </div>
+
+      {(register.loading && !register.data) || (waitingForDate && !register.error) ? (
+        <p role="status" className="text-slate-600">
+          Loading…
+        </p>
+      ) : register.error && (!register.data || waitingForDate) ? (
+        <ErrorBanner message={register.error} />
+      ) : register.data ? (
+        // Re-create the form for each section and date so unsaved choices never carry over.
+        <RegisterForm
+          key={`${sectionId}-${register.data.date}`}
+          register={register.data}
+          onSaved={register.reload}
+        />
+      ) : null}
+    </div>
+  )
+}

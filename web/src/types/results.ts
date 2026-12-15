@@ -1,0 +1,96 @@
+import type { AcademicYear, Section, Subject } from './academic'
+
+export interface ExamPeriod {
+  id: number
+  name: string
+  starts_on: string
+  ends_on: string
+  max_mark: number
+  academic_year?: AcademicYear
+}
+
+export type ReportStatus = 'draft' | 'submitted' | 'returned' | 'published' | 'archived'
+
+export const reportStatusLabels: Record<ReportStatus, string> = {
+  draft: 'Draft',
+  submitted: 'Awaiting approval',
+  returned: 'Returned for correction',
+  published: 'Published',
+  archived: 'Archived',
+}
+
+export interface MarkSheetStudent {
+  id: string
+  student_number: string
+  name: string
+  mark: number | null
+  comment: string | null
+  entered_by: string | null
+  /** Null until something has been saved for this student in this exam period. */
+  report_status: ReportStatus | null
+  /** False once the student's report is submitted or published. */
+  editable: boolean
+}
+
+/** GET /results: one subject's marks for one section and exam period. */
+export interface MarkSheet {
+  section: Section
+  subject: Subject
+  exam_period: ExamPeriod
+  students: MarkSheetStudent[]
+}
+
+/** GET /monthly-reports: progress for every student in a section. */
+export interface ReportList {
+  section: Section
+  exam_period: ExamPeriod
+  subjects_required: number
+  students: {
+    id: string
+    student_number: string
+    name: string
+    marks_entered: number
+    report: { id: string; status: ReportStatus; revision: number } | null
+  }[]
+}
+
+export interface ReportSubjectRow {
+  subject: Subject
+  mark: number | null
+  max_mark: number
+  entered_by: string | null
+  comment: string | null
+  comment_by: string | null
+}
+
+export interface AttendanceCounts {
+  present: number
+  absent: number
+  late: number
+  leave: number
+}
+
+/** GET /monthly-reports/{id} */
+export interface ReportDetail {
+  id: string
+  status: ReportStatus
+  revision: number
+  student: { id: string; student_number: string; name: string }
+  section: Section
+  exam_period: ExamPeriod
+  subjects: ReportSubjectRow[]
+  general_comment: string | null
+  general_comment_by: string | null
+  attendance: AttendanceCounts
+  missing_subjects: string[]
+  submitted_by: string | null
+  submitted_at: string | null
+  returned_by: string | null
+  returned_at: string | null
+  return_reason: string | null
+  published_by: string | null
+  published_at: string | null
+  publications: { revision: number; published_at: string; published_by: string }[]
+  /** What the signed-in user may do now. The server checks again on every action. */
+  can: { edit: boolean; submit: boolean; return: boolean; publish: boolean }
+}

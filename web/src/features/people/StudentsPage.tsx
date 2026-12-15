@@ -1,0 +1,121 @@
+import { type FormEvent, useState } from 'react'
+import { Link } from 'react-router'
+import { DataTable } from '../../components/DataTable'
+import { ErrorBanner, PrimaryButton, SelectField, TextField } from '../../components/Form'
+import { Pagination } from '../../components/Pagination'
+import { SearchInput } from '../../components/SearchInput'
+import { StatusBadge } from '../../components/StatusBadge'
+import { useApiAction } from '../../hooks/useApiAction'
+import { useCollection } from '../../hooks/useCollection'
+import type { Section } from '../../types/academic'
+import type { Student } from '../../types/people'
+import { sectionLabel } from '../academic-structure/sectionLabel'
+
+const emptyForm = { student_number: '', name: '', date_of_birth: '', section_id: '' }
+
+export function StudentsPage() {
+  const [query, setQuery] = useState('')
+  const [page, setPage] = useState(1)
+  const params = new URLSearchParams({ page: String(page) })
+  if (query) params.set('q', query)
+
+  const students = useCollection<Student>(`/students?${params}`)
+  const sections = useCollection<Section>('/sections')
+  const save = useApiAction()
+  const [form, setForm] = useState(emptyForm)
+
+  async function handleSubmit(event: FormEvent) {
+    event.preventDefault()
+    const body = {
+      student_number: form.student_number,
+      name: form.name,
+      date_of_birth: form.date_of_birth || null,
+      section_id: form.section_id ? Number(form.section_id) : null,
+    }
+    if (await save.run('POST', '/students', body)) {
+      setForm({ ...emptyForm, section_id: form.section_id })
+      await students.reload()
+    }
+  }
+
+  return (
+    <section className="space-y-6">
+      <h1 className="text-2xl font-semibold text-slate-900">Students</h1>
+
+      <form onSubmit={handleSubmit} className="grid gap-4 rounded-lg border border-slate-200 bg-white p-4 sm:grid-cols-5">
+        <TextField
+          label="Student number"
+          placeholder="S-0100"
+          required
+          value={form.student_number}
+          onChange={(e) => setForm({ ...form, student_number: e.target.value })}
+          errors={save.fieldErrors.student_number}
+        />
+        <TextField
+          label="Name"
+          required
+          value={form.name}
+          onChange={(e) => setForm({ ...form, name: e.target.value })}
+          errors={save.fieldErrors.name}
+        />
+        <TextField
+          label="Date of birth"
+          type="date"
+          value={form.date_of_birth}
+          onChange={(e) => setForm({ ...form, date_of_birth: e.target.value })}
+          errors={save.fieldErrors.date_of_birth}
+        />
+        <SelectField
+          label="Section"
+          value={form.section_id}
+          onChange={(e) => setForm({ ...form, section_id: e.target.value })}
+          errors={save.fieldErrors.section_id}
+        >
+          <option value="">Not enrolled</option>
+          {sections.items.map((s) => (
+            <option key={s.id} value={s.id}>
+              {sectionLabel(s)}
+            </option>
+          ))}
+        </SelectField>
+        <div className="flex items-end">
+          <PrimaryButton type="submit" disabled={save.submitting}>
+            Add student
+          </PrimaryButton>
+        </div>
+        <div className="sm:col-span-5">
+          <ErrorBanner message={save.error} />
+        </div>
+      </form>
+
+      <SearchInput
+        label="Search by name or number"
+        onSearch={(term) => {
+          setQuery(term)
+          setPage(1)
+        }}
+      />
+      <ErrorBanner message={students.error} />
+      <DataTable
+        rows={students.items}
+        loading={students.loading}
+        rowKey={(s) => s.id}
+        emptyMessage={query ? 'No students match your search.' : 'No students yet.'}
+        columns={[
+          { header: 'Number', cell: (s) => <span className="font-mono">{s.student_number}</span> },
+          {
+            header: 'Name',
+            cell: (s) => (
+              <Link to={`/admin/students/${s.id}`} className="font-medium text-teal-800 hover:underline">
+                {s.name}
+              </Link>
+            ),
+          },
+          { header: 'Section', cell: (s) => (s.section ? sectionLabel(s.section) : '—') },
+          { header: 'Status', cell: (s) => <StatusBadge active={s.is_active} /> },
+        ]}
+      />
+      <Pagination meta={students.meta} onPageChange={setPage} />
+    </section>
+  )
+}
