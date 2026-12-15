@@ -122,6 +122,10 @@ Route::prefix('v1')->group(function () {
             Route::post('family-requests/{family_request}/take', [FamilyRequestController::class, 'take']);
             Route::post('family-requests/{family_request}/resolve', [FamilyRequestController::class, 'resolve']);
 
+            // Governance events: everything for the Main Admin, a part with audit.read
+            // (see the controller for what is left out, and why).
+            Route::get('audit-log', AuditLogController::class);
+
             // Support oversight, read only (support.manage, per section of the student)
             Route::get('support-goals', [SupportOversightController::class, 'index']);
             Route::get('support-goals/{goal}', [SupportOversightController::class, 'show']);
@@ -134,9 +138,6 @@ Route::prefix('v1')->group(function () {
 
         // Main Admin only: accounts and who may do what.
         Route::middleware('role:main_admin')->group(function () {
-            // Governance events (see the controller for what is left out, and why).
-            Route::get('audit-log', AuditLogController::class);
-
             // Which day "today" is, and how moments are shown.
             Route::get('school/timezone', [SchoolTimezoneController::class, 'show']);
             Route::put('school/timezone', [SchoolTimezoneController::class, 'update']);

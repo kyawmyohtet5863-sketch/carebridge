@@ -28,6 +28,7 @@ export const adminUser: User = {
     'reports.export': 'school',
     'requests.manage': 'school',
     'support.manage': 'school',
+    'audit.read': 'school',
     'settings.language': 'school',
     'branding.edit': 'school',
     'branding.publish': 'school',

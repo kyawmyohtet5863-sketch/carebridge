@@ -6,16 +6,22 @@ import { useCollection } from '../../hooks/useCollection'
 import { useI18n } from '../../i18n/I18nContext'
 import { codeLabel } from '../../i18n/labels'
 import type { AuditCategory, AuditEntry } from '../../types/audit'
+import { useAccess } from '../auth/useAccess'
 
-const categories: AuditCategory[] = ['accounts', 'families', 'school', 'reports']
+const everything: AuditCategory[] = ['accounts', 'families', 'school', 'reports']
+/** What a Sub-admin with audit.read may read; the API decides and checks. */
+const limited: AuditCategory[] = ['school', 'reports']
 
 /**
  * /admin/audit: who changed what, newest first (planning report v1.1, section 3:
- * "Settings and audit"). Main Admin only. Governance events only: the API leaves
- * out private portfolio drafts and records with their own history pages.
+ * "Settings and audit"). Everything for the Main Admin; school setup and reports
+ * for a Sub-admin with audit.read. Governance events only: the API leaves out
+ * private portfolio drafts and records with their own history pages.
  */
 export function AuditLogPage() {
   const { t, formatDateTime } = useI18n()
+  const { isMainAdmin } = useAccess()
+  const categories = isMainAdmin ? everything : limited
   const [category, setCategory] = useState('all')
   const [page, setPage] = useState(1)
   const entries = useCollection<AuditEntry>(`/audit-log?category=${category}&page=${page}`)
@@ -43,7 +49,7 @@ export function AuditLogPage() {
     <section className="space-y-6">
       <div>
         <h1 className="text-2xl font-semibold text-neutral-900">{t('audit.title')}</h1>
-        <p className="mt-1 max-w-3xl text-sm text-neutral-600">{t('audit.intro')}</p>
+        <p className="mt-1 max-w-3xl text-sm text-neutral-600">{t(isMainAdmin ? 'audit.intro' : 'audit.introLimited')}</p>
       </div>
 
       <div className="max-w-xs">

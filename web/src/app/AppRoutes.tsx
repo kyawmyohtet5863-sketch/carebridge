@@ -281,7 +281,7 @@ export function AppRoutes() {
           <Route
             path="audit"
             element={
-              <RequireAccess allow={(a) => a.isMainAdmin}>
+              <RequireAccess allow={(a) => a.isMainAdmin || a.can('audit.read')}>
                 <AuditLogPage />
               </RequireAccess>
             }

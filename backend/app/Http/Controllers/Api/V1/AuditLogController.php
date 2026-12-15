@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\Capability;
+use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Models\AcademicYear;
 use App\Models\AccessGrant;
@@ -20,6 +22,7 @@ use App\Models\Subject;
 use App\Models\Teacher;
 use App\Models\TeacherAssignment;
 use App\Models\User;
+use App\Services\AccessService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
@@ -29,8 +32,15 @@ use Illuminate\Validation\Rule;
 /**
  * GET /api/v1/audit-log?category=&page=
  *
- * Governance events for the Main Admin (planning report v1.1, sections 3 and 4:
- * "Settings and audit: inspect relevant changes"). Newest first, 25 a page.
+ * Governance events (planning report v1.1, sections 3 and 4: "Settings and
+ * audit: inspect relevant changes"). Newest first, 25 a page.
+ *
+ * The Main Admin reads every category. A Sub-admin with `audit.read` (a
+ * school-wide grant: "an explicit limited grant") reads school setup and
+ * reports only. Accounts and access stay with the Main Admin, who alone
+ * delegates; family links stay out because link requests carry the
+ * verification evidence, which is not shown broadly (section 6). Asking for
+ * a category one may not read is a 403.
  *
  * Only the kinds of event listed below. Everything else stays out on purpose:
  * portfolio entries are private to their author, with no administrator
@@ -54,13 +64,23 @@ class AuditLogController extends Controller
         ],
     ];
 
+    /** What a Sub-admin with `audit.read` may read. */
+    private const LIMITED = ['school', 'reports'];
+
+    public function __construct(private readonly AccessService $access) {}
+
     public function __invoke(Request $request): JsonResponse
     {
+        $readable = $this->readable($request->user());
         $request->validate([
             'category' => ['sometimes', Rule::in(['all', ...array_keys(self::CATEGORIES)])],
         ]);
         $category = $request->input('category', 'all');
-        $patterns = $category === 'all' ? array_merge(...array_values(self::CATEGORIES)) : self::CATEGORIES[$category];
+        if ($category !== 'all' && ! in_array($category, $readable, true)) {
+            abort(403, 'You do not have permission to read this part of the change history.');
+        }
+        $chosen = $category === 'all' ? $readable : [$category];
+        $patterns = array_merge(...array_map(fn (string $c) => self::CATEGORIES[$c], $chosen));
 
         $page = AuditLog::query()
             ->with('user')
@@ -98,8 +118,25 @@ class AuditLogController extends Controller
                 'last_page' => $page->lastPage(),
                 'per_page' => $page->perPage(),
                 'total' => $page->total(),
+                'categories' => $readable,
             ],
         ]);
+    }
+
+    /**
+     * Categories the user may read; 403 when none.
+     *
+     * @return list<string>
+     */
+    private function readable(User $user): array
+    {
+        if ($user->role === UserRole::MainAdmin && $user->is_active) {
+            return array_keys(self::CATEGORIES);
+        }
+        if ($this->access->can($user, Capability::AuditRead)) {
+            return self::LIMITED;
+        }
+        abort(403, 'You do not have permission to read the change history.');
     }
 
     /** @param list<string> $patterns */

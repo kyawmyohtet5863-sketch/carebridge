@@ -58,7 +58,7 @@ npm run dev            # http://localhost:5173
 | `/admin/settings/branding` | `branding.edit` or `branding.publish` | School name, logo and colours: edit the draft, preview, publish, go back to an earlier version |
 | `/admin/settings/timezone` | Main Admin | School time zone: the time there now, and what a change would do before saving it |
 | `/admin/settings/publishing` | Main Admin | Publishing rule: whether someone may publish a report they prepared themselves. Not by default; changed with a reason |
-| `/admin/audit` | Main Admin | Change history: who changed accounts and access, guardian links, the school setup and the report workflow, with the values before and after |
+| `/admin/audit` | Main Admin, or `audit.read` | Change history: who changed accounts and access, guardian links, the school setup and the report workflow, with the values before and after. With `audit.read`: the school setup and reports only |
 | `/admin/academic-years` | Administrator | List, add, and delete academic years |
 | `/admin/classes` | Administrator | List, add, and delete classes |
 | `/admin/sections` | Administrator | List, add, and delete sections |

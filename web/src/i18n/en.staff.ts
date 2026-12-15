@@ -73,6 +73,9 @@ export const enStaff = {
   'capability.support.manage.description':
     'Read support goals and their timelines, and see which follow-ups are overdue. Read only: teachers and families agree and run the goals.',
   'nav.support': 'Support goals',
+  'capability.audit.read': 'Read the change history',
+  'capability.audit.read.description':
+    'Who changed the school setup, students and reports, and when, across the whole school, with the values before and after. Accounts, access and family links stay with the Main Admin.',
   'oversight.intro':
     'Support goals of students in your sections, to coordinate and to notice follow-ups that have slipped. Read only: the student’s teachers and family agree and run each goal.',
   'oversight.show': 'Show',
@@ -188,6 +191,8 @@ export const enStaff = {
   'nav.audit': 'Change history',
   'audit.title': 'Change history',
   'audit.intro': 'Who changed accounts and access, guardian links, the school setup and the report workflow, newest first. Attendance, marks and comments have their own history on their pages. Portfolio drafts are private to their authors and never shown here.',
+  'audit.introLimited':
+    'Who changed the school setup, students and the report workflow, newest first. Accounts, access and family links are shown to the Main Admin only.',
   'audit.category': 'Show',
   'audit.category.all': 'All changes',
   'audit.category.accounts': 'Accounts and access',
