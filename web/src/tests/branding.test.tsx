@@ -17,7 +17,7 @@ const published: PublishedBranding = {
   logo: `/school/logo/${'a'.repeat(64)}`,
 }
 const school = (branding: unknown) => () => json(200, { data: { default_locale: 'en', locales: [], branding } })
-const pageColor = () => document.documentElement.style.getPropertyValue('--color-primary-700')
+const pageColor = () => document.documentElement.style.getPropertyValue('--brand-primary-700')
 
 const settings = (draft: Partial<BrandingSettings['draft']> = {}): BrandingSettings => ({
   draft: {
@@ -126,7 +126,7 @@ describe('branding settings', () => {
     for (const locale of ['en', 'my']) {
       const preview = screen.getByTestId(`preview-${locale}`)
       expect(within(preview).getByText('Demo Hill School')).toBeInTheDocument()
-      expect(preview.style.getPropertyValue('--color-primary-700')).toBe('#7a1f5c')
+      expect(preview.style.getPropertyValue('--brand-primary-700')).toBe('#7a1f5c')
     }
     expect(pageColor()).toBe('')
 

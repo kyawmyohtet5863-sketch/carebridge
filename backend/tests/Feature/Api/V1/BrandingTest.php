@@ -175,6 +175,7 @@ class BrandingTest extends TestCase
 
     public function test_every_shade_used_for_text_is_readable_when_the_picked_colour_passes(): void
     {
+        $dark = json_decode(file_get_contents(base_path('../design/tokens.json')), true)['dark'];
         $passed = 0;
         for ($r = 0; $r < 256; $r += 51) {
             for ($g = 0; $g < 256; $g += 51) {
@@ -192,6 +193,15 @@ class BrandingTest extends TestCase
                     }
                     // Input borders and focus rings (WCAG 1.4.11).
                     $this->assertGreaterThanOrEqual(3, BrandPalette::contrast($scale['600'], '#ffffff'), $color);
+
+                    // The same names in dark mode, where they show other shades.
+                    $shown = fn (string $shade) => $scale[$dark['shades'][$shade]];
+                    foreach (['700', '800', '900'] as $text) {
+                        foreach ([$dark['white'], $dark['neutral']['50'], $shown('50')] as $background) {
+                            $this->assertGreaterThanOrEqual(4.5, BrandPalette::contrast($shown($text), $background), "{$color} {$text} in dark mode");
+                        }
+                    }
+                    $this->assertGreaterThanOrEqual(3, BrandPalette::contrast($shown('600'), $dark['white']), "{$color} in dark mode");
                 }
             }
         }

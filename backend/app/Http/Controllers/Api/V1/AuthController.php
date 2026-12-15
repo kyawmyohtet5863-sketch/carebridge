@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Enums\Locale;
+use App\Enums\Theme;
 use App\Exceptions\CodedValidationException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\LoginRequest;
@@ -62,19 +63,20 @@ class AuthController extends Controller
     }
 
     /**
-     * PATCH /api/v1/me { locale: "en" | "my" | null }
-     * The account's own display language; null follows the school default.
-     * A personal preference: it never changes what the account may do.
+     * PATCH /api/v1/me { locale?: "en" | "my" | null, theme?: "light" | "dark" | null }
+     * The account's own display language (null follows the school default) and
+     * light or dark choice (null follows the device). What is not sent stays.
+     * Personal preferences: they never change what the account may do.
      */
     public function updateMe(Request $request): UserResource
     {
         $data = $request->validate([
-            'locale' => ['present', 'nullable', Rule::in(Locale::values())],
+            'locale' => ['sometimes', 'nullable', Rule::in(Locale::values())],
+            'theme' => ['sometimes', 'nullable', Rule::in(array_column(Theme::cases(), 'value'))],
         ]);
 
         $user = $request->user();
-        $user->locale = $data['locale'];
-        $user->save();
+        $user->forceFill($data)->save();
 
         return new UserResource($user);
     }

@@ -7,6 +7,7 @@ import { useI18n } from '../../i18n/I18nContext'
 import type { User } from '../../types/user'
 import { useAuth } from '../auth/AuthContext'
 import { homePathFor } from '../auth/roles'
+import { ThemeSettings } from './ThemeSettings'
 
 interface Session {
   id: number
@@ -19,7 +20,7 @@ interface Session {
 const secondaryButton =
   'rounded-md border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-700 hover:bg-neutral-100 disabled:opacity-60'
 
-/** /account: every role's own password and signed-in devices (planning report v1.1, section 6). */
+/** /account: every role's own light or dark choice, password and signed-in devices (planning report v1.1, section 6). */
 export function AccountPage() {
   const { user } = useAuth()
   const { t } = useI18n()
@@ -42,6 +43,8 @@ export function AccountPage() {
         <p className="text-neutral-600">{t(`role.${user.role}`)}</p>
         <p className="mt-2 text-sm text-neutral-600">{t('account.detailsHint')}</p>
       </div>
+
+      <ThemeSettings />
 
       <PasswordForm user={user} onChanged={sessions.reload} />
 

@@ -39,12 +39,15 @@ import { ExamPeriodsPage } from '../features/results/ExamPeriodsPage'
 import { ReportDetailPage } from '../features/results/ReportDetailPage'
 import { TeacherMarksPage } from '../features/results/TeacherMarksPage'
 import { TeacherReportsPage } from '../features/results/TeacherReportsPage'
+import { useTheme } from '../features/theme/useTheme'
 import { AdminLayout } from '../layouts/AdminLayout'
 import { MainLayout } from '../layouts/MainLayout'
 import { HomePage } from './HomePage'
 import { NotFoundPage } from './NotFoundPage'
 
 export function AppRoutes() {
+  useTheme()
+
   return (
     <Routes>
       <Route element={<MainLayout />}>

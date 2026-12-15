@@ -13,7 +13,13 @@ export function BrandMark({ name, logo }: { name: string; logo: string | null })
   return (
     <span className="flex min-w-0 items-center gap-2 text-lg font-semibold text-primary-800">
       {/* Decorative: the name is right next to it. */}
-      <img src={src} alt="" className="h-7 w-auto max-w-28 shrink-0 object-contain" onError={() => setFailed(logo)} />
+      <img
+        src={src}
+        alt=""
+        // A school's logo is made for white paper: in dark mode it keeps a white background.
+        className={`h-7 w-auto max-w-28 shrink-0 object-contain ${src === PLACEHOLDER ? '' : 'bg-(--logo-plate)'}`}
+        onError={() => setFailed(logo)}
+      />
       <SchoolName name={name} />
     </span>
   )

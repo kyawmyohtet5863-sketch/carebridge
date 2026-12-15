@@ -16,11 +16,14 @@ export function useBranding(): BrandingValue {
   return value
 }
 
-/** The CSS variables behind `bg-primary-700` and friends (styles/tokens.css), for a whole page or one element. */
+/**
+ * The school's colours for styles/tokens.css, which turns them into `bg-primary-700`
+ * and friends in light and dark. For <html>, or an element with its own `data-theme`.
+ */
 export function colorVariables(colors: BrandColors): CSSProperties & Record<`--${string}`, string> {
   return Object.fromEntries(
     Object.entries(colors).flatMap(([role, scale]) =>
-      Object.entries(scale).map(([shade, hex]) => [`--color-${role}-${shade}`, hex]),
+      Object.entries(scale).map(([shade, hex]) => [`--brand-${role}-${shade}`, hex]),
     ),
   )
 }

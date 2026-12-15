@@ -29,6 +29,8 @@ class UserResource extends JsonResource
             'locale' => $this->locale,
             // Shown when the account has not chosen (planning report v1.1, section 7).
             'school_locale' => SchoolSetting::current()->default_locale->value,
+            // The account's own light or dark choice, or null to follow the device.
+            'theme' => $this->theme,
             // Administrators only: capabilities and their scope, for menus.
             // The server still checks every request.
             'access' => $this->when(

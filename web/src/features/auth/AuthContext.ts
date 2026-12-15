@@ -9,6 +9,8 @@ export interface AuthContextValue {
   token: string | null
   signIn: (email: string, password: string) => Promise<User>
   signOut: () => Promise<void>
+  /** Show a preference the server has just saved, without asking for the user again. */
+  updateUser: (changes: Pick<User, 'theme'>) => void
 }
 
 export const AuthContext = createContext<AuthContextValue | null>(null)
