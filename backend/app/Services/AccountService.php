@@ -64,7 +64,7 @@ class AccountService
      */
     public function resetPassword(User $user, string $reason): string
     {
-        $password = implode('-', array_map(fn () => $this->readable(4), range(1, 3)));
+        $password = $this->temporaryPassword();
 
         DB::transaction(function () use ($user, $password, $reason) {
             $user->password = $password;
@@ -75,6 +75,12 @@ class AccountService
         });
 
         return $password;
+    }
+
+    /** For example "kqmt-7w3x-9phd". */
+    public function temporaryPassword(): string
+    {
+        return implode('-', array_map(fn () => $this->readable(4), range(1, 3)));
     }
 
     private function readable(int $length): string
