@@ -9,10 +9,12 @@ use App\Models\AttendanceRecord;
 use App\Models\Guardian;
 use App\Models\MonthlyReport;
 use App\Models\ReportPublication;
+use App\Models\SchoolClosure;
 use App\Models\Student;
 use App\Services\AttendanceService;
 use App\Services\ReportPdf;
 use App\Services\ReportReceipts;
+use App\Services\SchoolCalendar;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -230,6 +232,12 @@ class ParentPortalController extends Controller
                 'days' => $records->map(fn (AttendanceRecord $r) => [
                     'date' => $r->attendance_date->toDateString(),
                     'status' => $r->status->value,
+                ])->values(),
+                // Holidays and closures this month, so a day without a record is not a worry.
+                'closures' => app(SchoolCalendar::class)->closuresBetween($from, $to)->map(fn (SchoolClosure $c) => [
+                    'name' => $c->name,
+                    'starts_on' => $c->starts_on->toDateString(),
+                    'ends_on' => $c->ends_on->toDateString(),
                 ])->values(),
             ],
         ]);

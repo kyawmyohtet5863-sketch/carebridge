@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\Capability;
 use App\Enums\UserRole;
+use App\Exceptions\CodedValidationException;
 use App\Exceptions\RecordChangedException;
 use App\Models\AttendanceRecord;
 use App\Models\Section;
@@ -21,7 +22,8 @@ use Illuminate\Validation\ValidationException;
  *   hold `attendance.correct` (a Main Admin: every section), for any date in the year.
  * - Teachers may record attendance for sections where they have an active
  *   assignment (any subject), and only for recent dates.
- * - Dates must be inside the section's academic year and not in the future.
+ * - Dates must be inside the section's academic year, not in the future, and
+ *   school days (SchoolCalendar).
  * - Students must be enrolled in the section.
  * - Saves are checked against the version each row was loaded with, and
  *   corrections of earlier-day values need a reason (RecordChanges).
@@ -32,6 +34,7 @@ class AttendanceService
         private readonly AuditLogger $audit,
         private readonly AccessService $access,
         private readonly RecordChanges $changes,
+        private readonly SchoolCalendar $calendar,
     ) {}
 
     /** "Today" in the school's timezone, not the server's. */
@@ -52,7 +55,17 @@ class AttendanceService
     /** Whether this user may still change attendance for this date. */
     public function isEditable(User $user, Section $section, CarbonImmutable $date): bool
     {
-        return $this->dateProblem($user, $section, $date) === null;
+        return $this->dateProblem($user, $section, $date) === null && $this->calendar->dayOff($date) === null;
+    }
+
+    /**
+     * Why there is no school on this date, or null (SchoolCalendar).
+     *
+     * @return array{type: 'weekly'|'closure', name: ?string}|null
+     */
+    public function dayOff(CarbonImmutable $date): ?array
+    {
+        return $this->calendar->dayOff($date);
     }
 
     /** Throws a validation error (field `date`) when the date may not be recorded. */
@@ -60,6 +73,12 @@ class AttendanceService
     {
         if ($problem = $this->dateProblem($user, $section, $date)) {
             throw ValidationException::withMessages(['date' => [$problem]]);
+        }
+        // Never recorded on a day off, so a holiday cannot look like an absence.
+        if ($off = $this->calendar->dayOff($date)) {
+            throw CodedValidationException::withCodes(['date' => ['not_a_school_day', $off['name']
+                ? "There is no school on this day ({$off['name']})."
+                : 'There is no school on this day of the week.']]);
         }
     }
 

@@ -50,6 +50,7 @@ const groups: { heading: MessageKey | null; links: NavItem[] }[] = [
       { to: '/admin/sections', label: 'nav.sections', show: settings },
       { to: '/admin/subjects', label: 'nav.subjects', show: settings },
       { to: '/admin/exam-periods', label: 'nav.examPeriods', show: settings },
+      { to: '/admin/settings/calendar', label: 'nav.calendar', show: settings },
     ],
   },
   {

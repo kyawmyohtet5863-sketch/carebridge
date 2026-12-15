@@ -11,7 +11,7 @@ class SchoolSetting extends Model
 {
     protected function casts(): array
     {
-        return ['default_locale' => Locale::class];
+        return ['default_locale' => Locale::class, 'weekly_days_off' => 'array'];
     }
 
     public static function current(): self

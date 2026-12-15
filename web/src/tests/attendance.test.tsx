@@ -36,6 +36,7 @@ const blank = (id: string, name: string): RegisterStudent => ({
 const register = (overrides: Partial<AttendanceRegister> = {}): AttendanceRegister => ({
   section: section7A,
   date: '2026-11-10',
+  day_off: null,
   editable: true,
   students: [blank('s-1', 'Demo Student One'), blank('s-2', 'Demo Student Two')],
   ...overrides,
@@ -72,6 +73,20 @@ describe('teacher attendance', () => {
     expect(await screen.findByLabelText('Date')).toHaveValue('2026-11-10')
     expect(screen.getByText('2 of 2 students not marked yet.')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Save attendance' })).toBeDisabled()
+  })
+
+  it('says why there is no attendance to take on a holiday', async () => {
+    teacherApi({
+      'GET /attendance?section_id=1': () =>
+        json(200, { data: register({ editable: false, day_off: { type: 'closure', name: 'Tazaungdaing holiday' } }) }),
+    })
+    renderAt('/teacher/attendance/1')
+
+    expect(
+      await screen.findByText('There is no school on this day (Tazaungdaing holiday), so there is no attendance to take.'),
+    ).toBeInTheDocument()
+    expect(screen.queryByText(/can no longer be changed by you/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/not marked yet/)).not.toBeInTheDocument()
   })
 
   it('marks students, fills the rest as present, and saves the whole register', async () => {

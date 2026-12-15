@@ -213,6 +213,26 @@ export const myStaff: Partial<Record<keyof typeof enStaff, string>> = {
   'audit.verb.reopened': 'ပြင်ဆင်ရန် ပြန်ဖွင့်ခဲ့သည်',
   'audit.verb.exported': 'PDF ဒေါင်းလုဒ်လုပ်ခဲ့သည်',
 
+  // School calendar
+  'nav.calendar': 'ကျောင်း ပြက္ခဒိန်',
+  'calendar.intro': 'ကျောင်းမဖွင့်သော ရက်များ။ ထိုရက်များတွင် ကျောင်းတက်ရောက်မှု မှတ်၍ မရသဖြင့် ပိတ်ရက်ကို မှတ်တမ်း ကျန်နေသည်ဟု မထင်ရပါ။ မှတ်ပြီးသော ကျောင်းတက်ရောက်မှုများ မပြောင်းပါ။',
+  'calendar.weekly': 'အပတ်စဉ် ပိတ်ရက်များ',
+  'calendar.weeklyIntro': 'ကျောင်း ဘယ်တော့မှ မဖွင့်သော နေ့များ။',
+  'calendar.saveWeekly': 'ပိတ်ရက်များ သိမ်းရန်',
+  'calendar.needOneDay': 'တစ်ပတ်တွင် ကျောင်းဖွင့်ရက် အနည်းဆုံး တစ်ရက် ထားပါ။',
+  'calendar.closures': 'အားလပ်ရက်နှင့် ပိတ်ရက်များ',
+  'calendar.closuresIntro': 'ပြည်သူ့ အားလပ်ရက်၊ ကျောင်းပိတ်ရက်နှင့် ကျောင်းမဖွင့်သော အခြားရက်များ။ မိသားစုများသည် ကျောင်းတက်ရောက်မှု စာမျက်နှာတွင် မြင်ရပါသည်။',
+  'calendar.noClosures': 'အားလပ်ရက် သို့မဟုတ် ပိတ်ရက် မရှိသေးပါ။',
+  'calendar.name': 'အမည်',
+  'calendar.from': 'ပထမ နေ့',
+  'calendar.to': 'နောက်ဆုံး နေ့',
+  'calendar.add': 'ထည့်ရန်',
+  'calendar.deleteConfirm': '"{name}" ကို ဖျက်မလား။ ထို့နောက် ထိုရက်များတွင် ကျောင်းတက်ရောက်မှု မှတ်နိုင်ပါမည်။',
+  'calendar.deleteAria': '{name} ကို ဖျက်ရန်',
+  'register.weeklyDayOff': 'ဤနေ့တွင် ကျောင်းမဖွင့်သဖြင့် ကျောင်းတက်ရောက်မှု မှတ်ရန် မလိုပါ။',
+  'register.closed': 'ဤနေ့တွင် ကျောင်းမဖွင့်ပါ ({name})။ ကျောင်းတက်ရောက်မှု မှတ်ရန် မလိုပါ။',
+  'audit.type.school_closure': 'အားလပ်ရက် သို့မဟုတ် ပိတ်ရက်',
+
   // Overview
   'overview.waiting': 'သင့်ကို စောင့်နေသည်များ',
   'overview.nothing': 'သင့်ကို စောင့်နေသည့် အရာ မရှိပါ။',

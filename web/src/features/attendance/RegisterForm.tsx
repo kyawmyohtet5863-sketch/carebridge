@@ -130,18 +130,27 @@ export function RegisterForm({ register, onSaved }: RegisterFormProps) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      {readOnly && (
-        <p className="rounded-md border border-warning-200 bg-warning-50 px-3 py-2 text-sm text-warning-900">
-          {t('register.readOnly')}
+      {register.day_off ? (
+        <p className="rounded-md border border-accent-200 bg-accent-50 px-3 py-2 text-sm text-accent-900">
+          {register.day_off.name ? t('register.closed', { name: register.day_off.name }) : t('register.weeklyDayOff')}
         </p>
+      ) : (
+        readOnly && (
+          <p className="rounded-md border border-warning-200 bg-warning-50 px-3 py-2 text-sm text-warning-900">
+            {t('register.readOnly')}
+          </p>
+        )
       )}
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-neutral-600">
-          {unmarked.length === 0
-            ? t('register.allMarked', { count: register.students.length })
-            : t('register.unmarked', { count: unmarked.length, total: register.students.length })}
-        </p>
+        {/* On a day off nothing is missing: there was no attendance to take. */}
+        {!register.day_off && (
+          <p className="text-sm text-neutral-600">
+            {unmarked.length === 0
+              ? t('register.allMarked', { count: register.students.length })
+              : t('register.unmarked', { count: unmarked.length, total: register.students.length })}
+          </p>
+        )}
         {!readOnly && unmarked.length > 0 && (
           <button
             type="button"

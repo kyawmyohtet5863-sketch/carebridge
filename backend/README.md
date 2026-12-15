@@ -87,6 +87,10 @@ Four roles ([planning report v1.1](../docs/PANELS_AND_PERMISSIONS_PLAN.md), sect
 | POST | `/api/v1/branding/draft/restore` | `branding.edit` (`{ revision, version }`; version 0 is the CareBridge default) |
 | POST | `/api/v1/branding/publish` | `branding.publish` (`{ revision }`) |
 | GET | `/api/v1/overview` | Administrator (what is waiting for them, within their own access: pending guardian links, new and own family requests, submitted reports per section and period; counts and the oldest waiting time only, and null for what they cannot handle) |
+| GET | `/api/v1/calendar` | Administrator (`weekly_days_off` as ISO weekdays, 1 = Monday, and `closures`) |
+| PUT | `/api/v1/calendar/weekly-days-off` | `settings.academic` (`{ days }`; at least one school day a week) |
+| POST | `/api/v1/calendar/closures` | `settings.academic` (`{ name, starts_on, ends_on }`; one year at most, no overlap) |
+| DELETE | `/api/v1/calendar/closures/{id}` | `settings.academic` |
 | GET, POST | `/api/v1/academic-years` | Administrator |
 | GET, PUT, DELETE | `/api/v1/academic-years/{id}` | Administrator |
 | GET, POST | `/api/v1/classes` | Administrator |
@@ -120,7 +124,7 @@ Four roles ([planning report v1.1](../docs/PANELS_AND_PERMISSIONS_PLAN.md), sect
 | GET, POST | `/api/v1/sub-admins/{uuid}/grants` | Main Admin (`{ capability, section_id, expires_at?, reason }`) |
 | POST | `/api/v1/access-grants/{id}/revoke` | Main Admin (`{ reason }`) |
 | GET | `/api/v1/my/assignments` | Teacher (own active assignments, with student counts) |
-| GET | `/api/v1/attendance?section_id=&date=` | Administrator, or teacher assigned to the section |
+| GET | `/api/v1/attendance?section_id=&date=` | Administrator, or teacher assigned to the section (`day_off`: why there is no school that day, or null) |
 | POST | `/api/v1/attendance/bulk` | Administrator, or teacher assigned to the section |
 | GET | `/api/v1/attendance/history?section_id=&date=&student_id=` | Administrator, or teacher assigned to the section |
 | GET | `/api/v1/attendance/summary?section_id=&from=&to=` | Administrator, or teacher assigned to the section |
@@ -178,6 +182,7 @@ Attendance rules ([AttendanceService](app/Services/AttendanceService.php)):
 - A bulk save is all or nothing: one student who is not enrolled in the section rejects the whole register.
 - Dates must be inside the section's academic year and not in the future.
 - Teachers may record or correct only the last `ATTENDANCE_CORRECTION_DAYS` days (default 7); administrators may correct any date in the year.
+- No attendance is taken on a weekly day off or during a closure (`not_a_school_day`), so a holiday never looks like a missing register or an absence. Saturday and Sunday are days off by default. Attendance already recorded on a day that later becomes a day off stays, and can no longer be changed. Calendar changes are audited.
 - "Today" is calculated in `SCHOOL_TIMEZONE` (default `UTC`). **Set it to the school's timezone**, for example `Asia/Yangon`.
 - Every created or changed record is audited; resaving an unchanged register writes nothing.
 
@@ -250,7 +255,7 @@ Parent portal rules ([ParentPortalController](app/Http/Controllers/Api/V1/Parent
 - Guardians read the published snapshot (`report_publications`), never the live marks. A report is visible once it has been published, whatever its status now: while it is being corrected, families keep the last published version. `?revision=` opens an earlier version; `latest_revision` says whether a newer one exists.
 - A guardian confirms **receiving** a report, which never means agreeing with it ([ReportReceipts](app/Services/ReportReceipts.php)). Each guardian confirms for themselves, one exact version: a corrected report counts as new again, and confirming a version that has been replaced is a `409`. Confirming twice keeps the first time.
 - `new_reports_count` and `received_at` are the guardian's own; they never see another guardian's. Staff who may see the report see who confirmed each version and which current guardians have not.
-- Attendance shows status per day for one month (default: the current month in `SCHOOL_TIMEZONE`). Teachers' remarks are not shown.
+- Attendance shows status per day for one month (default: the current month in `SCHOOL_TIMEZONE`). Teachers' remarks are not shown. The month's holidays and closures are listed with it (`closures`).
 
 Guardian links ([planning report v1.1](../docs/PANELS_AND_PERMISSIONS_PLAN.md), section 5; [GuardianLinkService](app/Services/GuardianLinkService.php)). **Verifier** means the Main Admin, or a Sub-admin with `guardian_links.verify` for the student's current section:
 

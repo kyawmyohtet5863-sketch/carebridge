@@ -4,6 +4,7 @@ import { ErrorBanner } from '../../components/Form'
 import { useResource } from '../../hooks/useResource'
 import { useI18n } from '../../i18n/I18nContext'
 import type { ChildAttendance } from '../../types/parent'
+import { dateRange } from '../calendar/dateRange'
 
 const statusStyle: Record<string, string> = {
   present: 'text-primary-800',
@@ -65,6 +66,16 @@ export function ChildAttendancePage() {
               </div>
             ))}
           </dl>
+
+          {showing.closures.length > 0 && (
+            <ul className="space-y-1 rounded-lg border border-accent-200 bg-accent-50 px-4 py-3 text-sm text-accent-900">
+              {showing.closures.map((closure) => (
+                <li key={closure.starts_on}>
+                  {t('childAttendance.closed', { name: closure.name, dates: dateRange(closure, formatDate) })}
+                </li>
+              ))}
+            </ul>
+          )}
 
           {showing.days.length === 0 ? (
             <p className="text-neutral-600">{t('childAttendance.none')}</p>

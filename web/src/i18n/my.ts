@@ -91,6 +91,9 @@ export const my: Partial<Record<MessageKey, string>> = {
   'error.server_error': 'ဆာဗာတွင် အမှားတစ်ခု ဖြစ်ပေါ်ခဲ့သည်။ နောက်မှ ထပ်ကြိုးစားပါ။',
   'validation.required': 'ဤအကွက်ကို ဖြည့်ရန် လိုအပ်ပါသည်။',
   'validation.in': 'ရွေးချယ်စရာများထဲမှ တစ်ခုကို ရွေးပါ။',
+  'validation.not_a_school_day': 'ဤနေ့တွင် ကျောင်းမဖွင့်ပါ။',
+  'validation.closure_overlap': 'ဤရက်များသည် အခြား ပိတ်ရက်နှင့် ထပ်နေပါသည်။ ထိုပိတ်ရက်ကို ပြင်ပါ သို့မဟုတ် ဖျက်ပါ။',
+  'validation.closure_too_long': 'ပိတ်ရက်သည် အများဆုံး တစ်နှစ်သာ ဖြစ်နိုင်ပါသည်။',
   'validation.max': 'ရှည်လွန်းနေပါသည်။',
   'validation.min': 'တိုလွန်းနေပါသည်။',
   'validation.email': 'မှန်ကန်သော အီးမေးလ်လိပ်စာ ထည့်ပါ။',
@@ -199,6 +202,7 @@ export const my: Partial<Record<MessageKey, string>> = {
   'childAttendance.title': 'ကျောင်းတက်ရောက်မှု',
   'childAttendance.month': 'လ',
   'childAttendance.none': 'ဤလအတွက် ကျောင်းတက်ရောက်မှု မှတ်တမ်း မရှိသေးပါ။',
+  'childAttendance.closed': 'ကျောင်းပိတ်ရက်- {name}၊ {dates}',
 
   'addChild.title': 'ကလေး ထည့်ရန်',
   'addChild.intro':
