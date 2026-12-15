@@ -31,11 +31,14 @@ Demo accounts (local only, password `password`):
 | Account | Role | Can do |
 | --- | --- | --- |
 | `admin@carebridge.test` | Main Admin | Everything |
-| `office.7a@carebridge.test` | Sub-admin | Students and attendance in **Grade 7 A only** (not 7 B) |
+| `office.7a@carebridge.test` | Sub-admin | Students, attendance, and guardian link verification in **Grade 7 A only** (not 7 B) |
 | `math.teacher@carebridge.test` | Teacher | Mathematics in Grade 7 A and Grade 8 A |
 | `english.teacher@carebridge.test` | Teacher | English in Grade 7 A |
 | `guardian.one@carebridge.test` | Guardian | Demo Student One and Three |
 | `guardian.two@carebridge.test` | Guardian | Demo Student Two |
+| `guardian.three@carebridge.test` | Guardian | No children yet: link requests waiting for S-0002 (7 A) and S-0004 (7 B) |
+
+Guardian One also has a waiting request for `S-0099`, which matches no student.
 
 ## Roles and access
 
@@ -45,13 +48,14 @@ Four roles ([planning report v1.1](../docs/PANELS_AND_PERMISSIONS_PLAN.md), sect
 | --- | --- | --- |
 | `settings.academic` | Whole school only | Create, change, delete years, classes, sections, subjects, exam periods |
 | `students.manage` | Section or school | Students list, create, edit, enroll, delete (only students currently in the section) |
+| `guardian_links.verify` | Section or school | Approve or reject family link requests, link directly, remove links, read guardian contact details and link history |
 | `assignments.manage` | Section or school | Teacher assignments; the teacher list |
 | `attendance.correct` | Section or school | Attendance register for any date in the year |
 | `assessments.edit` | Section or school | Marks and comments; submitting reports |
 | `reports.review` | Section or school | Reading reports; returning them |
 | `reports.publish` | Section or school | Reading reports; publishing them |
 
-- A Main Admin holds every capability for the whole school. Teacher, guardian and Sub-admin accounts, guardian links, and grants are **Main Admin only**.
+- A Main Admin holds every capability for the whole school. Teacher, guardian and Sub-admin accounts, and grants are **Main Admin only**.
 - Any administrator may read the school structure (years, classes, sections, subjects, exam periods).
 - Grants record who gave them, why, and an optional expiry. Revoking keeps the grant as history with who and why. Both are audited.
 - Grants are checked on every request: a revocation, expiry, or deactivation applies on the next request. Clients get the current access in `GET /me` (`access`) for their menus only.
@@ -77,12 +81,18 @@ Four roles ([planning report v1.1](../docs/PANELS_AND_PERMISSIONS_PLAN.md), sect
 | POST, PUT, DELETE | `/api/v1/exam-periods`, `/api/v1/exam-periods/{id}` | Administrator |
 | GET, POST | `/api/v1/students?q=&section_id=&is_active=&page=&per_page=` | Administrator |
 | GET, PATCH, DELETE | `/api/v1/students/{uuid}` | Administrator |
-| POST | `/api/v1/students/{uuid}/guardians` | Administrator |
-| DELETE | `/api/v1/students/{uuid}/guardians/{guardian-uuid}` | Administrator |
+| GET | `/api/v1/students/{uuid}/guardian-links` | Verifier (every link, including removed and expired ones) |
+| POST | `/api/v1/students/{uuid}/guardians` | Verifier (`{ guardian_id, relationship?, verification_method, reason, expires_at? }`) |
+| POST | `/api/v1/students/{uuid}/guardians/{guardian-uuid}/revoke` | Verifier (`{ reason }`) |
+| GET | `/api/v1/link-requests?status=pending\|approved\|rejected\|withdrawn\|all` | Verifier (pending: oldest first) |
+| GET | `/api/v1/link-requests/{uuid}` | Verifier |
+| GET | `/api/v1/link-requests/{uuid}/lookup?student_number=` | Verifier (find the right student when the number did not match) |
+| POST | `/api/v1/link-requests/{uuid}/approve` | Verifier (`{ student_id?, verification_method, evidence_note?, reason, relationship?, expires_at? }`) |
+| POST | `/api/v1/link-requests/{uuid}/reject` | Verifier (`{ reason }`) |
 | GET, POST | `/api/v1/teachers?q=` | Administrator |
 | GET, PATCH, DELETE | `/api/v1/teachers/{uuid}` | Administrator |
-| GET, POST | `/api/v1/guardians?q=&page=&per_page=` | Administrator |
-| GET, PATCH, DELETE | `/api/v1/guardians/{uuid}` | Administrator |
+| GET, POST | `/api/v1/guardians?q=&page=&per_page=` | Main Admin |
+| GET, PATCH, DELETE | `/api/v1/guardians/{uuid}` | Main Admin |
 | GET, POST | `/api/v1/teacher-assignments?teacher_id=&section_id=&academic_year_id=` | Administrator |
 | GET, PATCH, DELETE | `/api/v1/teacher-assignments/{id}` | Administrator (PATCH only changes `is_active`) |
 | GET | `/api/v1/access/capabilities` | Main Admin |
@@ -101,7 +111,9 @@ Four roles ([planning report v1.1](../docs/PANELS_AND_PERMISSIONS_PLAN.md), sect
 | PUT | `/api/v1/monthly-reports/{uuid}/comment` | Administrator, or teacher assigned to the report's section |
 | POST | `/api/v1/monthly-reports/{uuid}/submit` | Administrator, or teacher assigned to the report's section |
 | POST | `/api/v1/monthly-reports/{uuid}/return`, `.../publish` | Administrator |
-| GET | `/api/v1/my/children` | Guardian (own linked children) |
+| GET | `/api/v1/my/children` | Guardian (own verified children) |
+| GET, POST | `/api/v1/my/link-requests` | Guardian (`{ student_number, student_name, date_of_birth?, relationship, note? }`; 10 per minute) |
+| POST | `/api/v1/my/link-requests/{uuid}/withdraw` | Guardian (own pending request) |
 | GET | `/api/v1/my/children/{uuid}/reports` | Guardian (published reports only) |
 | GET | `/api/v1/my/children/{uuid}/reports/{report-uuid}` | Guardian (the latest published snapshot) |
 | GET | `/api/v1/my/children/{uuid}/attendance?month=YYYY-MM` | Guardian (day-by-day status, no teacher remarks) |
@@ -140,10 +152,22 @@ Results and report rules ([ResultsService](app/Services/ResultsService.php), [Re
 
 Parent portal rules ([ParentPortalController](app/Http/Controllers/Api/V1/ParentPortalController.php)):
 
-- The guardian always comes from the token. Only children linked in `guardian_students` are visible; any other child, and any unpublished report, is a `404`, so the response does not reveal that it exists.
-- Unlinking a guardian removes access on the next request.
+- The guardian always comes from the token. Only children with an active link in `guardian_students` (verified, not revoked, not expired) are visible; any other child, and any unpublished report, is a `404`, so the response does not reveal that it exists.
+- Removing a link, or its expiry, ends access on the next request.
 - Guardians read the published snapshot (`report_publications`), never the live marks.
 - Attendance shows status per day for one month (default: the current month in `SCHOOL_TIMEZONE`). Teachers' remarks are not shown.
+
+Guardian links ([planning report v1.1](../docs/PANELS_AND_PERMISSIONS_PLAN.md), section 5; [GuardianLinkService](app/Services/GuardianLinkService.php)). **Verifier** means the Main Admin, or a Sub-admin with `guardian_links.verify` for the student's current section:
+
+- Link request → school verification → active link → expiry or removal. A request grants nothing by itself: knowing a child's name or student number is not proof.
+- The guardian never learns whether a student number exists. The school sees which student matched, with hints (name, date of birth), and can choose a different student.
+- A request that matches no student, or a student not enrolled anywhere, needs a school-wide verifier.
+- Approving needs a verification method (`in_person`, `enrollment_records`, `signed_form`) and a reason; an evidence note is optional. These are placeholders until the school confirms its practice (plan, section 11, question 2).
+- A rejected family sees "The school could not confirm this request. Please contact the school office.", never the school's reason or the evidence.
+- Nobody can approve their own claim, for example an administrator who is also a parent.
+- Removing a link needs a reason; removed and expired links are kept as history. A guardian can have at most 5 pending requests.
+- Links made before this workflow existed are marked `legacy`: verified, but with no recorded evidence.
+- Each decision locks the request, so two verifiers cannot both decide it. Audited as `guardian_link_request.created`, `.approved`, `.rejected`, `.withdrawn`, and `guardian_link.created`, `.revoked`.
 
 - `role:<roles>` middleware ([EnsureUserHasRole](app/Http/Middleware/EnsureUserHasRole.php)) returns `403` for other roles.
 - Deleting a record that is still in use (for example a subject with teacher assignments) returns `409 Conflict` with an explanation.

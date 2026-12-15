@@ -250,16 +250,19 @@ class PeopleTest extends TestCase
         $this->actingAs($this->admin)->postJson("/api/v1/students/{$student->public_id}/guardians", [
             'guardian_id' => $guardianUser->public_id,
             'relationship' => 'aunt',
+            'verification_method' => 'in_person',
+            'reason' => 'Met with both parents at the office.',
         ])->assertOk()->assertJsonCount(2, 'data.guardians');
 
         $this->assertTrue($guardianUser->guardian->isLinkedTo($student));
         $this->assertTrue(AuditLog::where('action', 'guardian_link.created')->exists());
 
-        $this->actingAs($this->admin)->deleteJson("/api/v1/students/{$student->public_id}/guardians/{$guardianUser->public_id}")
-            ->assertNoContent();
+        $this->actingAs($this->admin)->postJson("/api/v1/students/{$student->public_id}/guardians/{$guardianUser->public_id}/revoke", [
+            'reason' => 'Entered by mistake.',
+        ])->assertOk()->assertJsonPath('data.state', 'revoked');
 
         $this->assertFalse($guardianUser->guardian->isLinkedTo($student));
-        $this->assertTrue(AuditLog::where('action', 'guardian_link.deleted')->exists());
+        $this->assertTrue(AuditLog::where('action', 'guardian_link.revoked')->exists());
     }
 
     public function test_the_same_guardian_cannot_be_linked_twice(): void
@@ -268,6 +271,8 @@ class PeopleTest extends TestCase
 
         $this->actingAs($this->admin)->postJson("/api/v1/students/{$student->public_id}/guardians", [
             'guardian_id' => $this->guardianUser('guardian.two@carebridge.test')->public_id,
+            'verification_method' => 'in_person',
+            'reason' => 'Again.',
         ])->assertUnprocessable()->assertJsonValidationErrors(['guardian_id']);
     }
 
@@ -286,7 +291,7 @@ class PeopleTest extends TestCase
         $student = Student::where('student_number', 'S-0002')->first();
         $other = $this->guardianUser('guardian.one@carebridge.test');
 
-        $this->actingAs($this->admin)->deleteJson("/api/v1/students/{$student->public_id}/guardians/{$other->public_id}")
+        $this->actingAs($this->admin)->postJson("/api/v1/students/{$student->public_id}/guardians/{$other->public_id}/revoke", ['reason' => 'Test'])
             ->assertNotFound();
     }
 

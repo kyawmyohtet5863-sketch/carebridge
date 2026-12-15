@@ -61,7 +61,7 @@ class SubAdminManagementTest extends TestCase
             ->assertOk()
             ->assertJsonCount(1, 'data')
             ->assertJsonPath('data.0.name', 'Demo Grade 7 A Office')
-            ->assertJsonCount(2, 'data.0.grants')
+            ->assertJsonCount(3, 'data.0.grants')
             ->assertJsonPath('data.0.grants.0.capability', 'students.manage')
             ->assertJsonPath('data.0.grants.0.section.class.name', 'Grade 7')
             ->assertJsonPath('data.0.grants.0.granted_by', 'Demo Administrator');
@@ -126,9 +126,9 @@ class SubAdminManagementTest extends TestCase
 
         // Still in the history, but no longer current.
         $this->actingAs($this->mainAdmin)->getJson("/api/v1/sub-admins/{$this->office7A->public_id}/grants")
-            ->assertJsonCount(2, 'data');
+            ->assertJsonCount(3, 'data');
         $this->actingAs($this->mainAdmin)->getJson('/api/v1/sub-admins')
-            ->assertJsonCount(1, 'data.0.grants');
+            ->assertJsonCount(2, 'data.0.grants');
         $this->assertSame(1, AuditLog::where('action', 'access_grant.revoked')->count());
     }
 

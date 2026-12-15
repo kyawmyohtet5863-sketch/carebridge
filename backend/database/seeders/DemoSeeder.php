@@ -4,11 +4,14 @@ namespace Database\Seeders;
 
 use App\Enums\Capability;
 use App\Enums\UserRole;
+use App\Enums\VerificationMethod;
 use App\Models\AcademicYear;
 use App\Models\AccessGrant;
 use App\Models\Enrollment;
 use App\Models\ExamPeriod;
 use App\Models\Guardian;
+use App\Models\GuardianLink;
+use App\Models\LinkRequest;
 use App\Models\SchoolClass;
 use App\Models\Section;
 use App\Models\Student;
@@ -69,7 +72,7 @@ class DemoSeeder extends Seeder
             'password' => 'password',
             'role' => UserRole::SubAdmin,
         ]);
-        foreach ([Capability::StudentsManage, Capability::AttendanceCorrect] as $capability) {
+        foreach ([Capability::StudentsManage, Capability::AttendanceCorrect, Capability::GuardianLinksVerify] as $capability) {
             AccessGrant::create([
                 'user_id' => $office7A->id,
                 'capability' => $capability,
@@ -105,14 +108,47 @@ class DemoSeeder extends Seeder
             $students[$number] = $student;
         }
 
-        // Guardian links: who may read what.
+        // Verified guardian links: who may read what.
         // Guardian One has two children (in different grades); Guardian Two has one.
         $guardianOne = $this->guardian('Demo Guardian One', 'guardian.one@carebridge.test');
-        $guardianOne->students()->attach($students['S-0001']->id, ['relationship' => 'mother']);
-        $guardianOne->students()->attach($students['S-0003']->id, ['relationship' => 'mother']);
+        $this->link($guardianOne, $students['S-0001'], 'mother', $mainAdmin);
+        $this->link($guardianOne, $students['S-0003'], 'mother', $mainAdmin);
 
         $guardianTwo = $this->guardian('Demo Guardian Two', 'guardian.two@carebridge.test');
-        $guardianTwo->students()->attach($students['S-0002']->id, ['relationship' => 'father']);
+        $this->link($guardianTwo, $students['S-0002'], 'father', $mainAdmin);
+
+        // Link requests waiting for the school. Guardian Three sees no child yet.
+        // The Grade 7 A office can verify the 7A request only; the 7B request
+        // and the one that matches no student need the Main Admin.
+        $guardianThree = $this->guardian('Demo Guardian Three', 'guardian.three@carebridge.test');
+        $this->request($guardianThree, 'S-0002', 'Demo Student Two', 'aunt', $students['S-0002'], 'I collect her from school on Tuesdays.');
+        $this->request($guardianThree, 'S-0004', 'Demo Student Four', 'aunt', $students['S-0004']);
+        $this->request($guardianOne, 'S-0099', 'Demo Student Nine', 'mother', null, 'My younger child starts this year.');
+    }
+
+    private function link(Guardian $guardian, Student $student, string $relationship, User $verifier): void
+    {
+        GuardianLink::create([
+            'guardian_id' => $guardian->id,
+            'student_id' => $student->id,
+            'relationship' => $relationship,
+            'verification_method' => VerificationMethod::EnrollmentRecords,
+            'verification_reason' => 'Demo: named on the enrollment form.',
+            'verified_by' => $verifier->id,
+            'verified_at' => now(),
+        ]);
+    }
+
+    private function request(Guardian $guardian, string $number, string $name, string $relationship, ?Student $match, ?string $note = null): void
+    {
+        LinkRequest::create([
+            'guardian_id' => $guardian->id,
+            'claimed_student_number' => $number,
+            'claimed_student_name' => $name,
+            'relationship' => $relationship,
+            'guardian_note' => $note,
+            'student_id' => $match?->id,
+        ]);
     }
 
     private function teacher(string $name, string $email, string $staffNumber): Teacher

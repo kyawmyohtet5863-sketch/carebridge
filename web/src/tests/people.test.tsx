@@ -2,8 +2,9 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import type { AcademicYear, SchoolClass, Section } from '../types/academic'
+import type { GuardianLink } from '../types/links'
 import type { Guardian, Student } from '../types/people'
-import { adminUser, json, mockApi, noContent, renderAt, signInAs } from './helpers'
+import { adminUser, json, mockApi, renderAt, signInAs, subAdminUser } from './helpers'
 
 const year: AcademicYear = { id: 1, name: '2026-2027', starts_on: '2026-06-01', ends_on: '2027-03-31', is_current: true }
 const grade7: SchoolClass = { id: 7, name: 'Grade 7', grade_level: 7 }
@@ -90,66 +91,108 @@ describe('students page', () => {
 })
 
 describe('student detail page', () => {
-  const withGuardian: Student = {
-    ...studentOne,
-    guardians: [{ id: 'g-1', name: 'Demo Guardian One', email: 'one@example.test', phone: null, relationship: 'mother' }],
+  const motherLink: GuardianLink = {
+    id: 1,
+    state: 'active',
+    guardian: { id: 'g-1', name: 'Demo Guardian One', email: 'one@example.test', phone: null },
+    relationship: 'mother',
+    verification_method: 'enrollment_records',
+    verification_method_label: 'Named on the enrollment records',
+    verification_reason: 'Enrollment form',
+    verified_by: 'Demo Admin',
+    verified_at: '2026-11-02T09:00:00+00:00',
+    expires_at: null,
+    revoked_at: null,
+    revoked_by: null,
+    revoke_reason: null,
   }
 
-  function detailApi(student: Student, extra: Parameters<typeof mockApi>[0] = {}) {
+  function detailApi(links: GuardianLink[], extra: Parameters<typeof mockApi>[0] = {}, user = adminUser) {
     return mockApi({
-      ...signInAs(adminUser),
-      'GET /students/stu-1': () => json(200, { data: student }),
+      ...signInAs(user),
+      'GET /students/stu-1': () => json(200, { data: studentOne }),
+      'GET /students/stu-1/guardian-links': () => json(200, { data: links }),
       'GET /sections': () => json(200, { data: [section7A] }),
       'GET /guardians?per_page=100': () => json(200, page([guardianOne, guardianTwo])),
       ...extra,
     })
   }
 
-  it('shows linked guardians and only offers unlinked guardians to link', async () => {
-    detailApi(withGuardian)
+  it('shows verified guardians, past links, and only offers unlinked guardians to link', async () => {
+    const removed: GuardianLink = {
+      ...motherLink,
+      id: 2,
+      state: 'revoked',
+      guardian: { id: 'g-9', name: 'Former Guardian', email: 'f@example.test', phone: null },
+      relationship: 'uncle',
+      revoked_at: '2026-11-20T09:00:00+00:00',
+      revoked_by: 'Demo Admin',
+      revoke_reason: 'Court order.',
+    }
+    detailApi([motherLink, removed])
     renderAt('/admin/students/stu-1')
 
-    expect(await screen.findByRole('heading', { name: 'Demo Student One' })).toBeInTheDocument()
-    expect(within(screen.getByRole('table')).getByText('mother')).toBeInTheDocument()
+    expect(await screen.findByText('Demo Guardian One')).toBeInTheDocument()
+    expect(screen.getByText(/Named on the enrollment records, by Demo Admin/)).toBeInTheDocument()
+    expect(screen.getByText(/Former Guardian \(uncle\): removed by Demo Admin .* Reason: Court order\./)).toBeInTheDocument()
 
     const picker = screen.getByLabelText('Guardian')
     await waitFor(() => expect(within(picker).getByRole('option', { name: /Demo Guardian Two/ })).toBeInTheDocument())
     expect(within(picker).queryByRole('option', { name: /Demo Guardian One/ })).not.toBeInTheDocument()
   })
 
-  it('links a guardian with a relationship', async () => {
-    const fetchMock = detailApi(studentOne, {
-      'POST /students/stu-1/guardians': () => json(200, { data: withGuardian }),
-    })
+  it('links a guardian directly with how it was checked and why', async () => {
+    const fetchMock = detailApi([], { 'POST /students/stu-1/guardians': () => json(200, { data: studentOne }) })
     renderAt('/admin/students/stu-1')
     const user = userEvent.setup()
 
     await waitFor(() => expect(screen.getByRole('option', { name: /Demo Guardian Two/ })).toBeInTheDocument())
     await user.selectOptions(screen.getByLabelText('Guardian'), 'g-2')
     await user.type(screen.getByLabelText('Relationship'), 'father')
+    await user.selectOptions(screen.getByLabelText('How did you check?'), 'in_person')
+    await user.type(screen.getByLabelText('Reason'), 'Met at the office.')
     await user.click(screen.getByRole('button', { name: 'Link guardian' }))
 
     await waitFor(() => expect(methodCalls(fetchMock, 'POST')).toHaveLength(1))
     expect(JSON.parse(methodCalls(fetchMock, 'POST')[0][1]!.body as string)).toEqual({
       guardian_id: 'g-2',
       relationship: 'father',
+      verification_method: 'in_person',
+      reason: 'Met at the office.',
     })
   })
 
-  it('unlinks a guardian after confirmation', async () => {
-    vi.spyOn(window, 'confirm').mockReturnValue(true)
-    const fetchMock = detailApi(withGuardian, { 'DELETE /students/stu-1/guardians/g-1': noContent })
+  it('asks why before removing a guardian', async () => {
+    const fetchMock = detailApi([motherLink], {
+      'POST /students/stu-1/guardians/g-1/revoke': () => json(200, { data: { ...motherLink, state: 'revoked' } }),
+    })
+    renderAt('/admin/students/stu-1')
+    const user = userEvent.setup()
+
+    await user.click(await screen.findByRole('button', { name: 'Remove Demo Guardian One' }))
+    await user.type(screen.getByLabelText('Why should Demo Guardian One no longer see Demo Student One?'), 'Court order.')
+    await user.click(screen.getByRole('button', { name: 'Remove guardian' }))
+
+    await waitFor(() => expect(methodCalls(fetchMock, 'POST')).toHaveLength(1))
+    expect(String(methodCalls(fetchMock, 'POST')[0][0])).toContain('/students/stu-1/guardians/g-1/revoke')
+    expect(JSON.parse(methodCalls(fetchMock, 'POST')[0][1]!.body as string)).toEqual({ reason: 'Court order.' })
+  })
+
+  it('lets a section verifier remove links but sends new guardians through requests', async () => {
+    const verifier = subAdminUser({ 'students.manage': [1], 'guardian_links.verify': [1] })
+    const fetchMock = detailApi([motherLink], {}, verifier)
     renderAt('/admin/students/stu-1')
 
-    await userEvent.setup().click(await screen.findByRole('button', { name: 'Unlink Demo Guardian One' }))
-
-    await waitFor(() => expect(methodCalls(fetchMock, 'DELETE')).toHaveLength(1))
-    expect(window.confirm).toHaveBeenCalledWith(expect.stringContaining('will no longer see this student'))
+    expect(await screen.findByRole('button', { name: 'Remove Demo Guardian One' })).toBeInTheDocument()
+    expect(screen.queryByLabelText('Guardian')).not.toBeInTheDocument()
+    const hint = screen.getByText(/To add a guardian, review their request in/)
+    expect(within(hint).getByRole('link', { name: 'Guardian link requests' })).toHaveAttribute('href', '/admin/link-requests')
+    expect(fetchMock.mock.calls.some(([url]) => String(url).includes('/guardians?'))).toBe(false)
   })
 
   it('explains why a student with records cannot be deleted', async () => {
     vi.spyOn(window, 'confirm').mockReturnValue(true)
-    detailApi(studentOne, {
+    detailApi([], {
       'DELETE /students/stu-1': () =>
         json(409, { message: 'This student has attendance, results, or reports. Deactivate the student instead of deleting.' }),
     })

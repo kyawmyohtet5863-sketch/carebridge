@@ -12,10 +12,18 @@ export function ParentHomePage() {
 
   return (
     <section className="space-y-6 py-10">
-      <div>
-        <p className="text-sm font-medium text-teal-700">Parent / guardian</p>
-        <h1 className="mt-1 text-2xl font-semibold text-slate-900">My children</h1>
-        <p className="mt-2 text-slate-600">Welcome, {user?.name}.</p>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="text-sm font-medium text-teal-700">Parent / guardian</p>
+          <h1 className="mt-1 text-2xl font-semibold text-slate-900">My children</h1>
+          <p className="mt-2 text-slate-600">Welcome, {user?.name}.</p>
+        </div>
+        <Link
+          to="/parent/add-child"
+          className="rounded-md border border-teal-700 px-3 py-1.5 text-sm font-medium text-teal-800 hover:bg-teal-50"
+        >
+          Add a child
+        </Link>
       </div>
 
       <ErrorBanner message={children.error} />
@@ -26,7 +34,11 @@ export function ParentHomePage() {
         </p>
       ) : children.items.length === 0 ? (
         <p className="rounded-lg border border-slate-200 bg-white p-6 text-slate-600">
-          No children are linked to your account yet. Please contact the school office.
+          No children are linked to your account yet.{' '}
+          <Link to="/parent/add-child" className="text-teal-700 underline">
+            Ask the school to add your child
+          </Link>
+          .
         </p>
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2">

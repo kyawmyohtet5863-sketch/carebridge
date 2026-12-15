@@ -2,7 +2,8 @@ import { useCallback, useState } from 'react'
 import { ApiError, apiRequest } from '../api/client'
 import { useAuth } from '../features/auth/AuthContext'
 
-type Method = 'POST' | 'PUT' | 'PATCH' | 'DELETE'
+/** GET is for one-off lookups that report errors like a form, e.g. finding a student by number. */
+type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
 
 /**
  * Runs a create, update, or delete request and keeps the errors in a shape forms can show:

@@ -16,6 +16,7 @@ export const adminUser: User = {
   access: {
     'settings.academic': 'school',
     'students.manage': 'school',
+    'guardian_links.verify': 'school',
     'assignments.manage': 'school',
     'attendance.correct': 'school',
     'assessments.edit': 'school',

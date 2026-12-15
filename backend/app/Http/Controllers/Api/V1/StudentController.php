@@ -11,6 +11,7 @@ use App\Models\Section;
 use App\Models\Student;
 use App\Services\AccessService;
 use App\Services\AuditLogger;
+use App\Services\GuardianLinkService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
@@ -24,6 +25,7 @@ class StudentController extends Controller
     public function __construct(
         private readonly AuditLogger $audit,
         private readonly AccessService $access,
+        private readonly GuardianLinkService $links,
     ) {}
 
     /**
@@ -86,14 +88,14 @@ class StudentController extends Controller
             return $student;
         });
 
-        return new StudentResource($student->load([...self::SECTION, 'guardians.user']));
+        return $this->present($request, $student);
     }
 
     public function show(Request $request, Student $student): StudentResource
     {
         $this->authorizeStudent($request, $student);
 
-        return new StudentResource($student->load([...self::SECTION, 'guardians.user']));
+        return $this->present($request, $student);
     }
 
     public function update(StudentRequest $request, Student $student): StudentResource
@@ -113,7 +115,7 @@ class StudentController extends Controller
             }
         });
 
-        return new StudentResource($student->load([...self::SECTION, 'guardians.user']));
+        return $this->present($request, $student);
     }
 
     /**
@@ -133,13 +135,27 @@ class StudentController extends Controller
         }
 
         DB::transaction(function () use ($student) {
-            $student->guardians()->detach();
+            $student->guardianLinks()->delete();
             $student->enrollments()->delete();
             $student->delete();
             $this->audit->deleted('student', $student);
         });
 
         return response()->noContent();
+    }
+
+    /**
+     * Guardian contact details and links are only included for users who may
+     * verify guardian links for this student.
+     */
+    private function present(Request $request, Student $student): StudentResource
+    {
+        $student->load(self::SECTION);
+        if ($this->links->canVerify($request->user(), $student)) {
+            $student->load('guardians.user');
+        }
+
+        return new StudentResource($student);
     }
 
     /** `students.manage` for the student's current section (or school-wide). */

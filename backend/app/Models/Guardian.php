@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable(['user_id', 'phone'])]
 class Guardian extends Model
@@ -22,12 +23,26 @@ class Guardian extends Model
         return $this->belongsTo(User::class);
     }
 
-    /** @return BelongsToMany<Student, $this> */
+    /**
+     * Children this guardian may see right now: active links only (verified,
+     * not revoked, not expired). History is in links().
+     *
+     * @return BelongsToMany<Student, $this>
+     */
     public function students(): BelongsToMany
     {
         return $this->belongsToMany(Student::class, 'guardian_students')
-            ->withPivot('relationship')
-            ->withTimestamps();
+            ->withPivot('relationship', 'verification_method', 'verified_at', 'expires_at')
+            ->withTimestamps()
+            ->wherePivotNull('revoked_at')
+            ->where(fn ($q) => $q->whereNull('guardian_students.expires_at')
+                ->orWhere('guardian_students.expires_at', '>', now()));
+    }
+
+    /** Every link, including revoked and expired ones. @return HasMany<GuardianLink, $this> */
+    public function links(): HasMany
+    {
+        return $this->hasMany(GuardianLink::class);
     }
 
     public function isLinkedTo(Student $student): bool
