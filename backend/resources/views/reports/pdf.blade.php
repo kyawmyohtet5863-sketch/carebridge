@@ -3,7 +3,8 @@
     service (Chromium, see App\Services\ReportPdf). Everything comes from the
     publication snapshot, never from live data. Labels follow $locale; names,
     marks and comments are printed as written. Colours are design tokens
-    (design/tokens.json): primary-800, neutral-*, accent-*, warning-*.
+    (design/tokens.json): neutral-*, warning-*, and the school's primary and
+    accent scales ($colors, from its published branding).
 --}}
 <!DOCTYPE html>
 <html lang="{{ $locale }}">
@@ -31,11 +32,12 @@
     .kicker { color: #475569; font-size: 9.5pt; margin: 0; }
     h1 { margin: 2pt 0 0; font-size: 18pt; color: #0f172a; }
     .meta { color: #475569; margin: 2pt 0 0; }
-    .brand { float: right; color: #115e59; font-weight: 600; font-size: 10pt; }
+    .brand { display: flex; align-items: center; gap: 7pt; margin-bottom: 12pt; color: {{ $colors['primary']['800'] }}; font-weight: 600; font-size: 12pt; }
+    .brand img { height: 30pt; max-width: 120pt; object-fit: contain; }
     .note { border: 1px solid; border-radius: 4pt; padding: 6pt 9pt; margin: 12pt 0; page-break-inside: avoid; }
     .note p { margin: 0; }
     .note .title { font-weight: 600; }
-    .note.correction { border-color: #bfdbfe; background: #eff6ff; color: #1e3a8a; }
+    .note.correction { border-color: {{ $colors['accent']['200'] }}; background: {{ $colors['accent']['50'] }}; color: {{ $colors['accent']['900'] }}; }
     .note.earlier { border-color: #fcd34d; background: #fffbeb; color: #78350f; }
     table { width: 100%; border-collapse: collapse; margin-top: 14pt; }
     th, td { text-align: left; vertical-align: top; padding: 5pt 8pt 5pt 0; border-bottom: 1px solid #e2e8f0; }
@@ -52,8 +54,12 @@
 </style>
 </head>
 <body>
-    {{-- The app name is a placeholder until school branding sets the school's own. --}}
-    <div class="brand" lang="en">CareBridge</div>
+    <div class="brand" lang="{{ preg_match('/\p{Myanmar}/u', $schoolName) ? 'my' : 'en' }}">
+        @if ($logo)
+            <img src="{{ $logo }}" alt="">
+        @endif
+        <span>{{ $schoolName }}</span>
+    </div>
     <p class="kicker">{{ __('report.kicker', ['period' => $report['exam_period']['name']], $locale) }}</p>
     <h1>{{ $report['student']['name'] }}</h1>
     <p class="meta">

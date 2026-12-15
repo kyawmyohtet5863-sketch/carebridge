@@ -21,6 +21,8 @@ enum Capability: string
     case ReportsPublish = 'reports.publish';
     case RequestsManage = 'requests.manage';
     case SettingsLanguage = 'settings.language';
+    case BrandingEdit = 'branding.edit';
+    case BrandingPublish = 'branding.publish';
 
     public function label(): string
     {
@@ -35,6 +37,8 @@ enum Capability: string
             self::ReportsPublish => 'Publish reports',
             self::RequestsManage => 'Handle family requests',
             self::SettingsLanguage => 'Change the school language',
+            self::BrandingEdit => 'Edit the branding draft',
+            self::BrandingPublish => 'Publish branding',
         };
     }
 
@@ -51,12 +55,14 @@ enum Capability: string
             self::ReportsPublish => 'Make submitted reports visible to families.',
             self::RequestsManage => 'Read and answer correction and conversation requests from families.',
             self::SettingsLanguage => 'The default display language (English or Myanmar) for accounts that have not chosen their own.',
+            self::BrandingEdit => 'Prepare the school name, logo and colours. Nobody else sees them until they are published.',
+            self::BrandingPublish => 'Show the prepared name, logo and colours to everyone, on every screen and report PDF.',
         };
     }
 
     /** School settings are shared by every class, so they cannot be granted for one section. */
     public function isSchoolWideOnly(): bool
     {
-        return $this === self::SettingsAcademic || $this === self::SettingsLanguage;
+        return in_array($this, [self::SettingsAcademic, self::SettingsLanguage, self::BrandingEdit, self::BrandingPublish], true);
     }
 }

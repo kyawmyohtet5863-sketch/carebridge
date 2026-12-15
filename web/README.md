@@ -50,6 +50,7 @@ npm run dev            # http://localhost:5173
 | `/admin/sub-admins` | Main Admin | Sub-admin accounts and their current access |
 | `/admin/sub-admins/:id` | Main Admin | Give access (with a preview of the result) or remove it, always with a reason |
 | `/admin/settings/language` | Main Admin, or Sub-admin with `settings.language` | The school's default language |
+| `/admin/settings/branding` | `branding.edit` or `branding.publish` | School name, logo and colours: edit the draft, preview, publish, go back to an earlier version |
 | `/admin/academic-years` | Administrator | List, add, and delete academic years |
 | `/admin/classes` | Administrator | List, add, and delete classes |
 | `/admin/sections` | Administrator | List, add, and delete sections |
@@ -95,6 +96,13 @@ Colours, fonts, type sizes, spacing and radius come from [design/tokens.json](..
 - Use colour roles: `bg-primary-700`, `text-neutral-600`, `border-danger-300`, `bg-warning-50`. Tailwind's default palette (`teal`, `slate`, ...) is switched off, so those classes produce nothing.
 - `src/tests/designTokens.test.ts` fails when the CSS is out of date, when a class names a colour that is not a token, or when text and its background do not reach WCAG AA contrast (4.5:1).
 - The header shows `public/logo-placeholder.svg`, a placeholder until the approved logo exists.
+
+## School branding
+
+- `BrandingProvider` gets the published name, logo and colours from `GET /school` and sets the `primary` and `accent` CSS variables on `<html>`. Screens keep using `bg-primary-700` and friends.
+- The last version is kept on the device, so pages open in the school's colours and still do when the request fails. Without one, the app uses its own tokens, name and placeholder logo. Values are checked before use.
+- Use `useBranding()` and `SchoolName` for the school's name; `app.name` is only the fallback.
+- The preview shows the saved draft with shades made by the server: the same ones everyone gets after publishing.
 
 ## Language (English and Myanmar)
 

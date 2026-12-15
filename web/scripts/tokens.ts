@@ -35,7 +35,7 @@ export function renderCss(tokens: DesignTokens): string {
     ' */',
     '',
     // `static`: every token is a CSS variable, even if no utility uses it yet,
-    // so plain CSS (and later school branding) can rely on them.
+    // so plain CSS and school branding can rely on them.
     '@theme static {',
     '  /* Only token colours exist: the default Tailwind palette is switched off. */',
     '  --color-*: initial;',
@@ -67,7 +67,9 @@ export function renderCss(tokens: DesignTokens): string {
     '  font-family: var(--font-myanmar);',
     '}',
     '',
-    'html:lang(my) {',
+    '/* .myanmar-page: a sample of a Myanmar page inside another page (branding preview). */',
+    'html:lang(my),',
+    '.myanmar-page {',
     `  line-height: ${tokens.lineHeight.bodyMyanmar};`,
   )
   for (const [name, step] of entries(tokens.text)) {

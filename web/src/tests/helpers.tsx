@@ -3,6 +3,7 @@ import { MemoryRouter } from 'react-router'
 import { vi } from 'vitest'
 import { AppRoutes } from '../app/AppRoutes'
 import { AuthProvider } from '../features/auth/AuthProvider'
+import { BrandingProvider } from '../features/branding/BrandingProvider'
 import { I18nProvider } from '../i18n/I18nProvider'
 import type { User } from '../types/user'
 
@@ -25,6 +26,8 @@ export const adminUser: User = {
     'reports.publish': 'school',
     'requests.manage': 'school',
     'settings.language': 'school',
+    'branding.edit': 'school',
+    'branding.publish': 'school',
   },
 }
 
@@ -43,7 +46,8 @@ type Handler = (init: RequestInit) => Response | Promise<Response>
 export function mockApi(handlers: Record<string, Handler>) {
   const fetchMock = vi.fn(async (url: string, init: RequestInit = {}) => {
     const key = `${init.method ?? 'GET'} ${url.replace(API, '')}`
-    // Signed-out pages ask for the school's default language; English unless a test says otherwise.
+    // Every page asks for the school's branding, and signed-out ones for its
+    // default language: English and no branding unless a test says otherwise.
     const handler = handlers[key] ?? (key === 'GET /school' ? schoolDefault('en') : undefined)
     if (!handler) throw new Error(`Unexpected request: ${key}`)
     return handler(init)
@@ -72,11 +76,13 @@ export const noContent = () => new Response(null, { status: 204 })
 export function renderAt(path: string) {
   return render(
     <MemoryRouter initialEntries={[path]}>
-      <AuthProvider>
-        <I18nProvider>
-          <AppRoutes />
-        </I18nProvider>
-      </AuthProvider>
+      <BrandingProvider>
+        <AuthProvider>
+          <I18nProvider>
+            <AppRoutes />
+          </I18nProvider>
+        </AuthProvider>
+      </BrandingProvider>
     </MemoryRouter>,
   )
 }

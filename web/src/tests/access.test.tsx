@@ -43,7 +43,8 @@ describe('Sub-admin view', () => {
     renderAt('/admin/teachers')
 
     expect(await screen.findByRole('alert')).toHaveTextContent('You do not have access to this page.')
-    expect(requested(fetchMock)).toEqual(['GET /me'])
+    // Only what every page asks for: the account, and the school's branding.
+    expect(requested(fetchMock).sort()).toEqual(['GET /me', 'GET /school'])
   })
 
   it('hides guardian links on a student and never loads the guardian list', async () => {

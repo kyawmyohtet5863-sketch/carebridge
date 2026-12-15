@@ -3,7 +3,7 @@
  * Follows docs/API_CONVENTIONS.md: JSON in and out, `{ message, code, errors, error_codes }` on failure.
  */
 
-const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000/api/v1'
+export const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000/api/v1'
 
 export class ApiError extends Error {
   readonly status: number
@@ -36,6 +36,7 @@ export class ApiError extends Error {
 
 interface RequestOptions {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
+  /** Sent as JSON, or as it is when it is FormData (file uploads). */
   body?: unknown
   token?: string | null
 }
@@ -52,13 +53,15 @@ export function setUnauthorizedHandler(handler: (() => void) | null) {
 
 export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const headers: Record<string, string> = { Accept: 'application/json' }
-  if (options.body !== undefined) headers['Content-Type'] = 'application/json'
+  const isForm = options.body instanceof FormData
+  // For a form, the browser sets the type itself, with the boundary between its parts.
+  if (options.body !== undefined && !isForm) headers['Content-Type'] = 'application/json'
   if (options.token) headers.Authorization = `Bearer ${options.token}`
 
   const response = await fetch(`${API_URL}${path}`, {
     method: options.method ?? 'GET',
     headers,
-    body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
+    body: isForm ? (options.body as FormData) : options.body !== undefined ? JSON.stringify(options.body) : undefined,
   })
 
   // 204 No Content (e.g. logout) has no body.

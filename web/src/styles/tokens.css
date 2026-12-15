@@ -111,7 +111,9 @@
   font-family: var(--font-myanmar);
 }
 
-html:lang(my) {
+/* .myanmar-page: a sample of a Myanmar page inside another page (branding preview). */
+html:lang(my),
+.myanmar-page {
   line-height: 1.8;
   --text-xs--line-height: 1.9;
   --text-sm--line-height: 1.9;

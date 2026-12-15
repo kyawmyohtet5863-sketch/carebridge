@@ -57,6 +57,8 @@ Four roles ([planning report v1.1](../docs/PANELS_AND_PERMISSIONS_PLAN.md), sect
 | `reports.publish` | Section or school | Reading reports; publishing them |
 | `requests.manage` | Section or school | Reading and answering family requests |
 | `settings.language` | Whole school only | Changing the school's default language |
+| `branding.edit` | Whole school only | Editing the branding draft: name, logo, colours |
+| `branding.publish` | Whole school only | Publishing the branding draft |
 
 - A Main Admin holds every capability for the whole school. Teacher, guardian and Sub-admin accounts, and grants are **Main Admin only**.
 - Any administrator may read the school structure (years, classes, sections, subjects, exam periods).
@@ -73,8 +75,14 @@ Four roles ([planning report v1.1](../docs/PANELS_AND_PERMISSIONS_PLAN.md), sect
 | POST | `/api/v1/auth/logout` | Bearer token |
 | GET | `/api/v1/me` | Bearer token (includes `locale`, the account's choice or null, and `school_locale`) |
 | PATCH | `/api/v1/me` | Bearer token (`{ locale: "en" \| "my" \| null }`; null follows the school default) |
-| GET | `/api/v1/school` | Public (`default_locale` and the available languages) |
+| GET | `/api/v1/school` | Public (`default_locale`, the available languages, and the published `branding`) |
+| GET | `/api/v1/school/logo/{hash}` | Public (a logo that is or was published; PNG) |
 | PATCH | `/api/v1/school` | Main Admin, or Sub-admin with `settings.language` (`{ default_locale }`) |
+| GET | `/api/v1/branding` | `branding.edit` or `branding.publish` (the draft with its preview and problems, and the last 20 versions) |
+| PUT | `/api/v1/branding/draft` | `branding.edit` (`{ revision, name, primary_color, accent_color }`; `null` is the CareBridge default) |
+| POST, DELETE | `/api/v1/branding/draft/logo` | `branding.edit` (POST is multipart: `revision`, `logo`; 20 per minute) |
+| POST | `/api/v1/branding/draft/restore` | `branding.edit` (`{ revision, version }`; version 0 is the CareBridge default) |
+| POST | `/api/v1/branding/publish` | `branding.publish` (`{ revision }`) |
 | GET, POST | `/api/v1/academic-years` | Administrator |
 | GET, PUT, DELETE | `/api/v1/academic-years/{id}` | Administrator |
 | GET, POST | `/api/v1/classes` | Administrator |
@@ -245,6 +253,17 @@ Guardian links ([planning report v1.1](../docs/PANELS_AND_PERMISSIONS_PLAN.md), 
 - Removing a link needs a reason; removed and expired links are kept as history. A guardian can have at most 5 pending requests.
 - Links made before this workflow existed are marked `legacy`: verified, but with no recorded evidence.
 - Each decision locks the request, so two verifiers cannot both decide it. Audited as `guardian_link_request.created`, `.approved`, `.rejected`, `.withdrawn`, and `guardian_link.created`, `.revoked`.
+
+Branding ([BrandingService](app/Services/BrandingService.php), planning report v1.1, section 6):
+
+- One shared draft; publishing copies it to a new, unchangeable version. An earlier version or the default is put back in the draft, then published like any other change.
+- Every step sends the draft `revision` it is based on. If the draft has changed since, the answer is a `409` with code `branding_changed`, so nobody overwrites or publishes changes they have not seen.
+- A school picks one colour for each of two roles. [BrandPalette](app/Services/BrandPalette.php) makes every shade, so all clients and the PDF show the same. Other roles (text, success, warning, danger) never change.
+- A draft may hold an unreadable colour (under 4.5:1 contrast) or a name in Zawgyi letter order, but cannot be published until that is fixed. The Zawgyi check finds typical letter order, not every Zawgyi text.
+- Logos are PNG, 200 KB at most. [LogoImage](app/Services/LogoImage.php) keeps only the picture: no metadata, animation or hidden data. They are stored in the database. A draft's logo has no public address.
+- Report PDFs use the branding published at the time of export, also for older report versions.
+- `config/branding.php` repeats the default colours of `design/tokens.json`; a test fails when they differ.
+- Audited as `branding.draft_updated`, `.draft_restored` and `.published`.
 
 Language ([planning report v1.1](../docs/PANELS_AND_PERMISSIONS_PLAN.md), section 7):
 

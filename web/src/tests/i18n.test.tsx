@@ -171,7 +171,8 @@ describe('school language setting', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('You do not have access to this page.')
     const nav = screen.getByRole('navigation', { name: 'Administration' })
     expect(within(nav).queryByRole('link', { name: 'Language' })).not.toBeInTheDocument()
-    expect(fetchMock.mock.calls.some(([url]) => String(url).endsWith('/school'))).toBe(false)
+    // Once for the branding on every page, not again for this one.
+    expect(fetchMock.mock.calls.filter(([url]) => String(url).endsWith('/school'))).toHaveLength(1)
   })
 })
 
