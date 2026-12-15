@@ -94,6 +94,58 @@ function ReportView({ report, reload }: { report: ReportDetail; reload: () => Pr
   const showReturnNote =
     report.status === 'returned' && report.return_reason && report.return_reason !== report.correction_reason
 
+  // Newest first. Only the latest submission and return are kept, so they are placed by time among the versions.
+  const historyItems = [
+    ...report.publications.map((p, index) => ({
+      at: p.published_at,
+      row: (
+        <li key={`published-${p.revision}`}>
+          {t('review.publishedBy', { revision: p.revision, name: p.published_by, date: formatDateTime(p.published_at) })}
+          {p.correction_reason && (
+            <span className="block text-xs text-neutral-500">
+              {t('review.correctionReason', { reason: p.correction_reason })}
+            </span>
+          )}
+          {p.own_report && <span className="block text-xs text-neutral-500">{t('review.publishedOwn')}</span>}
+          {p.receipts.map((r, i) => (
+            <span key={i} className="block text-xs">
+              {t('receipt.by', { name: r.name, date: formatDateTime(r.received_at) })}
+            </span>
+          ))}
+          {index === 0 && report.waiting_for_receipt.length > 0 && (
+            <span className="block text-xs">
+              {t('receipt.waiting', { names: report.waiting_for_receipt.join(t('common.listSeparator')) })}
+            </span>
+          )}
+        </li>
+      ),
+    })),
+    ...(report.submitted_at
+      ? [
+          {
+            at: report.submitted_at,
+            row: (
+              <li key="submitted">
+                {t('review.submittedBy', { name: report.submitted_by ?? '', date: formatDateTime(report.submitted_at) })}
+              </li>
+            ),
+          },
+        ]
+      : []),
+    ...(report.returned_at
+      ? [
+          {
+            at: report.returned_at,
+            row: (
+              <li key="returned">
+                {t('review.returnedOn', { name: report.returned_by ?? '', date: formatDateTime(report.returned_at) })}
+              </li>
+            ),
+          },
+        ]
+      : []),
+  ].sort((a, b) => Date.parse(b.at) - Date.parse(a.at))
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -339,33 +391,7 @@ function ReportView({ report, reload }: { report: ReportDetail; reload: () => Pr
       <div className="text-sm text-neutral-600">
         <h2 className="font-semibold text-neutral-900">{t('review.history')}</h2>
         <ul className="mt-1 space-y-1">
-          {report.submitted_at && (
-            <li>{t('review.submittedBy', { name: report.submitted_by ?? '', date: formatDateTime(report.submitted_at) })}</li>
-          )}
-          {report.returned_at && (
-            <li>{t('review.returnedOn', { name: report.returned_by ?? '', date: formatDateTime(report.returned_at) })}</li>
-          )}
-          {report.publications.map((p, index) => (
-            <li key={p.revision}>
-              {t('review.publishedBy', { revision: p.revision, name: p.published_by, date: formatDateTime(p.published_at) })}
-              {p.correction_reason && (
-                <span className="block text-xs text-neutral-500">
-                  {t('review.correctionReason', { reason: p.correction_reason })}
-                </span>
-              )}
-              {p.own_report && <span className="block text-xs text-neutral-500">{t('review.publishedOwn')}</span>}
-              {p.receipts.map((r, i) => (
-                <span key={i} className="block text-xs">
-                  {t('receipt.by', { name: r.name, date: formatDateTime(r.received_at) })}
-                </span>
-              ))}
-              {index === 0 && report.waiting_for_receipt.length > 0 && (
-                <span className="block text-xs">
-                  {t('receipt.waiting', { names: report.waiting_for_receipt.join(t('common.listSeparator')) })}
-                </span>
-              )}
-            </li>
-          ))}
+          {historyItems.map((item) => item.row)}
           {!report.submitted_at && report.publications.length === 0 && <li>{t('review.notSubmitted')}</li>}
         </ul>
       </div>

@@ -36,6 +36,7 @@ const blank = (id: string, name: string): RegisterStudent => ({
 const register = (overrides: Partial<AttendanceRegister> = {}): AttendanceRegister => ({
   section: section7A,
   date: '2026-11-10',
+  today: '2026-11-10',
   day_off: null,
   editable: true,
   year_closed: false,
@@ -204,6 +205,18 @@ describe('teacher attendance', () => {
     expect(screen.queryByRole('button', { name: 'Save attendance' })).not.toBeInTheDocument()
     const group = screen.getByRole('group', { name: 'Attendance for Demo Student One' })
     expect(within(group).getByRole('radio', { name: 'Present' })).toBeDisabled()
+  })
+
+  it('says when a date has not come yet, and does not offer later dates', async () => {
+    teacherApi({
+      'GET /attendance?section_id=1&date=2026-11-20': () =>
+        json(200, { data: register({ date: '2026-11-20', editable: false }) }),
+    })
+    renderAt('/teacher/attendance/1?date=2026-11-20')
+
+    expect(await screen.findByText('This date has not come yet. Attendance can be taken on the day itself.')).toBeInTheDocument()
+    expect(screen.queryByText(/can no longer be changed by you/)).not.toBeInTheDocument()
+    expect(screen.getByLabelText('Date')).toHaveAttribute('max', '2026-11-10')
   })
 
   it('says when an earlier school year is closed', async () => {

@@ -156,7 +156,9 @@ class AttendanceController extends Controller
             'data' => [
                 'section' => new SectionResource($section),
                 'date' => $date->toDateString(),
-                // False when this user may no longer change this date (future, outside the year, or too old).
+                // The school's own date: no attendance after it.
+                'today' => $this->attendance->today()->toDateString(),
+                // False when this user may not change this date (future, outside the year, or too old).
                 'editable' => $this->attendance->isEditable($user, $section, $date),
                 // Why there is no school on this date ({ type: weekly|closure, name }), or null.
                 'day_off' => $this->attendance->dayOff($date),

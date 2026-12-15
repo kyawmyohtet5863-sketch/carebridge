@@ -28,9 +28,11 @@ export function StudentsPage() {
   const allowedSections = access.sectionsFor(sections.items, 'students.manage')
   const save = useApiAction()
   const [form, setForm] = useState(emptyForm)
+  const [added, setAdded] = useState<string | null>(null)
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
+    setAdded(null)
     const body = {
       student_number: form.student_number,
       name: form.name,
@@ -38,6 +40,8 @@ export function StudentsPage() {
       section_id: form.section_id ? Number(form.section_id) : null,
     }
     if (await save.run('POST', '/students', body)) {
+      setAdded(form.name)
+      // The section stays: a class is usually added one student after another.
       setForm({ ...emptyForm, section_id: form.section_id })
       await students.reload()
     }
@@ -47,7 +51,7 @@ export function StudentsPage() {
     <section className="space-y-6">
       <h1 className="text-2xl font-semibold text-neutral-900">{t('nav.students')}</h1>
 
-      <form onSubmit={handleSubmit} className="grid gap-4 rounded-lg border border-neutral-200 bg-white p-4 sm:grid-cols-5">
+      <form onSubmit={handleSubmit} className="grid gap-4 rounded-lg border border-neutral-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-[repeat(4,minmax(0,1fr))_auto]">
         <TextField
           label={t('common.studentNumber')}
           placeholder="S-0100"
@@ -85,13 +89,18 @@ export function StudentsPage() {
             </option>
           ))}
         </SelectField>
-        <div className="flex items-end">
+        <div className="flex items-end whitespace-nowrap">
           <PrimaryButton type="submit" disabled={save.submitting}>
             {t('students.add')}
           </PrimaryButton>
         </div>
-        <div className="sm:col-span-5">
+        <div className="col-span-full">
           <ErrorBanner message={save.error} />
+          {added && (
+            <p role="status" className="text-sm text-primary-800">
+              {t('students.added', { name: added })}
+            </p>
+          )}
         </div>
       </form>
 

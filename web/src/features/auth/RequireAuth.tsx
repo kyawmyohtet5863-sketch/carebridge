@@ -16,7 +16,7 @@ interface RequireAuthProps {
  * checks every request, so hiding a page here is a convenience, not security.
  */
 export function RequireAuth({ roles, children }: RequireAuthProps) {
-  const { status, user } = useAuth()
+  const { status, user, lastUserId } = useAuth()
   const location = useLocation()
   const { t } = useI18n()
 
@@ -29,7 +29,7 @@ export function RequireAuth({ roles, children }: RequireAuthProps) {
   }
 
   if (status === 'guest' || !user) {
-    return <Navigate to="/login" replace state={{ from: location.pathname }} />
+    return <Navigate to="/login" replace state={{ from: location.pathname, userId: lastUserId }} />
   }
 
   if (roles && !roles.includes(user.role)) {

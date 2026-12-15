@@ -34,7 +34,9 @@ export interface AttendanceValues {
 export interface AttendanceRegister {
   section: Section
   date: string
-  /** False when the signed-in user may no longer change this date. */
+  /** The school's own date today: attendance cannot be taken after it. */
+  today: string
+  /** False when the signed-in user may not change this date. */
   editable: boolean
   /** Why there is no school on this date, or null on a school day. */
   day_off: DayOff | null

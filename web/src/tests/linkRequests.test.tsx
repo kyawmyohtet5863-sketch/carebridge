@@ -135,7 +135,7 @@ describe('school: verifying requests', () => {
 
     await user.selectOptions(screen.getByLabelText('How did you check?'), 'in_person')
     await user.type(screen.getByLabelText('Evidence (only verifiers see this)'), 'ID checked')
-    await user.type(screen.getByLabelText('Reason'), 'Named emergency contact.')
+    await user.type(screen.getByLabelText('Why you are approving (the family does not see this)'), 'Named emergency contact.')
     expect(screen.getByRole('note')).toHaveTextContent(
       'Demo Guardian Three will see published reports and attendance for Demo Student Two (Grade 7 A (2026-2027)) until the link is removed. Checked by: identity checked in person.',
     )
@@ -174,7 +174,7 @@ describe('school: verifying requests', () => {
     expect(await screen.findByText(/will see published reports and attendance for Demo Student Five/)).toBeInTheDocument()
 
     await user.selectOptions(screen.getByLabelText('How did you check?'), 'signed_form')
-    await user.type(screen.getByLabelText('Reason'), 'Signed by the father.')
+    await user.type(screen.getByLabelText('Why you are approving (the family does not see this)'), 'Signed by the father.')
     await user.click(screen.getByRole('button', { name: 'Approve and link' }))
 
     await waitFor(() => expect(posts(fetchMock)).toHaveLength(1))

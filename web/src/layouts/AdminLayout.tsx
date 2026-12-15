@@ -83,7 +83,7 @@ export function AdminLayout() {
   return (
     <div className="flex flex-col gap-6 py-8 md:flex-row">
       <nav aria-label={t('nav.administration')} className="md:w-52 md:shrink-0">
-        <div className="flex gap-4 overflow-x-auto md:flex-col">
+        <div className="flex gap-4 overflow-x-auto md:flex-col md:overflow-visible">
           {visible.map((group) => (
             <div key={group.heading ?? 'main'}>
               {group.heading && (
@@ -96,7 +96,7 @@ export function AdminLayout() {
                       to={link.to}
                       end={link.end ?? false}
                       className={({ isActive }) =>
-                        `block whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium ${
+                        `block whitespace-nowrap rounded-md md:wrap-anywhere md:whitespace-normal px-3 py-2 text-sm font-medium ${
                           isActive ? 'bg-primary-50 text-primary-800' : 'text-neutral-700 hover:bg-neutral-100'
                         }`
                       }

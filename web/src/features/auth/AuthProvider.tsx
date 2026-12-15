@@ -15,6 +15,7 @@ import { tokenStorage } from './tokenStorage'
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [token, setToken] = useState<string | null>(() => tokenStorage.get())
   const [user, setUser] = useState<User | null>(null)
+  const [lastUserId, setLastUserId] = useState<string | null>(null)
   const [status, setStatus] = useState<AuthStatus>(() => (tokenStorage.get() ? 'loading' : 'guest'))
 
   const clearSession = useCallback(() => {
@@ -40,6 +41,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .then(({ data }) => {
         if (cancelled) return
         setUser(data)
+        setLastUserId(data.id)
         setStatus('authenticated')
       })
       .catch(() => {
@@ -55,6 +57,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     tokenStorage.set(data.token)
     setToken(data.token)
     setUser(data.user)
+    setLastUserId(data.user.id)
     setStatus('authenticated')
     return data.user
   }, [])
@@ -75,8 +78,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   )
 
   const value = useMemo<AuthContextValue>(
-    () => ({ status, user, token, signIn, signOut, updateUser }),
-    [status, user, token, signIn, signOut, updateUser],
+    () => ({ status, user, token, lastUserId, signIn, signOut, updateUser }),
+    [status, user, token, lastUserId, signIn, signOut, updateUser],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
