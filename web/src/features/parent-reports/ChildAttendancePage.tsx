@@ -2,10 +2,8 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { ErrorBanner } from '../../components/Form'
 import { useResource } from '../../hooks/useResource'
-import { attendanceStatuses } from '../../types/attendance'
+import { useI18n } from '../../i18n/I18nContext'
 import type { ChildAttendance } from '../../types/parent'
-
-const statusLabel = Object.fromEntries(attendanceStatuses.map((s) => [s.value, s.label]))
 
 const statusStyle: Record<string, string> = {
   present: 'text-teal-800',
@@ -17,6 +15,7 @@ const statusStyle: Record<string, string> = {
 /** /parent/children/:studentId/attendance: one month at a time, opening on the current month. */
 export function ChildAttendancePage() {
   const { studentId } = useParams()
+  const { t, formatDate } = useI18n()
   const [month, setMonth] = useState<string | null>(null)
   const attendance = useResource<ChildAttendance>(
     `/my/children/${studentId}/attendance${month ? `?month=${month}` : ''}`,
@@ -29,16 +28,17 @@ export function ChildAttendancePage() {
     <section className="space-y-6 py-8">
       <div>
         <Link to="/parent" className="text-sm text-teal-700 hover:underline">
-          ← My children
+          {t('parent.backToChildren')}
         </Link>
         <h1 className="mt-2 text-2xl font-semibold text-slate-900">
-          Attendance{data ? ` · ${data.student.name}` : ''}
+          {t('childAttendance.title')}
+          {data ? ` · ${data.student.name}` : ''}
         </h1>
       </div>
 
       <div>
         <label htmlFor="attendance-month" className="text-sm font-medium text-slate-700">
-          Month
+          {t('childAttendance.month')}
         </label>
         <input
           id="attendance-month"
@@ -50,36 +50,32 @@ export function ChildAttendancePage() {
       </div>
 
       {attendance.error ? (
-        <ErrorBanner message={attendance.status === 404 ? 'This child is not linked to your account.' : attendance.error} />
+        <ErrorBanner message={attendance.status === 404 ? t('parent.childNotLinked') : attendance.error} />
       ) : !showing ? (
         <p role="status" className="text-slate-600">
-          Loading…
+          {t('common.loading')}
         </p>
       ) : (
         <>
           <dl className="flex flex-wrap gap-6 rounded-lg border border-slate-200 bg-white p-4 text-sm">
             {(['present', 'absent', 'late', 'leave'] as const).map((key) => (
               <div key={key}>
-                <dt className="text-slate-500">{statusLabel[key]}</dt>
+                <dt className="text-slate-500">{t(`attendance.status.${key}`)}</dt>
                 <dd className="text-lg font-semibold text-slate-900">{showing.totals[key]}</dd>
               </div>
             ))}
           </dl>
 
           {showing.days.length === 0 ? (
-            <p className="text-slate-600">No attendance has been recorded for this month.</p>
+            <p className="text-slate-600">{t('childAttendance.none')}</p>
           ) : (
             <ul className="divide-y divide-slate-100 rounded-lg border border-slate-200 bg-white">
               {showing.days.map((day) => (
                 <li key={day.date} className="flex justify-between px-4 py-2 text-sm">
                   <span className="text-slate-700">
-                    {new Date(`${day.date}T00:00:00`).toLocaleDateString(undefined, {
-                      weekday: 'short',
-                      day: 'numeric',
-                      month: 'short',
-                    })}
+                    {formatDate(`${day.date}T00:00:00`, { weekday: 'short', day: 'numeric', month: 'short' })}
                   </span>
-                  <span className={statusStyle[day.status]}>{statusLabel[day.status]}</span>
+                  <span className={statusStyle[day.status]}>{t(`attendance.status.${day.status}`)}</span>
                 </li>
               ))}
             </ul>

@@ -1,19 +1,32 @@
 /**
  * Small typed wrapper around fetch for the Laravel API.
- * Follows docs/API_CONVENTIONS.md: JSON in and out, `{ message, errors }` on failure.
+ * Follows docs/API_CONVENTIONS.md: JSON in and out, `{ message, code, errors, error_codes }` on failure.
  */
 
 const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000/api/v1'
 
 export class ApiError extends Error {
   readonly status: number
+  /** English messages per field (422). */
   readonly errors: Record<string, string[]>
+  /** Stable code for the whole error, e.g. "not_found"; translate it with i18n/errors. */
+  readonly code: string | null
+  /** Stable codes per field, e.g. { email: ['auth.failed'] }. */
+  readonly errorCodes: Record<string, string[]>
 
-  constructor(status: number, message: string, errors: Record<string, string[]> = {}) {
+  constructor(
+    status: number,
+    message: string,
+    errors: Record<string, string[]> = {},
+    code: string | null = null,
+    errorCodes: Record<string, string[]> = {},
+  ) {
     super(message)
     this.name = 'ApiError'
     this.status = status
     this.errors = errors
+    this.code = code
+    this.errorCodes = errorCodes
   }
 }
 
@@ -54,6 +67,8 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
       response.status,
       payload?.message ?? `Request failed with status ${response.status}`,
       payload?.errors ?? {},
+      payload?.code ?? null,
+      payload?.error_codes ?? {},
     )
   }
 

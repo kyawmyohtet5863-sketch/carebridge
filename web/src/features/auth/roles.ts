@@ -8,12 +8,5 @@ export const homePathFor: Record<UserRole, string> = {
   guardian: '/parent',
 }
 
-export const roleLabel: Record<UserRole, string> = {
-  main_admin: 'Main Admin',
-  sub_admin: 'Sub-admin',
-  teacher: 'Teacher',
-  guardian: 'Parent / Guardian',
-}
-
 /** Both administrator roles use the Administration panel. */
 export const adminRoles: UserRole[] = ['main_admin', 'sub_admin']

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Navigate, useLocation } from 'react-router'
+import { useI18n } from '../../i18n/I18nContext'
 import type { UserRole } from '../../types/user'
 import { useAuth } from './AuthContext'
 import { homePathFor } from './roles'
@@ -17,11 +18,12 @@ interface RequireAuthProps {
 export function RequireAuth({ roles, children }: RequireAuthProps) {
   const { status, user } = useAuth()
   const location = useLocation()
+  const { t } = useI18n()
 
   if (status === 'loading') {
     return (
       <p role="status" className="py-16 text-center text-slate-600">
-        Loading…
+        {t('common.loading')}
       </p>
     )
   }

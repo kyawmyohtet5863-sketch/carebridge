@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { ErrorBanner } from '../../components/Form'
 import { useResource } from '../../hooks/useResource'
+import { useI18n } from '../../i18n/I18nContext'
 import type { AttendanceRegister } from '../../types/attendance'
 import { RegisterForm } from './RegisterForm'
 
@@ -13,6 +14,7 @@ interface AttendanceSheetProps {
  * server defines it (the school's timezone).
  */
 export function AttendanceSheet({ sectionId }: AttendanceSheetProps) {
+  const { t } = useI18n()
   const [date, setDate] = useState<string | null>(null)
   const path = `/attendance?section_id=${sectionId}${date ? `&date=${date}` : ''}`
   const register = useResource<AttendanceRegister>(path)
@@ -26,7 +28,7 @@ export function AttendanceSheet({ sectionId }: AttendanceSheetProps) {
       <div className="flex flex-wrap items-end gap-4">
         <div>
           <label htmlFor="attendance-date" className="text-sm font-medium text-slate-700">
-            Date
+            {t('common.date')}
           </label>
           <input
             id="attendance-date"
@@ -40,7 +42,7 @@ export function AttendanceSheet({ sectionId }: AttendanceSheetProps) {
 
       {(register.loading && !register.data) || (waitingForDate && !register.error) ? (
         <p role="status" className="text-slate-600">
-          Loading…
+          {t('common.loading')}
         </p>
       ) : register.error && (!register.data || waitingForDate) ? (
         <ErrorBanner message={register.error} />

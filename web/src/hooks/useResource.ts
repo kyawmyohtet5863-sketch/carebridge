@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { ApiError, apiRequest } from '../api/client'
 import { useAuth } from '../features/auth/AuthContext'
+import { useI18n } from '../i18n/I18nContext'
+import { errorMessage } from '../i18n/errors'
 
 interface ResourceState<T> {
   data: T | null
@@ -16,13 +18,15 @@ export function useResource<T>(path: string): ResourceState<T> {
   const { token } = useAuth()
   const [data, setData] = useState<T | null>(null)
   const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const i18n = useI18n()
+  // The failure itself, so its message follows a language switch.
+  const [failure, setFailure] = useState<unknown>(null)
   const [status, setStatus] = useState<number | null>(null)
 
   const fetchOne = useCallback(() => apiRequest<{ data: T }>(path, { token }), [path, token])
 
   const fail = useCallback((err: unknown) => {
-    setError(err instanceof ApiError ? err.message : 'Could not reach the server.')
+    setFailure(err)
     setStatus(err instanceof ApiError ? err.status : null)
   }, [])
 
@@ -32,7 +36,7 @@ export function useResource<T>(path: string): ResourceState<T> {
       .then((response) => {
         if (stale) return
         setData(response.data)
-        setError(null)
+        setFailure(null)
         setStatus(null)
       })
       .catch((err: unknown) => {
@@ -49,12 +53,14 @@ export function useResource<T>(path: string): ResourceState<T> {
   const reload = useCallback(async () => {
     try {
       setData((await fetchOne()).data)
-      setError(null)
+      setFailure(null)
       setStatus(null)
     } catch (err) {
       fail(err)
     }
   }, [fetchOne, fail])
+
+  const error = failure === null ? null : errorMessage(failure, i18n)
 
   return { data, loading, error, status, reload }
 }

@@ -33,7 +33,7 @@ describe('authentication', () => {
 
     expect(await screen.findByRole('heading', { name: 'My classes' })).toBeInTheDocument()
     expect(localStorage.getItem('carebridge.token')).toBe('token-123')
-    const [, init] = fetchMock.mock.calls[0]
+    const [, init] = fetchMock.mock.calls.find(([, i]) => i?.method === 'POST')!
     expect(JSON.parse(init!.body as string)).toMatchObject({ email: 'teacher@example.test', password: 'password' })
   })
 

@@ -1,4 +1,5 @@
 import { DangerButton } from '../../components/Form'
+import { useI18n } from '../../i18n/I18nContext'
 
 interface Account {
   id: string
@@ -15,19 +16,20 @@ interface AccountActionsProps {
 
 /** Activate/deactivate and delete buttons for a teacher or guardian row. */
 export function AccountActions({ account, busy, onToggleActive, onDelete }: AccountActionsProps) {
+  const { t } = useI18n()
   return (
     <div className="flex gap-1">
       <button
         type="button"
         onClick={() => onToggleActive(account)}
         disabled={busy}
-        aria-label={`${account.is_active ? 'Deactivate' : 'Reactivate'} ${account.name}`}
+        aria-label={t(account.is_active ? 'common.deactivateAria' : 'common.reactivateAria', { name: account.name })}
         className="rounded-md px-2 py-1 text-sm font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-60"
       >
-        {account.is_active ? 'Deactivate' : 'Reactivate'}
+        {t(account.is_active ? 'common.deactivate' : 'common.reactivate')}
       </button>
-      <DangerButton onClick={() => onDelete(account)} disabled={busy} aria-label={`Delete ${account.name}`}>
-        Delete
+      <DangerButton onClick={() => onDelete(account)} disabled={busy} aria-label={t('common.deleteAria', { name: account.name })}>
+        {t('common.delete')}
       </DangerButton>
     </div>
   )

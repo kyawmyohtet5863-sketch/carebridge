@@ -30,11 +30,35 @@
 ```json
 {
   "message": "The submitted data is invalid.",
+  "code": "validation_failed",
   "errors": {
     "mark": ["The mark must not exceed the configured maximum."]
+  },
+  "error_codes": {
+    "mark": ["max"]
   }
 }
 ```
+
+## Error codes
+
+Every error response carries a stable `code` so clients can show the message in the reader's language (planning report v1.1, section 7). `message` and `errors` stay in English and are the fallback for codes a client does not know.
+
+| Status | `code` |
+| --- | --- |
+| 400 | `bad_request` |
+| 401 | `unauthenticated` |
+| 403 | `forbidden` |
+| 404 | `not_found` |
+| 405 | `method_not_allowed` |
+| 409 | `conflict` |
+| 422 | `validation_failed` |
+| 429 | `too_many_requests` |
+| Other | `server_error` |
+
+A `422` also carries `error_codes`: for each field, one code per failed rule, named after the Laravel rule in snake case (`required`, `max`, `date`, `in`, ...). Custom rule classes give `invalid`. Some errors have their own code, for example `auth.failed` for wrong sign-in details.
+
+Codes are part of the contract: renaming one is a breaking change. Text written by people (names, comments, reasons) is never translated.
 
 ## Authorization
 

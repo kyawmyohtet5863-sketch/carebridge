@@ -5,6 +5,8 @@ import { ErrorBanner, PrimaryButton, TextField } from '../../components/Form'
 import { StatusBadge } from '../../components/StatusBadge'
 import { useApiAction } from '../../hooks/useApiAction'
 import { useCollection } from '../../hooks/useCollection'
+import { useI18n } from '../../i18n/I18nContext'
+import { codeLabel } from '../../i18n/labels'
 import type { SubAdmin } from '../../types/access'
 import { scopeLabel } from './scopeLabel'
 
@@ -12,6 +14,7 @@ const emptyForm = { name: '', email: '', password: '' }
 
 /** /admin/sub-admins: Main Admin only. Accounts start with no access. */
 export function SubAdminsPage() {
+  const { t } = useI18n()
   const subAdmins = useCollection<SubAdmin>('/sub-admins')
   const save = useApiAction()
   const [form, setForm] = useState(emptyForm)
@@ -27,22 +30,20 @@ export function SubAdminsPage() {
   return (
     <section className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold text-slate-900">Sub-admin access</h1>
-        <p className="mt-1 text-sm text-slate-600">
-          A Sub-admin can only do what you grant, for the sections you choose. New accounts start with no access.
-        </p>
+        <h1 className="text-2xl font-semibold text-slate-900">{t('nav.subAdmins')}</h1>
+        <p className="mt-1 text-sm text-slate-600">{t('subAdmins.intro')}</p>
       </div>
 
       <form onSubmit={handleSubmit} className="grid gap-4 rounded-lg border border-slate-200 bg-white p-4 sm:grid-cols-4">
         <TextField
-          label="Name"
+          label={t('common.name')}
           required
           value={form.name}
           onChange={(e) => setForm({ ...form, name: e.target.value })}
           errors={save.fieldErrors.name}
         />
         <TextField
-          label="Email"
+          label={t('common.email')}
           type="email"
           required
           value={form.email}
@@ -50,7 +51,7 @@ export function SubAdminsPage() {
           errors={save.fieldErrors.email}
         />
         <TextField
-          label="First password"
+          label={t('common.firstPassword')}
           type="password"
           required
           minLength={8}
@@ -61,7 +62,7 @@ export function SubAdminsPage() {
         />
         <div className="flex items-end">
           <PrimaryButton type="submit" disabled={save.submitting}>
-            Add Sub-admin
+            {t('subAdmins.add')}
           </PrimaryButton>
         </div>
         <div className="sm:col-span-4">
@@ -74,10 +75,10 @@ export function SubAdminsPage() {
         rows={subAdmins.items}
         loading={subAdmins.loading}
         rowKey={(s) => s.id}
-        emptyMessage="No Sub-admins yet."
+        emptyMessage={t('subAdmins.empty')}
         columns={[
           {
-            header: 'Name',
+            header: t('common.name'),
             cell: (s) => (
               <>
                 <span className="font-medium text-slate-900">{s.name}</span>
@@ -85,31 +86,32 @@ export function SubAdminsPage() {
               </>
             ),
           },
-          { header: 'Status', cell: (s) => <StatusBadge active={s.is_active} /> },
+          { header: t('common.status'), cell: (s) => <StatusBadge active={s.is_active} /> },
           {
-            header: 'Current access',
+            header: t('subAdmins.currentAccess'),
             cell: (s) =>
               s.grants.length === 0 ? (
-                <span className="text-slate-500">None</span>
+                <span className="text-slate-500">{t('subAdmins.none')}</span>
               ) : (
                 <ul className="space-y-0.5">
                   {s.grants.map((g) => (
                     <li key={g.id}>
-                      {g.capability_label} <span className="text-slate-500">· {scopeLabel(g)}</span>
+                      {codeLabel(t, 'capability.', g.capability, g.capability_label)}{' '}
+                      <span className="text-slate-500">· {scopeLabel(g, t)}</span>
                     </li>
                   ))}
                 </ul>
               ),
           },
           {
-            header: 'Actions',
+            header: t('common.actions'),
             cell: (s) => (
               <Link
                 to={`/admin/sub-admins/${s.id}`}
-                aria-label={`Manage access for ${s.name}`}
+                aria-label={t('subAdmins.manageAria', { name: s.name })}
                 className="text-sm font-medium text-teal-700 hover:underline"
               >
-                Manage
+                {t('subAdmins.manage')}
               </Link>
             ),
           },

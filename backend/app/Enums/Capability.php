@@ -19,6 +19,7 @@ enum Capability: string
     case AssessmentsEdit = 'assessments.edit';
     case ReportsReview = 'reports.review';
     case ReportsPublish = 'reports.publish';
+    case SettingsLanguage = 'settings.language';
 
     public function label(): string
     {
@@ -31,6 +32,7 @@ enum Capability: string
             self::AssessmentsEdit => 'Enter and correct marks',
             self::ReportsReview => 'Review reports and return them',
             self::ReportsPublish => 'Publish reports',
+            self::SettingsLanguage => 'Change the school language',
         };
     }
 
@@ -45,12 +47,13 @@ enum Capability: string
             self::AssessmentsEdit => 'Marks and subject comments for any subject, while reports are not submitted.',
             self::ReportsReview => 'Read monthly reports and return submitted ones for correction.',
             self::ReportsPublish => 'Make submitted reports visible to families.',
+            self::SettingsLanguage => 'The default display language (English or Myanmar) for accounts that have not chosen their own.',
         };
     }
 
-    /** School structure is shared by every class, so it cannot be granted for one section. */
+    /** School settings are shared by every class, so they cannot be granted for one section. */
     public function isSchoolWideOnly(): bool
     {
-        return $this === self::SettingsAcademic;
+        return $this === self::SettingsAcademic || $this === self::SettingsLanguage;
     }
 }

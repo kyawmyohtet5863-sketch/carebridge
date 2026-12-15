@@ -3,8 +3,8 @@ import { Link } from 'react-router'
 import { DataTable } from '../../components/DataTable'
 import { ErrorBanner, SelectField } from '../../components/Form'
 import { useCollection } from '../../hooks/useCollection'
+import { useI18n } from '../../i18n/I18nContext'
 import type { LinkRequest } from '../../types/links'
-import { formatDate } from '../access/scopeLabel'
 import { sectionLabel } from '../academic-structure/sectionLabel'
 
 /**
@@ -13,44 +13,45 @@ import { sectionLabel } from '../academic-structure/sectionLabel'
  * match no student need a school-wide verifier.
  */
 export function LinkRequestsPage() {
+  const { t, formatDate } = useI18n()
   const [status, setStatus] = useState('pending')
   const requests = useCollection<LinkRequest>(`/link-requests?status=${status}&per_page=100`)
 
   return (
     <section className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold text-slate-900">Guardian link requests</h1>
-        <p className="mt-1 max-w-2xl text-slate-600">
-          A family only sees a child after you confirm the relationship. Knowing the child&apos;s name or student number is
-          not proof.
-        </p>
+        <h1 className="text-2xl font-semibold text-slate-900">{t('nav.linkRequests')}</h1>
+        <p className="mt-1 max-w-2xl text-slate-600">{t('linkRequests.intro')}</p>
       </div>
 
       <div className="max-w-xs">
-        <SelectField label="Show" value={status} onChange={(e) => setStatus(e.target.value)}>
-          <option value="pending">Waiting for a decision</option>
-          <option value="approved">Approved</option>
-          <option value="rejected">Rejected</option>
-          <option value="withdrawn">Withdrawn by the family</option>
-          <option value="all">All</option>
+        <SelectField label={t('linkRequests.show')} value={status} onChange={(e) => setStatus(e.target.value)}>
+          {(['pending', 'approved', 'rejected', 'withdrawn', 'all'] as const).map((value) => (
+            <option key={value} value={value}>
+              {t(`linkRequests.filter.${value}`)}
+            </option>
+          ))}
         </SelectField>
       </div>
 
       <ErrorBanner message={requests.error} />
       {requests.loading ? (
         <p role="status" className="text-slate-600">
-          Loading…
+          {t('common.loading')}
         </p>
       ) : (
         <DataTable
           rows={requests.items}
           rowKey={(r) => r.id}
-          emptyMessage={status === 'pending' ? 'No requests are waiting.' : 'No requests.'}
+          emptyMessage={status === 'pending' ? t('linkRequests.nonePending') : t('linkRequests.none')}
           columns={[
-            { header: 'Sent', cell: (r) => formatDate(r.submitted_at) },
-            { header: 'Family member', cell: (r) => `${r.guardian.name} (${r.claim.relationship})` },
+            { header: t('linkRequests.sent'), cell: (r) => formatDate(r.submitted_at) },
             {
-              header: 'Asks for',
+              header: t('linkRequests.family'),
+              cell: (r) => t('linkRequests.familyCell', { name: r.guardian.name, relationship: r.claim.relationship }),
+            },
+            {
+              header: t('linkRequests.asksFor'),
               cell: (r) => (
                 <>
                   {r.claim.student_name} <span className="font-mono text-sm text-slate-600">{r.claim.student_number}</span>
@@ -58,23 +59,23 @@ export function LinkRequestsPage() {
               ),
             },
             {
-              header: 'School record',
+              header: t('linkRequests.record'),
               cell: (r) =>
                 r.student ? (
                   `${r.student.name}${r.student.section ? `, ${sectionLabel(r.student.section)}` : ''}`
                 ) : (
-                  <span className="text-amber-800">No student with this number</span>
+                  <span className="text-amber-800">{t('linkRequests.noStudent')}</span>
                 ),
             },
             {
-              header: 'Action',
+              header: t('linkRequests.action'),
               cell: (r) => (
                 <Link
                   to={`/admin/link-requests/${r.id}`}
-                  aria-label={`Review request from ${r.guardian.name} for ${r.claim.student_name}`}
+                  aria-label={t('linkRequests.reviewAria', { guardian: r.guardian.name, student: r.claim.student_name })}
                   className="text-sm font-medium text-teal-700 hover:underline"
                 >
-                  {r.status === 'pending' ? 'Review' : 'View'}
+                  {t(r.status === 'pending' ? 'linkRequests.review' : 'linkRequests.view')}
                 </Link>
               ),
             },

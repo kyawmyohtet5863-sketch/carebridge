@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
-import { ApiError, apiRequest } from '../api/client'
+import { apiRequest } from '../api/client'
 import { useAuth } from '../features/auth/AuthContext'
+import { useI18n } from '../i18n/I18nContext'
+import { errorMessage } from '../i18n/errors'
 
 /** Laravel pagination metadata, present on paginated endpoints such as /students. */
 export interface PageMeta {
@@ -25,7 +27,6 @@ interface CollectionState<T> {
   reload: () => Promise<void>
 }
 
-const errorMessage = (err: unknown) => (err instanceof ApiError ? err.message : 'Could not reach the server.')
 
 /**
  * Loads a `{ data: T[] }` list from the API with the signed-in user's token.
@@ -36,14 +37,16 @@ export function useCollection<T>(path: string): CollectionState<T> {
   const [items, setItems] = useState<T[]>([])
   const [meta, setMeta] = useState<PageMeta | null>(null)
   const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const i18n = useI18n()
+  // The failure itself, so its message follows a language switch.
+  const [failure, setFailure] = useState<unknown>(null)
 
   const fetchList = useCallback(() => apiRequest<ListResponse<T>>(path, { token }), [path, token])
 
   const apply = useCallback((response: ListResponse<T>) => {
     setItems(response.data)
     setMeta(response.meta ?? null)
-    setError(null)
+    setFailure(null)
   }, [])
 
   // A response that arrives after the path or token changed (or after
@@ -55,7 +58,7 @@ export function useCollection<T>(path: string): CollectionState<T> {
         if (!stale) apply(response)
       })
       .catch((err: unknown) => {
-        if (!stale) setError(errorMessage(err))
+        if (!stale) setFailure(err)
       })
       .finally(() => {
         if (!stale) setLoading(false)
@@ -69,9 +72,11 @@ export function useCollection<T>(path: string): CollectionState<T> {
     try {
       apply(await fetchList())
     } catch (err) {
-      setError(errorMessage(err))
+      setFailure(err)
     }
   }, [fetchList, apply])
+
+  const error = failure === null ? null : errorMessage(failure, i18n)
 
   return { items, meta, loading, error, reload }
 }

@@ -3,6 +3,7 @@ import { MemoryRouter } from 'react-router'
 import { vi } from 'vitest'
 import { AppRoutes } from '../app/AppRoutes'
 import { AuthProvider } from '../features/auth/AuthProvider'
+import { I18nProvider } from '../i18n/I18nProvider'
 import type { User } from '../types/user'
 
 export const API = 'http://api.test/api/v1'
@@ -22,6 +23,7 @@ export const adminUser: User = {
     'assessments.edit': 'school',
     'reports.review': 'school',
     'reports.publish': 'school',
+    'settings.language': 'school',
   },
 }
 
@@ -40,13 +42,26 @@ type Handler = (init: RequestInit) => Response | Promise<Response>
 export function mockApi(handlers: Record<string, Handler>) {
   const fetchMock = vi.fn(async (url: string, init: RequestInit = {}) => {
     const key = `${init.method ?? 'GET'} ${url.replace(API, '')}`
-    const handler = handlers[key]
+    // Signed-out pages ask for the school's default language; English unless a test says otherwise.
+    const handler = handlers[key] ?? (key === 'GET /school' ? schoolDefault('en') : undefined)
     if (!handler) throw new Error(`Unexpected request: ${key}`)
     return handler(init)
   })
   vi.stubGlobal('fetch', fetchMock)
   return fetchMock
 }
+
+/** GET /school answering with this default language. */
+export const schoolDefault = (locale: 'en' | 'my') => () =>
+  json(200, {
+    data: {
+      default_locale: locale,
+      locales: [
+        { code: 'en', name: 'English' },
+        { code: 'my', name: 'မြန်မာ' },
+      ],
+    },
+  })
 
 export const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
@@ -57,7 +72,9 @@ export function renderAt(path: string) {
   return render(
     <MemoryRouter initialEntries={[path]}>
       <AuthProvider>
-        <AppRoutes />
+        <I18nProvider>
+          <AppRoutes />
+        </I18nProvider>
       </AuthProvider>
     </MemoryRouter>,
   )

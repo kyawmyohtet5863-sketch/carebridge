@@ -1,6 +1,7 @@
 import { Fragment, type ReactNode, useState } from 'react'
 import { ErrorBanner } from '../../components/Form'
 import { useCollection } from '../../hooks/useCollection'
+import { useI18n } from '../../i18n/I18nContext'
 import type { ExamPeriod } from '../../types/results'
 import { ExamPeriodSelect } from './ExamPeriodSelect'
 
@@ -12,6 +13,7 @@ interface ExamPeriodPanelProps {
 
 /** Exam period picker for one academic year. Opens on the newest period. */
 export function ExamPeriodPanel({ academicYearId, children }: ExamPeriodPanelProps) {
+  const { t } = useI18n()
   const periods = useCollection<ExamPeriod>(`/exam-periods?academic_year_id=${academicYearId}`)
   const [chosenId, setChosenId] = useState<number | null>(null)
   const period = periods.items.find((p) => p.id === chosenId) ?? periods.items[0] ?? null
@@ -19,7 +21,7 @@ export function ExamPeriodPanel({ academicYearId, children }: ExamPeriodPanelPro
   if (periods.loading) {
     return (
       <p role="status" className="text-slate-600">
-        Loading…
+        {t('common.loading')}
       </p>
     )
   }
@@ -27,7 +29,7 @@ export function ExamPeriodPanel({ academicYearId, children }: ExamPeriodPanelPro
   if (!period) {
     return (
       <p className="rounded-lg border border-slate-200 bg-white p-6 text-slate-600">
-        No exam periods have been set up for this academic year yet. Please contact the school administrator.
+        {t('examPeriod.none')}
       </p>
     )
   }

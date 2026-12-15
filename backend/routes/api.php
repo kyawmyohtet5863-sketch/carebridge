@@ -12,6 +12,7 @@ use App\Http\Controllers\Api\V1\MyLinkRequestController;
 use App\Http\Controllers\Api\V1\ParentPortalController;
 use App\Http\Controllers\Api\V1\ResultsController;
 use App\Http\Controllers\Api\V1\SchoolClassController;
+use App\Http\Controllers\Api\V1\SchoolSettingsController;
 use App\Http\Controllers\Api\V1\SectionController;
 use App\Http\Controllers\Api\V1\StudentController;
 use App\Http\Controllers\Api\V1\StudentGuardianController;
@@ -30,11 +31,14 @@ Route::prefix('v1')->group(function () {
     // Public. Rate limited to slow down password guessing.
     Route::post('auth/login', [AuthController::class, 'login'])
         ->middleware('throttle:10,1');
+    // The school's default language, for the sign-in page. Nothing private.
+    Route::get('school', [SchoolSettingsController::class, 'show']);
 
     // Everything below requires a valid bearer token.
     Route::middleware('auth:sanctum')->group(function () {
         Route::post('auth/logout', [AuthController::class, 'logout']);
         Route::get('me', [AuthController::class, 'me']);
+        Route::patch('me', [AuthController::class, 'updateMe']);
 
         // Administration panel: Main Admin and Sub-admins. A Main Admin may do
         // everything; a Sub-admin only what has been granted to them, checked
@@ -46,6 +50,8 @@ Route::prefix('v1')->group(function () {
             Route::apiResource('classes', SchoolClassController::class)->only(['index', 'show']);
             Route::apiResource('sections', SectionController::class)->only(['index', 'show']);
             Route::apiResource('subjects', SubjectController::class)->only(['index', 'show']);
+            Route::patch('school', [SchoolSettingsController::class, 'update'])->middleware('capability:settings.language');
+
             Route::middleware('capability:settings.academic')->group(function () {
                 Route::apiResource('academic-years', AcademicYearController::class)->only(['store', 'update', 'destroy']);
                 Route::apiResource('classes', SchoolClassController::class)->only(['store', 'update', 'destroy']);

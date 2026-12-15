@@ -1,4 +1,5 @@
 import { SelectField } from '../../components/Form'
+import { useI18n } from '../../i18n/I18nContext'
 import type { ExamPeriod } from '../../types/results'
 
 interface ExamPeriodSelectProps {
@@ -9,9 +10,10 @@ interface ExamPeriodSelectProps {
 
 /** Exam periods of one academic year, newest first (the API's order). */
 export function ExamPeriodSelect({ periods, value, onChange }: ExamPeriodSelectProps) {
+  const { t } = useI18n()
   return (
-    <SelectField label="Exam period" value={value ?? ''} onChange={(e) => e.target.value && onChange(Number(e.target.value))}>
-      {value === null && <option value="">Select…</option>}
+    <SelectField label={t('examPeriod.label')} value={value ?? ''} onChange={(e) => e.target.value && onChange(Number(e.target.value))}>
+      {value === null && <option value="">{t('common.select')}</option>}
       {periods.map((p) => (
         <option key={p.id} value={p.id}>
           {p.name}

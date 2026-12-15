@@ -3,11 +3,13 @@ import { DataTable } from '../../components/DataTable'
 import { DangerButton, ErrorBanner, PrimaryButton, TextField } from '../../components/Form'
 import { useApiAction } from '../../hooks/useApiAction'
 import { useCollection } from '../../hooks/useCollection'
+import { useI18n } from '../../i18n/I18nContext'
 import type { AcademicYear } from '../../types/academic'
 
 const emptyForm = { name: '', starts_on: '', ends_on: '', is_current: false }
 
 export function AcademicYearsPage() {
+  const { t } = useI18n()
   const years = useCollection<AcademicYear>('/academic-years')
   const save = useApiAction()
   const remove = useApiAction()
@@ -22,17 +24,17 @@ export function AcademicYearsPage() {
   }
 
   async function handleDelete(year: AcademicYear) {
-    if (!window.confirm(`Delete academic year ${year.name}?`)) return
+    if (!window.confirm(t('years.deleteConfirm', { name: year.name }))) return
     if (await remove.run('DELETE', `/academic-years/${year.id}`)) await years.reload()
   }
 
   return (
     <section className="space-y-6">
-      <h1 className="text-2xl font-semibold text-slate-900">Academic years</h1>
+      <h1 className="text-2xl font-semibold text-slate-900">{t('nav.academicYears')}</h1>
 
       <form onSubmit={handleSubmit} className="grid gap-4 rounded-lg border border-slate-200 bg-white p-4 sm:grid-cols-4">
         <TextField
-          label="Name"
+          label={t('common.name')}
           placeholder="2027-2028"
           required
           value={form.name}
@@ -40,7 +42,7 @@ export function AcademicYearsPage() {
           errors={save.fieldErrors.name}
         />
         <TextField
-          label="Starts on"
+          label={t('common.startsOn')}
           type="date"
           required
           value={form.starts_on}
@@ -48,7 +50,7 @@ export function AcademicYearsPage() {
           errors={save.fieldErrors.starts_on}
         />
         <TextField
-          label="Ends on"
+          label={t('common.endsOn')}
           type="date"
           required
           value={form.ends_on}
@@ -62,10 +64,10 @@ export function AcademicYearsPage() {
               checked={form.is_current}
               onChange={(e) => setForm({ ...form, is_current: e.target.checked })}
             />
-            Current year
+            {t('years.currentYear')}
           </label>
           <PrimaryButton type="submit" disabled={save.submitting}>
-            Add year
+            {t('years.add')}
           </PrimaryButton>
         </div>
         <div className="sm:col-span-4">
@@ -78,17 +80,24 @@ export function AcademicYearsPage() {
         rows={years.items}
         loading={years.loading}
         rowKey={(y) => y.id}
-        emptyMessage="No academic years yet."
+        emptyMessage={t('years.empty')}
         columns={[
-          { header: 'Name', cell: (y) => y.name },
-          { header: 'Starts', cell: (y) => y.starts_on },
-          { header: 'Ends', cell: (y) => y.ends_on },
-          { header: 'Status', cell: (y) => (y.is_current ? <span className="font-medium text-teal-700">Current</span> : '') },
+          { header: t('common.name'), cell: (y) => y.name },
+          { header: t('years.starts'), cell: (y) => y.starts_on },
+          { header: t('years.ends'), cell: (y) => y.ends_on },
           {
-            header: 'Actions',
+            header: t('common.status'),
+            cell: (y) => (y.is_current ? <span className="font-medium text-teal-700">{t('years.current')}</span> : ''),
+          },
+          {
+            header: t('common.actions'),
             cell: (y) => (
-              <DangerButton onClick={() => handleDelete(y)} disabled={remove.submitting} aria-label={`Delete ${y.name}`}>
-                Delete
+              <DangerButton
+                onClick={() => handleDelete(y)}
+                disabled={remove.submitting}
+                aria-label={t('common.deleteAria', { name: y.name })}
+              >
+                {t('common.delete')}
               </DangerButton>
             ),
           },

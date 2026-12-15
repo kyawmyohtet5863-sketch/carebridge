@@ -3,8 +3,9 @@ import { Link, useParams } from 'react-router'
 import { DangerButton, ErrorBanner, PrimaryButton, SelectField, TextField } from '../../components/Form'
 import { useApiAction } from '../../hooks/useApiAction'
 import { useResource } from '../../hooks/useResource'
+import { useI18n } from '../../i18n/I18nContext'
+import { codeLabel } from '../../i18n/labels'
 import { type LinkRequest, type LinkStudent, verificationMethods } from '../../types/links'
-import { formatDate } from '../access/scopeLabel'
 import { sectionLabel } from '../academic-structure/sectionLabel'
 
 const emptyApproval = { verification_method: '', evidence_note: '', reason: '', expires_on: '' }
@@ -15,22 +16,23 @@ const emptyApproval = { verification_method: '', evidence_note: '', reason: '', 
  * reason the family does not see.
  */
 export function LinkRequestDetailPage() {
+  const { t } = useI18n()
   const { requestId = '' } = useParams()
   const request = useResource<LinkRequest>(`/link-requests/${requestId}`)
 
   if (request.loading) {
     return (
       <p role="status" className="text-slate-600">
-        Loading…
+        {t('common.loading')}
       </p>
     )
   }
   if (!request.data) {
     return (
       <section className="space-y-4">
-        <ErrorBanner message={request.status === 404 ? 'Request not found.' : request.error} />
+        <ErrorBanner message={request.status === 404 ? t('linkRequest.notFound') : request.error} />
         <Link to="/admin/link-requests" className="text-teal-700 underline">
-          Back to guardian link requests
+          {t('linkRequest.backToList')}
         </Link>
       </section>
     )
@@ -40,6 +42,7 @@ export function LinkRequestDetailPage() {
 }
 
 function RequestReview({ request, onDecided }: { request: LinkRequest; onDecided: () => Promise<void> }) {
+  const { t, formatDate } = useI18n()
   const approve = useApiAction()
   const reject = useApiAction()
   const lookup = useApiAction()
@@ -50,7 +53,7 @@ function RequestReview({ request, onDecided }: { request: LinkRequest; onDecided
 
   const student = chosen ?? request.student
   const pending = request.status === 'pending'
-  const method = verificationMethods.find((m) => m.value === approval.verification_method)
+  const method = verificationMethods.find((m) => m === approval.verification_method)
 
   async function handleLookup(event: FormEvent) {
     event.preventDefault()
@@ -84,70 +87,71 @@ function RequestReview({ request, onDecided }: { request: LinkRequest; onDecided
     <section className="space-y-8">
       <div>
         <Link to="/admin/link-requests" className="text-sm text-teal-700 hover:underline">
-          ← Guardian link requests
+          {t('linkRequest.back')}
         </Link>
         <h1 className="mt-2 text-2xl font-semibold text-slate-900">
-          {request.guardian.name} asks to see {request.claim.student_name}
+          {t('linkRequest.title', { guardian: request.guardian.name, student: request.claim.student_name })}
         </h1>
         <p className="mt-1 text-slate-600">
-          Sent {formatDate(request.submitted_at)} · {request.guardian.email}
+          {t('linkRequest.sent', { date: formatDate(request.submitted_at) })} · {request.guardian.email}
           {request.guardian.phone && ` · ${request.guardian.phone}`}
-          {!request.guardian.is_active && ' · Account deactivated'}
+          {!request.guardian.is_active && ` · ${t('linkRequest.deactivated')}`}
         </p>
       </div>
 
       <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
         <table className="w-full text-left text-sm">
-          <caption className="sr-only">What the family says compared with the school record</caption>
+          <caption className="sr-only">{t('linkRequest.caption')}</caption>
           <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
             <tr>
               <th scope="col" className="px-4 py-2 font-medium" />
               <th scope="col" className="px-4 py-2 font-medium">
-                The family says
+                {t('linkRequest.familySays')}
               </th>
               <th scope="col" className="px-4 py-2 font-medium">
-                School record
+                {t('linkRequest.schoolRecord')}
               </th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
-            <Row label="Student number" claim={request.claim.student_number} record={student?.student_number ?? 'No match'} />
             <Row
-              label="Name"
+              label={t('common.studentNumber')}
+              claim={request.claim.student_number}
+              record={student?.student_number ?? t('linkRequest.noMatch')}
+            />
+            <Row
+              label={t('common.name')}
               claim={request.claim.student_name}
               record={student?.name ?? '—'}
               differs={!chosen && request.checks.name_matches === false}
             />
             <Row
-              label="Date of birth"
-              claim={request.claim.date_of_birth ?? 'Not given'}
+              label={t('common.dateOfBirth')}
+              claim={request.claim.date_of_birth ?? t('linkRequest.notGiven')}
               record={student?.date_of_birth ?? '—'}
               differs={!chosen && request.checks.date_of_birth_matches === false}
             />
-            <Row label="Class" claim="—" record={student?.section ? sectionLabel(student.section) : '—'} />
-            <Row label="Relationship" claim={request.claim.relationship} record="—" />
+            <Row label={t('common.class')} claim="—" record={student?.section ? sectionLabel(student.section) : '—'} />
+            <Row label={t('common.relationship')} claim={request.claim.relationship} record="—" />
           </tbody>
         </table>
       </div>
       {request.claim.note && (
         <p className="text-slate-700">
-          <span className="font-medium">Their note:</span> {request.claim.note}
+          <span className="font-medium">{t('linkRequest.note')}</span> {request.claim.note}
         </p>
       )}
-      <p className="text-sm text-slate-600">
-        Matching details are not proof. Confirm the relationship the way the school normally does, for example with an
-        identity check or the enrollment records.
-      </p>
+      <p className="text-sm text-slate-600">{t('linkRequest.notProof')}</p>
 
       {request.decision && <Decision request={request} />}
-      {!pending && !request.decision && <p className="text-slate-600">The family withdrew this request.</p>}
+      {!pending && !request.decision && <p className="text-slate-600">{t('linkRequest.withdrawn')}</p>}
 
       {pending && (
         <>
           <form onSubmit={handleLookup} className="flex flex-wrap items-end gap-3">
             <div className="min-w-56">
               <TextField
-                label={request.student ? 'Wrong child? Find by student number' : 'Find the student by number'}
+                label={t(request.student ? 'linkRequest.lookupWrong' : 'linkRequest.lookupFind')}
                 value={lookupNumber}
                 onChange={(e) => setLookupNumber(e.target.value)}
                 errors={lookup.fieldErrors.student_number}
@@ -158,11 +162,11 @@ function RequestReview({ request, onDecided }: { request: LinkRequest; onDecided
               disabled={lookup.submitting || !lookupNumber}
               className="rounded-md border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-60"
             >
-              Find
+              {t('linkRequest.find')}
             </button>
             {chosen && (
               <button type="button" onClick={() => setChosen(null)} className="px-2 py-2 text-sm text-slate-600">
-                Use the original match
+                {t('linkRequest.useOriginal')}
               </button>
             )}
             <div className="w-full">
@@ -171,37 +175,37 @@ function RequestReview({ request, onDecided }: { request: LinkRequest; onDecided
           </form>
 
           <form onSubmit={handleApprove} className="space-y-4 rounded-lg border border-slate-200 bg-white p-4">
-            <h2 className="text-lg font-medium text-slate-900">Approve</h2>
+            <h2 className="text-lg font-medium text-slate-900">{t('linkRequest.approve')}</h2>
             <div className="grid gap-4 sm:grid-cols-2">
               <SelectField
-                label="How did you check?"
+                label={t('links.howChecked')}
                 required
                 value={approval.verification_method}
                 onChange={(e) => setApproval({ ...approval, verification_method: e.target.value })}
                 errors={approve.fieldErrors.verification_method}
               >
-                <option value="">Select…</option>
+                <option value="">{t('common.select')}</option>
                 {verificationMethods.map((m) => (
-                  <option key={m.value} value={m.value}>
-                    {m.label}
+                  <option key={m} value={m}>
+                    {t(`verification.${m}`)}
                   </option>
                 ))}
               </SelectField>
               <TextField
-                label="Relationship"
+                label={t('common.relationship')}
                 value={approval.relationship}
                 onChange={(e) => setApproval({ ...approval, relationship: e.target.value })}
                 errors={approve.fieldErrors.relationship}
               />
               <TextField
-                label="Evidence (only verifiers see this)"
-                placeholder="e.g. ID checked against the enrollment form"
+                label={t('linkRequest.evidence')}
+                placeholder={t('linkRequest.evidenceHint')}
                 value={approval.evidence_note}
                 onChange={(e) => setApproval({ ...approval, evidence_note: e.target.value })}
                 errors={approve.fieldErrors.evidence_note}
               />
               <TextField
-                label="Ends after (optional)"
+                label={t('common.endsAfter')}
                 type="date"
                 value={approval.expires_on}
                 onChange={(e) => setApproval({ ...approval, expires_on: e.target.value })}
@@ -209,7 +213,7 @@ function RequestReview({ request, onDecided }: { request: LinkRequest; onDecided
               />
             </div>
             <TextField
-              label="Reason"
+              label={t('common.reason')}
               required
               value={approval.reason}
               onChange={(e) => setApproval({ ...approval, reason: e.target.value })}
@@ -217,35 +221,44 @@ function RequestReview({ request, onDecided }: { request: LinkRequest; onDecided
             />
             {student ? (
               <p role="note" className="rounded-md bg-teal-50 p-3 text-sm text-teal-900">
-                Before you approve: {request.guardian.name} will see published reports and attendance for {student.name}
-                {student.section ? ` (${sectionLabel(student.section)})` : ''}
-                {approval.expires_on ? ` until ${approval.expires_on}` : ' until the link is removed'}
-                {method ? `. Checked by: ${method.label.toLowerCase()}.` : '.'}
+                {t('linkRequest.preview', {
+                  guardian: request.guardian.name,
+                  student: student.name,
+                  section: student.section
+                    ? t('linkRequest.preview.section', { section: sectionLabel(student.section) })
+                    : '',
+                  until: approval.expires_on
+                    ? t('linkRequest.preview.untilDate', { date: approval.expires_on })
+                    : t('linkRequest.preview.untilRemoved'),
+                  method: method
+                    ? t('linkRequest.preview.method', { method: t(`verification.${method}`).toLowerCase() })
+                    : t('linkRequest.preview.noMethod'),
+                })}
               </p>
             ) : (
               <p role="note" className="rounded-md bg-amber-50 p-3 text-sm text-amber-900">
-                No student matches this request. Find the right student first, or reject it.
+                {t('linkRequest.noStudent')}
               </p>
             )}
             <ErrorBanner message={approve.error ?? approve.fieldErrors.student_id?.[0] ?? null} />
             <PrimaryButton type="submit" disabled={approve.submitting || !student}>
-              Approve and link
+              {t('linkRequest.approveButton')}
             </PrimaryButton>
           </form>
 
           <form onSubmit={handleReject} className="space-y-4 rounded-lg border border-slate-200 bg-white p-4">
-            <h2 className="text-lg font-medium text-slate-900">Reject</h2>
+            <h2 className="text-lg font-medium text-slate-900">{t('linkRequest.reject')}</h2>
             <TextField
-              label="Reason (the family does not see this)"
+              label={t('linkRequest.rejectReason')}
               required
               value={rejectReason}
               onChange={(e) => setRejectReason(e.target.value)}
               errors={reject.fieldErrors.reason}
             />
-            <p className="text-sm text-slate-600">The family is told the school could not confirm the request and is asked to contact the office.</p>
+            <p className="text-sm text-slate-600">{t('linkRequest.rejectHint')}</p>
             <ErrorBanner message={reject.error} />
             <DangerButton type="submit" disabled={reject.submitting}>
-              Reject request
+              {t('linkRequest.rejectButton')}
             </DangerButton>
           </form>
         </>
@@ -255,6 +268,7 @@ function RequestReview({ request, onDecided }: { request: LinkRequest; onDecided
 }
 
 function Row({ label, claim, record, differs }: { label: string; claim: ReactNode; record: ReactNode; differs?: boolean }) {
+  const { t } = useI18n()
   return (
     <tr>
       <th scope="row" className="px-4 py-2 font-medium text-slate-700">
@@ -263,23 +277,26 @@ function Row({ label, claim, record, differs }: { label: string; claim: ReactNod
       <td className="px-4 py-2 text-slate-800">{claim}</td>
       <td className={`px-4 py-2 ${differs ? 'font-medium text-amber-800' : 'text-slate-800'}`}>
         {record}
-        {differs && ' (differs)'}
+        {differs && t('linkRequest.differs')}
       </td>
     </tr>
   )
 }
 
 function Decision({ request }: { request: LinkRequest }) {
+  const { t, formatDate } = useI18n()
   const d = request.decision!
   const approved = request.status === 'approved'
+  const vars = { name: d.by ?? '', date: d.at ? formatDate(d.at) : '—' }
+  const methodLabel = codeLabel(t, 'verification.', d.verification_method, d.verification_method_label)
   return (
     <div className={`rounded-lg border p-4 ${approved ? 'border-teal-200 bg-teal-50' : 'border-slate-200 bg-slate-50'}`}>
       <h2 className="font-medium text-slate-900">
-        {approved ? 'Approved' : 'Rejected'} by {d.by} on {d.at ? formatDate(d.at) : '—'}
+        {t(approved ? 'linkRequest.approvedBy' : 'linkRequest.rejectedBy', vars)}
       </h2>
-      {d.verification_method_label && <p className="text-sm text-slate-700">Checked by: {d.verification_method_label}</p>}
-      {d.evidence_note && <p className="text-sm text-slate-700">Evidence: {d.evidence_note}</p>}
-      <p className="text-sm text-slate-700">Reason: {d.reason}</p>
+      {methodLabel && <p className="text-sm text-slate-700">{t('linkRequest.checkedBy', { method: methodLabel })}</p>}
+      {d.evidence_note && <p className="text-sm text-slate-700">{t('linkRequest.evidenceText', { note: d.evidence_note })}</p>}
+      <p className="text-sm text-slate-700">{t('linkRequest.reasonText', { reason: d.reason ?? '' })}</p>
     </div>
   )
 }

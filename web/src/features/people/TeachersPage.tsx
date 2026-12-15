@@ -4,12 +4,14 @@ import { ErrorBanner, PrimaryButton, TextField } from '../../components/Form'
 import { StatusBadge } from '../../components/StatusBadge'
 import { useApiAction } from '../../hooks/useApiAction'
 import { useCollection } from '../../hooks/useCollection'
+import { useI18n } from '../../i18n/I18nContext'
 import type { Teacher } from '../../types/people'
 import { AccountActions } from './AccountActions'
 
 const emptyForm = { name: '', email: '', staff_number: '', password: '' }
 
 export function TeachersPage() {
+  const { t } = useI18n()
   const teachers = useCollection<Teacher>('/teachers')
   const save = useApiAction()
   const change = useApiAction()
@@ -28,24 +30,24 @@ export function TeachersPage() {
   }
 
   async function handleDelete(teacher: { id: string; name: string }) {
-    if (!window.confirm(`Delete ${teacher.name}'s account?`)) return
+    if (!window.confirm(t('teachers.deleteConfirm', { name: teacher.name }))) return
     if (await change.run('DELETE', `/teachers/${teacher.id}`)) await teachers.reload()
   }
 
   return (
     <section className="space-y-6">
-      <h1 className="text-2xl font-semibold text-slate-900">Teachers</h1>
+      <h1 className="text-2xl font-semibold text-slate-900">{t('nav.teachers')}</h1>
 
       <form onSubmit={handleSubmit} className="grid gap-4 rounded-lg border border-slate-200 bg-white p-4 sm:grid-cols-5">
         <TextField
-          label="Name"
+          label={t('common.name')}
           required
           value={form.name}
           onChange={(e) => setForm({ ...form, name: e.target.value })}
           errors={save.fieldErrors.name}
         />
         <TextField
-          label="Email"
+          label={t('common.email')}
           type="email"
           required
           autoComplete="off"
@@ -54,13 +56,13 @@ export function TeachersPage() {
           errors={save.fieldErrors.email}
         />
         <TextField
-          label="Staff number"
+          label={t('teachers.staffNumber')}
           value={form.staff_number}
           onChange={(e) => setForm({ ...form, staff_number: e.target.value })}
           errors={save.fieldErrors.staff_number}
         />
         <TextField
-          label="First password"
+          label={t('common.firstPassword')}
           type="password"
           required
           minLength={8}
@@ -71,7 +73,7 @@ export function TeachersPage() {
         />
         <div className="flex items-end">
           <PrimaryButton type="submit" disabled={save.submitting}>
-            Add teacher
+            {t('teachers.add')}
           </PrimaryButton>
         </div>
         <div className="sm:col-span-5">
@@ -83,17 +85,17 @@ export function TeachersPage() {
       <DataTable
         rows={teachers.items}
         loading={teachers.loading}
-        rowKey={(t) => t.id}
-        emptyMessage="No teachers yet."
+        rowKey={(row) => row.id}
+        emptyMessage={t('teachers.empty')}
         columns={[
-          { header: 'Name', cell: (t) => t.name },
-          { header: 'Email', cell: (t) => t.email },
-          { header: 'Staff number', cell: (t) => t.staff_number ?? '—' },
-          { header: 'Status', cell: (t) => <StatusBadge active={t.is_active} /> },
+          { header: t('common.name'), cell: (row) => row.name },
+          { header: t('common.email'), cell: (row) => row.email },
+          { header: t('teachers.staffNumber'), cell: (row) => row.staff_number ?? '—' },
+          { header: t('common.status'), cell: (row) => <StatusBadge active={row.is_active} /> },
           {
-            header: 'Actions',
-            cell: (t) => (
-              <AccountActions account={t} busy={change.submitting} onToggleActive={toggleActive} onDelete={handleDelete} />
+            header: t('common.actions'),
+            cell: (row) => (
+              <AccountActions account={row} busy={change.submitting} onToggleActive={toggleActive} onDelete={handleDelete} />
             ),
           },
         ]}

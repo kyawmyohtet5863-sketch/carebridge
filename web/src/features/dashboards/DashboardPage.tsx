@@ -1,8 +1,8 @@
 import { Link } from 'react-router'
 import { useCollection } from '../../hooks/useCollection'
 import type { LinkRequest } from '../../types/links'
+import { useI18n } from '../../i18n/I18nContext'
 import { useAuth } from '../auth/AuthContext'
-import { roleLabel } from '../auth/roles'
 import { useAccess } from '../auth/useAccess'
 
 interface DashboardPageProps {
@@ -14,15 +14,16 @@ interface DashboardPageProps {
 /** Placeholder home page for each role, replaced feature by feature. */
 export function DashboardPage({ title, upcoming }: DashboardPageProps) {
   const { user } = useAuth()
+  const { t } = useI18n()
 
   return (
     <section className="py-10">
-      <p className="text-sm font-medium text-teal-700">{user && roleLabel[user.role]}</p>
+      <p className="text-sm font-medium text-teal-700">{user && t(`role.${user.role}`)}</p>
       <h1 className="mt-1 text-2xl font-semibold text-slate-900">{title}</h1>
-      <p className="mt-2 text-slate-600">Welcome, {user?.name}.</p>
+      <p className="mt-2 text-slate-600">{t('common.welcome', { name: user?.name ?? '' })}</p>
 
       <div className="mt-8 rounded-lg border border-slate-200 bg-white p-6">
-        <h2 className="font-medium text-slate-900">Coming soon</h2>
+        <h2 className="font-medium text-slate-900">{t('overview.comingSoon')}</h2>
         <ul className="mt-3 list-disc space-y-1 pl-5 text-slate-600">
           {upcoming.map((item) => (
             <li key={item}>{item}</li>
@@ -35,13 +36,14 @@ export function DashboardPage({ title, upcoming }: DashboardPageProps) {
 
 export function AdminDashboardPage() {
   const access = useAccess()
+  const { t } = useI18n()
 
   return (
     <>
       {access.canAnywhere('guardian_links.verify') && <PendingLinkRequests />}
       <DashboardPage
-        title="Administration"
-        upcoming={['Reports awaiting approval across all sections', 'Audit log viewer']}
+        title={t('nav.administration')}
+        upcoming={[t('overview.upcoming.reports'), t('overview.upcoming.audit')]}
       />
     </>
   )
@@ -49,6 +51,7 @@ export function AdminDashboardPage() {
 
 /** The overview's work queue (planning report v1.1, section 3): families waiting for a decision. */
 function PendingLinkRequests() {
+  const { t } = useI18n()
   const pending = useCollection<LinkRequest>('/link-requests?status=pending&per_page=1')
   const count = pending.meta?.total ?? 0
 
@@ -56,10 +59,10 @@ function PendingLinkRequests() {
   return (
     <div className="mt-8 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4">
       <p className="text-amber-900">
-        {count === 1 ? '1 family is' : `${count} families are`} waiting for you to confirm a guardian link.
+        {count === 1 ? t('overview.pending.one') : t('overview.pending.other', { count })}
       </p>
       <Link to="/admin/link-requests" className="text-sm font-medium text-amber-900 underline">
-        Review requests
+        {t('overview.reviewRequests')}
       </Link>
     </div>
   )

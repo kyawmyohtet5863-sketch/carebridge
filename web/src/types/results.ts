@@ -11,14 +11,6 @@ export interface ExamPeriod {
 
 export type ReportStatus = 'draft' | 'submitted' | 'returned' | 'published' | 'archived'
 
-export const reportStatusLabels: Record<ReportStatus, string> = {
-  draft: 'Draft',
-  submitted: 'Awaiting approval',
-  returned: 'Returned for correction',
-  published: 'Published',
-  archived: 'Archived',
-}
-
 export interface MarkSheetStudent {
   id: string
   student_number: string

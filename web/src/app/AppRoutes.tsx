@@ -25,6 +25,7 @@ import { StudentsPage } from '../features/people/StudentsPage'
 import { TeachersPage } from '../features/people/TeachersPage'
 import { SubAdminDetailPage } from '../features/access/SubAdminDetailPage'
 import { SubAdminsPage } from '../features/access/SubAdminsPage'
+import { LanguageSettingsPage } from '../features/settings/LanguageSettingsPage'
 import { AdminReportsPage } from '../features/results/AdminReportsPage'
 import { ExamPeriodsPage } from '../features/results/ExamPeriodsPage'
 import { ReportDetailPage } from '../features/results/ReportDetailPage'
@@ -167,7 +168,15 @@ export function AppRoutes() {
             path="reports/:reportId"
             element={
               <RequireAccess allow={(a) => a.canAnywhere('reports.review', 'reports.publish', 'assessments.edit')}>
-                <ReportDetailPage backTo="/admin/reports" backLabel="Monthly reports" />
+                <ReportDetailPage backTo="/admin/reports" backLabel="nav.reports" />
+              </RequireAccess>
+            }
+          />
+          <Route
+            path="settings/language"
+            element={
+              <RequireAccess allow={(a) => a.can('settings.language')}>
+                <LanguageSettingsPage />
               </RequireAccess>
             }
           />
@@ -201,7 +210,7 @@ export function AppRoutes() {
           <Route path="attendance/:sectionId" element={<TeacherAttendancePage />} />
           <Route path="results/:sectionId/:subjectId" element={<TeacherMarksPage />} />
           <Route path="sections/:sectionId/reports" element={<TeacherReportsPage />} />
-          <Route path="reports/:reportId" element={<ReportDetailPage backTo="/teacher" backLabel="My classes" />} />
+          <Route path="reports/:reportId" element={<ReportDetailPage backTo="/teacher" backLabel="teacher.title" />} />
         </Route>
         <Route
           path="parent"

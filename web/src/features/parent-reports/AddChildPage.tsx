@@ -3,17 +3,10 @@ import { Link } from 'react-router'
 import { ErrorBanner, PrimaryButton, TextField } from '../../components/Form'
 import { useApiAction } from '../../hooks/useApiAction'
 import { useCollection } from '../../hooks/useCollection'
+import { useI18n } from '../../i18n/I18nContext'
 import type { LinkRequestStatus, MyLinkRequest } from '../../types/links'
-import { formatDate } from '../access/scopeLabel'
 
 const emptyForm = { student_number: '', student_name: '', date_of_birth: '', relationship: '', note: '' }
-
-const statusLabel: Record<LinkRequestStatus, string> = {
-  pending: 'Waiting for the school',
-  approved: 'Approved',
-  rejected: 'Not confirmed',
-  withdrawn: 'Withdrawn',
-}
 
 const statusClass: Record<LinkRequestStatus, string> = {
   pending: 'bg-amber-50 text-amber-800',
@@ -28,6 +21,7 @@ const statusClass: Record<LinkRequestStatus, string> = {
  * (planning report v1.1, section 5).
  */
 export function AddChildPage() {
+  const { t, formatDate } = useI18n()
   const requests = useCollection<MyLinkRequest>('/my/link-requests')
   const submit = useApiAction()
   const withdraw = useApiAction()
@@ -52,7 +46,7 @@ export function AddChildPage() {
   }
 
   async function handleWithdraw(request: MyLinkRequest) {
-    if (!window.confirm(`Withdraw your request for ${request.student_name}?`)) return
+    if (!window.confirm(t('addChild.withdrawConfirm', { name: request.student_name }))) return
     if (await withdraw.run('POST', `/my/link-requests/${request.id}/withdraw`)) await requests.reload()
   }
 
@@ -60,50 +54,47 @@ export function AddChildPage() {
     <section className="space-y-8 py-10">
       <div>
         <Link to="/parent" className="text-sm text-teal-700 hover:underline">
-          ← My children
+          {t('parent.backToChildren')}
         </Link>
-        <h1 className="mt-2 text-2xl font-semibold text-slate-900">Add a child</h1>
-        <p className="mt-2 max-w-2xl text-slate-600">
-          Ask the school to link a child to your account. The school checks that you are the child&apos;s parent or guardian
-          before you can see anything, so this can take a few days. They may contact you or ask you to visit the office.
-        </p>
+        <h1 className="mt-2 text-2xl font-semibold text-slate-900">{t('addChild.title')}</h1>
+        <p className="mt-2 max-w-2xl text-slate-600">{t('addChild.intro')}</p>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-4 rounded-lg border border-slate-200 bg-white p-4">
         <div className="grid gap-4 sm:grid-cols-2">
           <TextField
-            label="Student number"
+            label={t('addChild.studentNumber')}
             required
-            placeholder="On school letters and reports, e.g. S-0001"
+            placeholder={t('addChild.studentNumberHint')}
             value={form.student_number}
             onChange={(e) => setForm({ ...form, student_number: e.target.value })}
             errors={submit.fieldErrors.student_number}
           />
           <TextField
-            label="Child's full name"
+            label={t('addChild.studentName')}
             required
             value={form.student_name}
             onChange={(e) => setForm({ ...form, student_name: e.target.value })}
             errors={submit.fieldErrors.student_name}
           />
           <TextField
-            label="Date of birth (optional)"
+            label={t('addChild.dateOfBirth')}
             type="date"
             value={form.date_of_birth}
             onChange={(e) => setForm({ ...form, date_of_birth: e.target.value })}
             errors={submit.fieldErrors.date_of_birth}
           />
           <TextField
-            label="You are the child's…"
+            label={t('addChild.relationship')}
             required
-            placeholder="mother, father, grandparent, aunt…"
+            placeholder={t('addChild.relationshipHint')}
             value={form.relationship}
             onChange={(e) => setForm({ ...form, relationship: e.target.value })}
             errors={submit.fieldErrors.relationship}
           />
         </div>
         <TextField
-          label="Anything the school should know (optional)"
+          label={t('addChild.note')}
           value={form.note}
           maxLength={500}
           onChange={(e) => setForm({ ...form, note: e.target.value })}
@@ -111,11 +102,11 @@ export function AddChildPage() {
         />
         <div className="flex flex-wrap items-center gap-3">
           <PrimaryButton type="submit" disabled={submit.submitting}>
-            Send request
+            {t('addChild.send')}
           </PrimaryButton>
           {sent && (
             <p role="status" className="text-sm text-teal-800">
-              Request sent. The school will check it.
+              {t('addChild.sent')}
             </p>
           )}
         </div>
@@ -123,14 +114,14 @@ export function AddChildPage() {
       </form>
 
       <div className="space-y-3">
-        <h2 className="text-lg font-medium text-slate-900">Your requests</h2>
+        <h2 className="text-lg font-medium text-slate-900">{t('addChild.yourRequests')}</h2>
         <ErrorBanner message={requests.error ?? withdraw.error} />
         {requests.loading ? (
           <p role="status" className="text-slate-600">
-            Loading…
+            {t('common.loading')}
           </p>
         ) : requests.items.length === 0 ? (
-          <p className="text-slate-600">You have not asked for any children yet.</p>
+          <p className="text-slate-600">{t('addChild.noRequests')}</p>
         ) : (
           <ul className="divide-y divide-slate-100 rounded-lg border border-slate-200 bg-white">
             {requests.items.map((r) => (
@@ -140,23 +131,23 @@ export function AddChildPage() {
                     {r.student_name} <span className="font-mono text-sm text-slate-600">{r.student_number}</span>
                   </p>
                   <p className="text-sm text-slate-600">
-                    As {r.relationship} · sent {formatDate(r.submitted_at)}
+                    {t('addChild.requestLine', { relationship: r.relationship, date: formatDate(r.submitted_at) })}
                   </p>
-                  <p className="mt-1 text-sm text-slate-700">{r.message}</p>
+                  <p className="mt-1 text-sm text-slate-700">{t(`addChild.message.${r.status}`)}</p>
                 </div>
                 <div className="flex items-center gap-2">
                   <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${statusClass[r.status]}`}>
-                    {statusLabel[r.status]}
+                    {t(`addChild.status.${r.status}`)}
                   </span>
                   {r.status === 'pending' && (
                     <button
                       type="button"
                       onClick={() => handleWithdraw(r)}
                       disabled={withdraw.submitting}
-                      aria-label={`Withdraw request for ${r.student_name}`}
+                      aria-label={t('addChild.withdrawAria', { name: r.student_name })}
                       className="rounded-md px-2 py-1 text-sm font-medium text-slate-700 hover:bg-slate-100"
                     >
-                      Withdraw
+                      {t('addChild.withdraw')}
                     </button>
                   )}
                 </div>
