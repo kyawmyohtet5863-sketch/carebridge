@@ -1,4 +1,5 @@
 import { type FormEvent, useState } from 'react'
+import { Link } from 'react-router'
 import { DataTable } from '../../components/DataTable'
 import { DangerButton, ErrorBanner, PrimaryButton, SelectField, TextField } from '../../components/Form'
 import { useApiAction } from '../../hooks/useApiAction'
@@ -114,6 +115,18 @@ export function ExamPeriodsPage() {
           { header: t('common.academicYear'), cell: (p) => p.academic_year?.name ?? '' },
           { header: t('examPeriods.dates'), cell: (p) => t('common.dateRange', { from: p.starts_on, to: p.ends_on }) },
           { header: t('examPeriods.maxMark'), cell: (p) => p.max_mark },
+          {
+            header: t('grades.column'),
+            cell: (p) => (
+              <Link
+                to={`/admin/exam-periods/${p.id}/grades`}
+                aria-label={t('grades.editAria', { name: p.name })}
+                className="text-primary-700 hover:underline"
+              >
+                {p.grade_bands.length > 0 ? p.grade_bands.map((b) => b.grade).join(', ') : t('grades.marksOnly')}
+              </Link>
+            ),
+          },
           {
             header: t('common.actions'),
             cell: (p) => (

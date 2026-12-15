@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/** `grade_bands` is not fillable: it only changes through GradeBands. */
 #[Fillable(['academic_year_id', 'name', 'starts_on', 'ends_on', 'max_mark'])]
 class ExamPeriod extends Model
 {
@@ -16,6 +17,7 @@ class ExamPeriod extends Model
             'starts_on' => 'date',
             'ends_on' => 'date',
             'max_mark' => 'decimal:2',
+            'grade_bands' => 'array',
         ];
     }
 

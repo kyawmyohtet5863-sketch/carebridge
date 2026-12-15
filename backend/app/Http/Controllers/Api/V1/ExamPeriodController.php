@@ -4,9 +4,12 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\ExamPeriodRequest;
+use App\Http\Requests\Api\V1\GradeBandsRequest;
 use App\Http\Resources\ExamPeriodResource;
 use App\Models\ExamPeriod;
 use App\Services\AuditLogger;
+use App\Services\GradeBands;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
@@ -15,7 +18,10 @@ use Illuminate\Support\Facades\DB;
 /** Administrators manage exam periods; teachers may read them to enter marks. */
 class ExamPeriodController extends Controller
 {
-    public function __construct(private readonly AuditLogger $audit) {}
+    public function __construct(
+        private readonly AuditLogger $audit,
+        private readonly GradeBands $grades,
+    ) {}
 
     /** GET /exam-periods?academic_year_id= (newest first) */
     public function index(Request $request): AnonymousResourceCollection
@@ -55,6 +61,23 @@ class ExamPeriodController extends Controller
         });
 
         return new ExamPeriodResource($examPeriod->load('academicYear'));
+    }
+
+    /** GET /exam-periods/{id}/grade-bands: the period with its grades, and whether they can still change. */
+    public function gradeBands(ExamPeriod $examPeriod): JsonResponse
+    {
+        return response()->json(['data' => [
+            'exam_period' => new ExamPeriodResource($examPeriod->load('academicYear')),
+            'locked' => $this->grades->locked($examPeriod),
+        ]]);
+    }
+
+    /** PUT /exam-periods/{id}/grade-bands { bands }: replaces all of them; an empty list removes them. */
+    public function updateGradeBands(GradeBandsRequest $request, ExamPeriod $examPeriod): JsonResponse
+    {
+        $this->grades->save($examPeriod, $request->validated('bands'));
+
+        return $this->gradeBands($examPeriod->refresh());
     }
 
     public function destroy(ExamPeriod $examPeriod): Response

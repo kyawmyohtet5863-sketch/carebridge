@@ -14,8 +14,8 @@ const math = { id: 1, code: 'MATH', name: 'Mathematics' }
 const english = { id: 2, code: 'ENG', name: 'English' }
 const teacherUser: User = { id: 't-1', name: 'Demo Math Teacher', email: 'm@example.test', role: 'teacher' }
 
-const november: ExamPeriod = { id: 5, name: 'November 2026', starts_on: '2026-11-01', ends_on: '2026-11-30', max_mark: 100 }
-const october: ExamPeriod = { id: 4, name: 'October 2026', starts_on: '2026-10-01', ends_on: '2026-10-31', max_mark: 50 }
+const november: ExamPeriod = { id: 5, name: 'November 2026', starts_on: '2026-11-01', ends_on: '2026-11-30', max_mark: 100, grade_bands: [] }
+const october: ExamPeriod = { id: 4, name: 'October 2026', starts_on: '2026-10-01', ends_on: '2026-10-31', max_mark: 50, grade_bands: [] }
 
 const assignment: TeacherAssignment = { id: 10, is_active: true, section: section7A, subject: math, student_count: 2 }
 
@@ -67,8 +67,8 @@ const report = (overrides: Partial<ReportDetail> = {}): ReportDetail => ({
   section: section7A,
   exam_period: november,
   subjects: [
-    { subject: english, mark: 74, not_assessed: false, max_mark: 100, entered_by: 'Demo English Teacher', comment: null, comment_by: null },
-    { subject: math, mark: 88, not_assessed: false, max_mark: 100, entered_by: 'Demo Math Teacher', comment: 'Strong algebra work.', comment_by: 'Demo Math Teacher' },
+    { subject: english, mark: 74, not_assessed: false, max_mark: 100, grade: null, entered_by: 'Demo English Teacher', comment: null, comment_by: null },
+    { subject: math, mark: 88, not_assessed: false, max_mark: 100, grade: null, entered_by: 'Demo Math Teacher', comment: 'Strong algebra work.', comment_by: 'Demo Math Teacher' },
   ],
   general_comment: null,
   general_comment_by: null,

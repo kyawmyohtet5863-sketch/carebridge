@@ -33,10 +33,11 @@ const published: PublishedReport = {
   section: { class: 'Grade 7', name: 'A', academic_year: '2026-2027' },
   exam_period: { name: 'November 2026', starts_on: '2026-11-01', ends_on: '2026-11-30' },
   subjects: [
-    { code: 'ENG', name: 'English', mark: 74, not_assessed: false, max_mark: 100, comment: null },
-    { code: 'MATH', name: 'Mathematics', mark: 88, not_assessed: false, max_mark: 100, comment: 'Strong algebra work.' },
+    { code: 'ENG', name: 'English', mark: 74, not_assessed: false, max_mark: 100, grade: null, comment: null },
+    { code: 'MATH', name: 'Mathematics', mark: 88, not_assessed: false, max_mark: 100, grade: null, comment: 'Strong algebra work.' },
   ],
   general_comment: 'A settled month.',
+  grade_bands: [],
   attendance: { present: 18, absent: 1, late: 2, leave: 0 },
   correction: null,
   received_at: null,
@@ -179,6 +180,34 @@ describe('parent portal', () => {
     expect(within(maths).getByText('Strong algebra work.')).toBeInTheDocument()
     expect(screen.getByText('A settled month.')).toBeInTheDocument()
     expect(screen.getByText(/Published by Demo Administrator/)).toBeInTheDocument()
+    // Without grades, marks only: no Grade column, no key.
+    expect(screen.queryByRole('columnheader', { name: 'Grade' })).toBeNull()
+    expect(screen.queryByText(/^Grades:/)).toBeNull()
+  })
+
+  it("shows the school's grades with what they mean, and none for a subject not assessed", async () => {
+    parentApi({
+      'GET /my/children/s-1/reports/r-1': () =>
+        json(200, {
+          data: {
+            ...published,
+            subjects: [
+              { code: 'ENG', name: 'English', mark: null, not_assessed: true, max_mark: 100, grade: null, comment: null },
+              { code: 'MATH', name: 'Mathematics', mark: 88, not_assessed: false, max_mark: 100, grade: 'A', comment: null },
+            ],
+            grade_bands: [
+              { grade: 'A', min_percent: 80, meaning: 'Excellent' },
+              { grade: 'B', min_percent: 0, meaning: null },
+            ],
+          },
+        }),
+    })
+    renderAt('/parent/children/s-1/reports/r-1')
+
+    expect(await screen.findByRole('columnheader', { name: 'Grade' })).toBeInTheDocument()
+    expect(within(screen.getByRole('row', { name: /Mathematics/ })).getByText('A')).toBeInTheDocument()
+    expect(within(screen.getByRole('row', { name: /English/ })).getAllByText('—').length).toBeGreaterThan(0)
+    expect(screen.getByText('Grades: A from 80% (Excellent) · B from 0%')).toBeInTheDocument()
   })
 
   it('confirms receiving the version on screen, without suggesting agreement', async () => {
@@ -242,7 +271,7 @@ describe('parent portal', () => {
           data: {
             ...published,
             subjects: [
-              { code: 'ENG', name: 'English', mark: null, not_assessed: true, max_mark: 100, comment: 'Away for the exam week.' },
+              { code: 'ENG', name: 'English', mark: null, not_assessed: true, max_mark: 100, grade: null, comment: 'Away for the exam week.' },
               published.subjects[1],
             ],
           },

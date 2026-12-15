@@ -7,6 +7,7 @@ use App\Enums\ReportStatus;
 use App\Enums\UserRole;
 use App\Exceptions\CodedValidationException;
 use App\Models\AssessmentResult;
+use App\Models\ExamPeriod;
 use App\Models\MonthlyReport;
 use App\Models\PublicationPolicy;
 use App\Models\ReportComment;
@@ -42,6 +43,7 @@ class ReportService
         private readonly AuditLogger $audit,
         private readonly AttendanceService $attendance,
         private readonly AccessService $access,
+        private readonly GradeBands $grades,
     ) {}
 
     /**
@@ -148,8 +150,9 @@ class ReportService
             ->values();
 
         $periodMax = (float) $report->examPeriod->max_mark;
+        $bands = $report->examPeriod->grade_bands;
 
-        return $subjects->map(function (Subject $subject) use ($results, $comments, $periodMax) {
+        return $subjects->map(function (Subject $subject) use ($results, $comments, $periodMax, $bands) {
             $result = $results->get($subject->id);
             $comment = $comments->get($subject->id);
 
@@ -158,6 +161,7 @@ class ReportService
                 'mark' => $result?->markValue(),
                 'not_assessed' => (bool) $result?->not_assessed,
                 'max_mark' => $result ? (float) $result->max_mark : $periodMax,
+                'grade' => $result ? $this->grades->gradeFor($bands, $result->markValue(), (float) $result->max_mark) : null,
                 'entered_by' => $result?->enteredBy->name,
                 'comment' => $comment?->body,
                 'comment_by' => $comment?->author->name,
@@ -287,6 +291,9 @@ class ReportService
                 ]]);
             }
 
+            // Read under a lock GradeBands also takes, so the grades cannot change meanwhile.
+            $report->setRelation('examPeriod', ExamPeriod::query()->lockForUpdate()->findOrFail($report->exam_period_id));
+
             // A report published before is being corrected: link the versions.
             $previous = $report->publications()->orderByDesc('revision')->first();
             $correctionReason = $previous ? $report->correction_reason : null;
@@ -351,8 +358,11 @@ class ReportService
                 'mark' => $row['mark'],
                 'not_assessed' => $row['not_assessed'],
                 'max_mark' => $row['max_mark'],
+                'grade' => $row['grade'],
                 'comment' => $row['comment'],
             ], $this->subjectRows($report)),
+            // What the grades mean in this version; empty when the period has none.
+            'grade_bands' => $period->grade_bands ?? [],
             'general_comment' => $general?->body,
             'attendance' => $this->attendance($report),
             // Set when this version corrects an earlier one; families see why.

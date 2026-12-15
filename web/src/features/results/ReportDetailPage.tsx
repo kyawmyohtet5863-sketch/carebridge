@@ -9,6 +9,7 @@ import { useI18n } from '../../i18n/I18nContext'
 import type { ReportDetail } from '../../types/results'
 import { sectionLabel } from '../academic-structure/sectionLabel'
 import { useAccess } from '../auth/useAccess'
+import { GradeKey } from './Grades'
 import { ReportStatusBadge } from './ReportStatusBadge'
 
 interface ReportDetailPageProps {
@@ -86,6 +87,7 @@ function ReportView({ report, reload }: { report: ReportDetail; reload: () => Pr
     if (await action.run('POST', `${base}/reopen`, { reason: reopenReason })) await reload()
   }
 
+  const graded = report.exam_period.grade_bands.length > 0
   const workflowError = action.fieldErrors.report?.[0] ?? null
   // While a published report is corrected, its return reason is the correction reason: show it once.
   const correcting = report.correction_reason !== null
@@ -137,6 +139,11 @@ function ReportView({ report, reload }: { report: ReportDetail; reload: () => Pr
               <th scope="col" className="px-4 py-2 font-medium">
                 {t('report.mark')}
               </th>
+              {graded && (
+                <th scope="col" className="px-4 py-2 font-medium">
+                  {t('report.grade')}
+                </th>
+              )}
               <th scope="col" className="px-4 py-2 font-medium">
                 {t('common.comment')}
               </th>
@@ -157,6 +164,7 @@ function ReportView({ report, reload }: { report: ReportDetail; reload: () => Pr
                     `${row.mark} / ${row.max_mark}`
                   )}
                 </td>
+                {graded && <td className="px-4 py-2 font-medium text-neutral-900">{row.grade ?? '—'}</td>}
                 <td className="px-4 py-2 text-neutral-800">
                   {row.comment ?? <span className="text-neutral-500">—</span>}
                   {row.comment_by && <span className="block text-xs text-neutral-500">{row.comment_by}</span>}
@@ -166,6 +174,7 @@ function ReportView({ report, reload }: { report: ReportDetail; reload: () => Pr
           </tbody>
         </table>
       </div>
+      <GradeKey bands={report.exam_period.grade_bands} />
 
       <div>
         <h2 className="text-sm font-semibold text-neutral-900">

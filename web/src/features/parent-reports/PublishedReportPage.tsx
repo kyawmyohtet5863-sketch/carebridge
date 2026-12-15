@@ -3,6 +3,7 @@ import { DownloadPdfButton } from '../../components/DownloadPdfButton'
 import { ErrorBanner } from '../../components/Form'
 import { useResource } from '../../hooks/useResource'
 import { useI18n } from '../../i18n/I18nContext'
+import { GradeKey } from '../results/Grades'
 import type { PublishedReport } from '../../types/parent'
 import { ReceiptPanel } from './ReceiptPanel'
 
@@ -107,6 +108,11 @@ export function PublishedReportPage() {
                 <th scope="col" className="py-2 pr-4 font-medium">
                   {t('report.mark')}
                 </th>
+                {data.grade_bands.length > 0 && (
+                  <th scope="col" className="py-2 pr-4 font-medium">
+                    {t('report.grade')}
+                  </th>
+                )}
                 <th scope="col" className="py-2 font-medium">
                   {t('report.teacherComment')}
                 </th>
@@ -127,11 +133,13 @@ export function PublishedReportPage() {
                       `${s.mark} / ${s.max_mark}`
                     )}
                   </td>
+                  {data.grade_bands.length > 0 && <td className="py-2 pr-4 font-medium text-neutral-900">{s.grade ?? '—'}</td>}
                   <td className="py-2 text-neutral-800">{s.comment ?? '—'}</td>
                 </tr>
               ))}
             </tbody>
           </table>
+          <GradeKey bands={data.grade_bands} />
 
           <div>
             <h2 className="text-sm font-semibold text-neutral-900">

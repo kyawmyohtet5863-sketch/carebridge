@@ -42,8 +42,9 @@ class ReportPublication extends Model
 
         return [
             ...$snapshot,
-            // Published before "not assessed" existed.
-            'subjects' => array_map(fn (array $row) => ['not_assessed' => false, ...$row], $snapshot['subjects'] ?? []),
+            // Published before "not assessed" or grades existed.
+            'subjects' => array_map(fn (array $row) => ['not_assessed' => false, 'grade' => null, ...$row], $snapshot['subjects'] ?? []),
+            'grade_bands' => $snapshot['grade_bands'] ?? [],
             // Published before corrections existed.
             'correction' => $snapshot['correction'] ?? null,
         ];

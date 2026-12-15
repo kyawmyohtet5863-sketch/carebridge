@@ -103,6 +103,7 @@ Four roles ([planning report v1.1](../docs/PANELS_AND_PERMISSIONS_PLAN.md), sect
 | GET, PUT, DELETE | `/api/v1/subjects/{id}` | Administrator |
 | GET | `/api/v1/exam-periods?academic_year_id=`, `/api/v1/exam-periods/{id}` | Administrator or teacher |
 | POST, PUT, DELETE | `/api/v1/exam-periods`, `/api/v1/exam-periods/{id}` | Administrator |
+| GET, PUT | `/api/v1/exam-periods/{id}/grade-bands` | `settings.academic` (`{ bands: [{ grade, min_percent, meaning? }] }`; an empty list removes them) |
 | GET, POST | `/api/v1/students?q=&section_id=&is_active=&page=&per_page=` | Administrator |
 | GET, PATCH, DELETE | `/api/v1/students/{uuid}` | Administrator |
 | GET | `/api/v1/students/{uuid}/guardian-links` | Verifier (every link, including removed and expired ones) |
@@ -199,6 +200,7 @@ Results and report rules ([ResultsService](app/Services/ResultsService.php), [Re
 - Marks are between 0 and the exam period's maximum, with at most two decimals. A bulk save is all or nothing. A null mark or blank comment removes it.
 - A student can instead be recorded as **not assessed** (`not_assessed: true` with a null mark; otherwise `422` with code `not_assessed_with_mark`). Zero is a score; no row means nothing recorded yet. Not assessed counts as recorded for submission, and reports, snapshots and the parent view carry `not_assessed`. PostgreSQL enforces "a mark or not assessed, never both".
 - The exam period must belong to the section's academic year. Its maximum mark (and year) cannot change once marks exist.
+- **Grades** are optional and the school's own ([GradeBands](app/Services/GradeBands.php)): bands per exam period, each starting at a percentage of the maximum mark, the lowest at 0% (`422` `grade_bands_lowest` otherwise). Each subject with a mark gets a `grade`; not assessed gets none, and there is no overall grade. Each publication stores its grades and bands. Once any report of the period is published, its bands are locked (`422` `grade_bands_locked`).
 - A student's report is created as `draft` when the first mark or comment is saved for them.
 - Any teacher of the section may submit a report, but only once every subject taught in the section (active assignments) has a mark or is recorded as not assessed.
 - Submitted and published reports lock that student's marks and comments for the period, for administrators too.

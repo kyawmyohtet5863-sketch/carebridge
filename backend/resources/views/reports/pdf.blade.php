@@ -45,6 +45,7 @@
     tbody th { font-weight: 600; }
     tr { page-break-inside: avoid; }
     .not-assessed { color: #475569; font-style: italic; }
+    .grades { color: #475569; font-size: 9pt; margin: 6pt 0 0; }
     h2 { font-size: 11pt; margin: 16pt 0 4pt; }
     .attendance { display: flex; gap: 24pt; margin: 0; }
     .attendance dt { color: #475569; font-size: 9.5pt; }
@@ -88,6 +89,9 @@
             <tr>
                 <th scope="col">{{ __('report.subject', [], $locale) }}</th>
                 <th scope="col">{{ __('report.mark', [], $locale) }}</th>
+                @if ($report['grade_bands'])
+                    <th scope="col">{{ __('report.grade', [], $locale) }}</th>
+                @endif
                 <th scope="col">{{ __('report.teacher_comment', [], $locale) }}</th>
             </tr>
         </thead>
@@ -104,11 +108,22 @@
                             {{ $formatMark($subject['mark']) }} / {{ $formatMark($subject['max_mark']) }}
                         @endif
                     </td>
+                    @if ($report['grade_bands'])
+                        <td>{{ $subject['grade'] ?? '—' }}</td>
+                    @endif
                     <td><p class="comment">{{ $subject['comment'] ?? '—' }}</p></td>
                 </tr>
             @endforeach
         </tbody>
     </table>
+    @if ($report['grade_bands'])
+        <p class="grades">
+            {{ __('report.grades', [], $locale) }}
+            @foreach ($report['grade_bands'] as $band)
+                {{ __('report.grade_from', ['grade' => $band['grade'], 'percent' => $formatMark($band['min_percent'])], $locale) }}{{ $band['meaning'] ? " ({$band['meaning']})" : '' }}{{ $loop->last ? '' : ' ·' }}
+            @endforeach
+        </p>
+    @endif
 
     <h2>{{ __('report.attendance', ['from' => $report['exam_period']['starts_on'], 'to' => $report['exam_period']['ends_on']], $locale) }}</h2>
     <dl class="attendance">
