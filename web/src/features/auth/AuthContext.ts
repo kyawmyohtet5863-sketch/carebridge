@@ -7,6 +7,8 @@ export interface AuthContextValue {
   status: AuthStatus
   user: User | null
   token: string | null
+  /** Who was last signed in on this page. Stays after their session ends, so the next person does not land on their page. */
+  lastUserId: string | null
   signIn: (email: string, password: string) => Promise<User>
   signOut: () => Promise<void>
   /** Show a preference the server has just saved, without asking for the user again. */

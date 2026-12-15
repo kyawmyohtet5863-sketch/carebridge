@@ -11,7 +11,7 @@ export function LoginPage() {
   const { t } = i18n
   const navigate = useNavigate()
   const location = useLocation()
-  const from = (location.state as { from?: string } | null)?.from
+  const asked = location.state as { from?: string; userId?: string | null } | null
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -30,7 +30,9 @@ export function LoginPage() {
     setSubmitting(true)
     try {
       const signedIn = await signIn(email, password)
-      // Return to the page the user originally asked for, otherwise their home page.
+      // Return to the page the user originally asked for, otherwise their home
+      // page. A page someone else had open is theirs, not this user's.
+      const from = !asked?.userId || asked.userId === signedIn.id ? asked?.from : undefined
       navigate(from ?? homePathFor[signedIn.role], { replace: true })
     } catch (err) {
       setFailure(err)
