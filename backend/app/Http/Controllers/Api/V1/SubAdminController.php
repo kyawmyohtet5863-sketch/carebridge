@@ -70,7 +70,7 @@ class SubAdminController extends Controller
         return response()->json(['data' => $this->present($user, collect())], 201);
     }
 
-    /** PATCH /sub-admins/{id}: name, email, password, or is_active. Deactivating signs them out everywhere. */
+    /** PATCH /sub-admins/{id}: name, email, or is_active. Deactivating signs them out everywhere. */
     public function update(SubAdminRequest $request, string $subAdmin): JsonResponse
     {
         $user = $this->subAdmin($subAdmin);

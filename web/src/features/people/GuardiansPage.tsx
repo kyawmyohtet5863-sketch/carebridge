@@ -9,6 +9,7 @@ import { useCollection } from '../../hooks/useCollection'
 import { useI18n } from '../../i18n/I18nContext'
 import type { Guardian } from '../../types/people'
 import { AccountActions } from './AccountActions'
+import { PasswordReset } from './PasswordReset'
 
 const emptyForm = { name: '', email: '', phone: '', password: '' }
 
@@ -23,6 +24,7 @@ export function GuardiansPage() {
   const save = useApiAction()
   const change = useApiAction()
   const [form, setForm] = useState(emptyForm)
+  const [resetting, setResetting] = useState<Guardian | null>(null)
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
@@ -98,6 +100,7 @@ export function GuardiansPage() {
         }}
       />
       <ErrorBanner message={guardians.error ?? change.error} />
+      {resetting && <PasswordReset key={resetting.id} account={resetting} onClose={() => setResetting(null)} />}
       <DataTable
         rows={guardians.items}
         loading={guardians.loading}
@@ -111,7 +114,13 @@ export function GuardiansPage() {
           {
             header: t('common.actions'),
             cell: (g) => (
-              <AccountActions account={g} busy={change.submitting} onToggleActive={toggleActive} onDelete={handleDelete} />
+              <AccountActions
+                account={g}
+                busy={change.submitting}
+                onToggleActive={toggleActive}
+                onSetPassword={() => setResetting(g)}
+                onDelete={handleDelete}
+              />
             ),
           },
         ]}

@@ -139,6 +139,7 @@ Four roles ([planning report v1.1](../docs/PANELS_AND_PERMISSIONS_PLAN.md), sect
 | GET, PUT | `/api/v1/publication-policy` | Main Admin (`{ allows_own_reports, reason }`: may someone publish a report they prepared themselves? Every change is kept) |
 | GET, PUT | `/api/v1/portfolio-policy` | Main Admin (`{ share_with_guardians, share_with_teachers, preselect: none\|family\|everyone, reason }`: whom growth entries may be shared with from now on, and who is ticked in advance. Every change is kept) |
 | GET | `/api/v1/access/capabilities` | Main Admin |
+| POST | `/api/v1/accounts/{uuid}/password-reset` | Main Admin (`{ reason }`: returns a temporary `password`, this once, for a teacher, guardian or Sub-admin who cannot sign in; 20 per minute) |
 | GET, POST | `/api/v1/sub-admins` | Main Admin |
 | PATCH | `/api/v1/sub-admins/{uuid}` | Main Admin (deactivating signs them out) |
 | GET, POST | `/api/v1/sub-admins/{uuid}/grants` | Main Admin (`{ capability, section_id, expires_at?, reason }`) |
@@ -206,6 +207,8 @@ Rules:
 - Students, and teachers, with academic history cannot be deleted (`409`); deactivate them with `is_active: false`.
 - Every account changes its own password with its current one. That signs out all its other devices and is audited as `user.password_changed`, without values.
 - A session is a Sanctum token, named by the client when signing in (`device_name`). No address or location is kept. Signing out other devices is audited as `user.sessions_revoked`. Tokens do not expire by themselves.
+- A Main Admin replaces a forgotten password with a temporary one ([PasswordResetController](app/Http/Controllers/Api/V1/PasswordResetController.php)). The server makes it and returns it once; it is never stored readable. The reason (how the person was checked) is audited as `user.password_reset`, without the password. The account must be active (`409`), and a Main Admin's account is not found here (`404`). `PATCH` on an account refuses `password`.
+- Until the person has chosen their own password, `must_change_password` is true in `GET /me` and every route answers `403` `password_change_required`, except `GET` and `PATCH /me`, `PUT /me/password` and signing out ([EnsureOwnPassword](app/Http/Middleware/EnsureOwnPassword.php)).
 - Deactivating an account or resetting its password deletes its tokens. Tokens of inactive users are also rejected on every request ([AppServiceProvider](app/Providers/AppServiceProvider.php)).
 - Account emails are stored in lower case. Passwords need at least 8 characters.
 - A malformed UUID in a URL returns `404` (route patterns in [AppServiceProvider](app/Providers/AppServiceProvider.php)).

@@ -43,6 +43,12 @@ export const en = {
   'login.password': 'Password',
   'login.submit': 'Sign in',
   'login.submitting': 'Signing in…',
+  'login.forgotten': 'Forgotten your password? Ask the school office to set a new one for you.',
+  'ownPassword.title': 'Choose your own password',
+  'ownPassword.intro': 'The school gave you a temporary password. Choose one that only you know. Then you can go on.',
+  'ownPassword.advice': 'Use at least 8 characters, and a password you do not use anywhere else. The school cannot see it.',
+  'ownPassword.temporary': 'Temporary password from the school',
+  'ownPassword.save': 'Save my password',
 
   // My account
   'account.title': 'My account',
@@ -78,6 +84,7 @@ export const en = {
   'error.bad_request': 'The request could not be understood.',
   'error.unauthenticated': 'Please sign in again.',
   'error.forbidden': 'You do not have permission to do this.',
+  'error.password_change_required': 'Choose your own password first.',
   'error.not_found': 'Not found.',
   'error.method_not_allowed': 'This action is not available.',
   'error.conflict': 'This cannot be done right now because the record has changed or is in use.',

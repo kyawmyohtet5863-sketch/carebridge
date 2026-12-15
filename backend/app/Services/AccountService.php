@@ -7,11 +7,15 @@ use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Creates and updates login accounts. Administrators set the first password;
- * users change it themselves on their account page.
+ * Creates and updates login accounts. Administrators set the first password
+ * and can replace a forgotten one with a temporary password; users change it
+ * themselves on their account page.
  */
 class AccountService
 {
+    /** Easy to read aloud and to type on a phone: lower case, without i, l, o, 0 and 1. */
+    private const READABLE = 'abcdefghjkmnpqrstuvwxyz23456789';
+
     public function __construct(private readonly AuditLogger $audit) {}
 
     /**
@@ -28,7 +32,7 @@ class AccountService
     }
 
     /**
-     * Applies only the keys present in $data (name, email, password, is_active).
+     * Applies only the keys present in $data (name, email, is_active).
      *
      * @param  array<string, mixed>  $data
      */
@@ -36,20 +40,39 @@ class AccountService
     {
         $user->fill(array_intersect_key($data, array_flip(['name', 'email', 'is_active'])));
 
-        if (! empty($data['password'])) {
-            $user->password = $data['password'];
-        }
-
-        $passwordChanged = $user->isDirty('password');
         $deactivated = $user->isDirty('is_active') && ! $user->is_active;
 
         $user->save();
 
-        // Sign the user out everywhere when the account is switched off or the
-        // password is reset by an administrator.
-        if ($deactivated || $passwordChanged) {
+        // Sign the user out everywhere when the account is switched off.
+        if ($deactivated) {
             $user->tokens()->delete();
         }
+    }
+
+    /**
+     * Replaces a forgotten password with a temporary one and returns it, the
+     * only time it can be read. Every device is signed out, and the person
+     * must choose their own password at the next sign-in (EnsureOwnPassword).
+     */
+    public function resetPassword(User $user, string $reason): string
+    {
+        $password = implode('-', array_map(fn () => $this->readable(4), range(1, 3)));
+
+        DB::transaction(function () use ($user, $password, $reason) {
+            $user->password = $password;
+            $user->must_change_password = true;
+            $user->save();
+            $user->tokens()->delete();
+            $this->audit->record('user.password_reset', $user, null, ['reason' => $reason]);
+        });
+
+        return $password;
+    }
+
+    private function readable(int $length): string
+    {
+        return implode('', array_map(fn () => self::READABLE[random_int(0, strlen(self::READABLE) - 1)], range(1, $length)));
     }
 
     /** The user's own change: every device is signed out except the one they are using. */
@@ -57,6 +80,7 @@ class AccountService
     {
         DB::transaction(function () use ($user, $password, $currentTokenId) {
             $user->password = $password;
+            $user->must_change_password = false;
             $user->save();
             $user->tokens()->whereKeyNot($currentTokenId)->delete();
             $this->audit->record('user.password_changed', $user);

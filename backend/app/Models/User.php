@@ -20,7 +20,7 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, HasUuids, Notifiable;
 
-    protected $attributes = ['is_active' => true];
+    protected $attributes = ['is_active' => true, 'must_change_password' => false];
 
     /** Generate a UUID for public_id only; the primary key stays an integer. */
     public function uniqueIds(): array
@@ -43,6 +43,7 @@ class User extends Authenticatable
             'password' => 'hashed',
             'role' => UserRole::class,
             'is_active' => 'boolean',
+            'must_change_password' => 'boolean',
         ];
     }
 

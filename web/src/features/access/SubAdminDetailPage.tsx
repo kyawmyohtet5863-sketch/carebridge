@@ -9,6 +9,7 @@ import { codeLabel, interpolate } from '../../i18n/labels'
 import type { Section } from '../../types/academic'
 import type { AccessGrant, CapabilityInfo, SubAdmin } from '../../types/access'
 import { sectionLabel } from '../academic-structure/sectionLabel'
+import { PasswordReset } from '../people/PasswordReset'
 import { scopeLabel } from './scopeLabel'
 
 const emptyGrant = { capability: '', section_id: '', expires_on: '', reason: '' }
@@ -29,6 +30,7 @@ export function SubAdminDetailPage() {
   const revokeAction = useApiAction()
   const accountAction = useApiAction()
   const [form, setForm] = useState(emptyGrant)
+  const [resetting, setResetting] = useState(false)
   const [revoking, setRevoking] = useState<{ id: number; reason: string } | null>(null)
 
   const subAdmin = subAdmins.items.find((s) => s.id === subAdminId)
@@ -97,16 +99,28 @@ export function SubAdminDetailPage() {
           <StatusBadge active={subAdmin.is_active} />
         </div>
         <p className="text-neutral-600">{subAdmin.email}</p>
-        <button
-          type="button"
-          onClick={toggleActive}
-          disabled={accountAction.submitting}
-          className="mt-3 rounded-md border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-700 hover:bg-neutral-100 disabled:opacity-60"
-        >
-          {t(subAdmin.is_active ? 'subAdmin.deactivate' : 'subAdmin.reactivate')}
-        </button>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={toggleActive}
+            disabled={accountAction.submitting}
+            className="rounded-md border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-700 hover:bg-neutral-100 disabled:opacity-60"
+          >
+            {t(subAdmin.is_active ? 'subAdmin.deactivate' : 'subAdmin.reactivate')}
+          </button>
+          {subAdmin.is_active && (
+            <button
+              type="button"
+              onClick={() => setResetting(true)}
+              className="rounded-md border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-700 hover:bg-neutral-100"
+            >
+              {t('passwordReset.open')}
+            </button>
+          )}
+        </div>
         <ErrorBanner message={accountAction.error} />
       </div>
+      {resetting && <PasswordReset key={subAdmin.id} account={subAdmin} onClose={() => setResetting(false)} />}
 
       <div className="space-y-3">
         <h2 className="text-lg font-medium text-neutral-900">{t('subAdmins.currentAccess')}</h2>

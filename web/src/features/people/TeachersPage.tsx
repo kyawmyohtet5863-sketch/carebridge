@@ -8,6 +8,7 @@ import { useCollection } from '../../hooks/useCollection'
 import { useI18n } from '../../i18n/I18nContext'
 import type { Teacher } from '../../types/people'
 import { AccountActions } from './AccountActions'
+import { PasswordReset } from './PasswordReset'
 
 const emptyForm = { name: '', email: '', staff_number: '', password: '' }
 
@@ -17,6 +18,7 @@ export function TeachersPage() {
   const save = useApiAction()
   const change = useApiAction()
   const [form, setForm] = useState(emptyForm)
+  const [resetting, setResetting] = useState<Teacher | null>(null)
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
@@ -83,6 +85,7 @@ export function TeachersPage() {
       </form>
 
       <ErrorBanner message={teachers.error ?? change.error} />
+      {resetting && <PasswordReset key={resetting.id} account={resetting} onClose={() => setResetting(null)} />}
       <DataTable
         rows={teachers.items}
         loading={teachers.loading}
@@ -104,7 +107,13 @@ export function TeachersPage() {
                 >
                   {t('nav.timetable')}
                 </Link>
-                <AccountActions account={row} busy={change.submitting} onToggleActive={toggleActive} onDelete={handleDelete} />
+                <AccountActions
+                  account={row}
+                  busy={change.submitting}
+                  onToggleActive={toggleActive}
+                  onSetPassword={() => setResetting(row)}
+                  onDelete={handleDelete}
+                />
               </div>
             ),
           },
