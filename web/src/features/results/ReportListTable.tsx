@@ -20,7 +20,7 @@ export function ReportListTable({ sectionId, periodId, reportPath }: ReportListT
 
   if (list.loading) {
     return (
-      <p role="status" className="text-slate-600">
+      <p role="status" className="text-neutral-600">
         {t('common.loading')}
       </p>
     )
@@ -32,7 +32,7 @@ export function ReportListTable({ sectionId, periodId, reportPath }: ReportListT
 
   return (
     <div className="space-y-3">
-      <p className="text-sm text-slate-600">
+      <p className="text-sm text-neutral-600">
         {required === 0
           ? t('reportList.noSubjects')
           : required === 1
@@ -49,8 +49,8 @@ export function ReportListTable({ sectionId, periodId, reportPath }: ReportListT
             header: t('common.student'),
             cell: (s) => (
               <>
-                <span className="font-medium text-slate-900">{s.name}</span>
-                <span className="block font-mono text-xs text-slate-500">{s.student_number}</span>
+                <span className="font-medium text-neutral-900">{s.name}</span>
+                <span className="block font-mono text-xs text-neutral-500">{s.student_number}</span>
               </>
             ),
           },
@@ -63,12 +63,12 @@ export function ReportListTable({ sectionId, periodId, reportPath }: ReportListT
                 <Link
                   to={`${reportPath}/${s.report.id}`}
                   aria-label={t('reportList.openAria', { name: s.name })}
-                  className="text-sm font-medium text-teal-700 hover:underline"
+                  className="text-sm font-medium text-primary-700 hover:underline"
                 >
                   {t('reportList.open')}
                 </Link>
               ) : (
-                <span className="text-sm text-slate-500">{t('reportList.noMarks')}</span>
+                <span className="text-sm text-neutral-500">{t('reportList.noMarks')}</span>
               ),
           },
         ]}

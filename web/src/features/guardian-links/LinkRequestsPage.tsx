@@ -20,8 +20,8 @@ export function LinkRequestsPage() {
   return (
     <section className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold text-slate-900">{t('nav.linkRequests')}</h1>
-        <p className="mt-1 max-w-2xl text-slate-600">{t('linkRequests.intro')}</p>
+        <h1 className="text-2xl font-semibold text-neutral-900">{t('nav.linkRequests')}</h1>
+        <p className="mt-1 max-w-2xl text-neutral-600">{t('linkRequests.intro')}</p>
       </div>
 
       <div className="max-w-xs">
@@ -36,7 +36,7 @@ export function LinkRequestsPage() {
 
       <ErrorBanner message={requests.error} />
       {requests.loading ? (
-        <p role="status" className="text-slate-600">
+        <p role="status" className="text-neutral-600">
           {t('common.loading')}
         </p>
       ) : (
@@ -54,7 +54,7 @@ export function LinkRequestsPage() {
               header: t('linkRequests.asksFor'),
               cell: (r) => (
                 <>
-                  {r.claim.student_name} <span className="font-mono text-sm text-slate-600">{r.claim.student_number}</span>
+                  {r.claim.student_name} <span className="font-mono text-sm text-neutral-600">{r.claim.student_number}</span>
                 </>
               ),
             },
@@ -64,7 +64,7 @@ export function LinkRequestsPage() {
                 r.student ? (
                   `${r.student.name}${r.student.section ? `, ${sectionLabel(r.student.section)}` : ''}`
                 ) : (
-                  <span className="text-amber-800">{t('linkRequests.noStudent')}</span>
+                  <span className="text-warning-800">{t('linkRequests.noStudent')}</span>
                 ),
             },
             {
@@ -73,7 +73,7 @@ export function LinkRequestsPage() {
                 <Link
                   to={`/admin/link-requests/${r.id}`}
                   aria-label={t('linkRequests.reviewAria', { guardian: r.guardian.name, student: r.claim.student_name })}
-                  className="text-sm font-medium text-teal-700 hover:underline"
+                  className="text-sm font-medium text-primary-700 hover:underline"
                 >
                   {t(r.status === 'pending' ? 'linkRequests.review' : 'linkRequests.view')}
                 </Link>

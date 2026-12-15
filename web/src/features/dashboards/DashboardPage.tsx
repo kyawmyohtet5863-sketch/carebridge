@@ -18,13 +18,13 @@ export function DashboardPage({ title, upcoming }: DashboardPageProps) {
 
   return (
     <section className="py-10">
-      <p className="text-sm font-medium text-teal-700">{user && t(`role.${user.role}`)}</p>
-      <h1 className="mt-1 text-2xl font-semibold text-slate-900">{title}</h1>
-      <p className="mt-2 text-slate-600">{t('common.welcome', { name: user?.name ?? '' })}</p>
+      <p className="text-sm font-medium text-primary-700">{user && t(`role.${user.role}`)}</p>
+      <h1 className="mt-1 text-2xl font-semibold text-neutral-900">{title}</h1>
+      <p className="mt-2 text-neutral-600">{t('common.welcome', { name: user?.name ?? '' })}</p>
 
-      <div className="mt-8 rounded-lg border border-slate-200 bg-white p-6">
-        <h2 className="font-medium text-slate-900">{t('overview.comingSoon')}</h2>
-        <ul className="mt-3 list-disc space-y-1 pl-5 text-slate-600">
+      <div className="mt-8 rounded-lg border border-neutral-200 bg-white p-6">
+        <h2 className="font-medium text-neutral-900">{t('overview.comingSoon')}</h2>
+        <ul className="mt-3 list-disc space-y-1 pl-5 text-neutral-600">
           {upcoming.map((item) => (
             <li key={item}>{item}</li>
           ))}
@@ -57,11 +57,11 @@ function PendingLinkRequests() {
 
   if (pending.loading || pending.error || count === 0) return null
   return (
-    <div className="mt-8 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4">
-      <p className="text-amber-900">
+    <div className="mt-8 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-warning-200 bg-warning-50 p-4">
+      <p className="text-warning-900">
         {count === 1 ? t('overview.pending.one') : t('overview.pending.other', { count })}
       </p>
-      <Link to="/admin/link-requests" className="text-sm font-medium text-amber-900 underline">
+      <Link to="/admin/link-requests" className="text-sm font-medium text-warning-900 underline">
         {t('overview.reviewRequests')}
       </Link>
     </div>

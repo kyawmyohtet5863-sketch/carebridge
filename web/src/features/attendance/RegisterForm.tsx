@@ -23,10 +23,10 @@ interface RegisterFormProps {
 }
 
 const statusStyle: Record<AttendanceStatus, string> = {
-  present: 'peer-checked:bg-teal-700 peer-checked:text-white peer-checked:border-teal-700',
-  absent: 'peer-checked:bg-red-700 peer-checked:text-white peer-checked:border-red-700',
-  late: 'peer-checked:bg-amber-500 peer-checked:text-white peer-checked:border-amber-500',
-  leave: 'peer-checked:bg-slate-600 peer-checked:text-white peer-checked:border-slate-600',
+  present: 'peer-checked:bg-primary-700 peer-checked:text-white peer-checked:border-primary-700',
+  absent: 'peer-checked:bg-danger-700 peer-checked:text-white peer-checked:border-danger-700',
+  late: 'peer-checked:bg-warning-700 peer-checked:text-white peer-checked:border-warning-700',
+  leave: 'peer-checked:bg-neutral-600 peer-checked:text-white peer-checked:border-neutral-600',
 }
 
 function savedRows(students: RegisterStudent[]): Record<string, SavedRow<AttendanceValues>> {
@@ -122,7 +122,7 @@ export function RegisterForm({ register, onSaved }: RegisterFormProps) {
   }
 
   if (register.students.length === 0) {
-    return <p className="text-slate-600">{t('common.noStudentsEnrolled')}</p>
+    return <p className="text-neutral-600">{t('common.noStudentsEnrolled')}</p>
   }
 
   // Server validation errors for individual rows arrive as `records.<index>.student_id`.
@@ -131,13 +131,13 @@ export function RegisterForm({ register, onSaved }: RegisterFormProps) {
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       {readOnly && (
-        <p className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+        <p className="rounded-md border border-warning-200 bg-warning-50 px-3 py-2 text-sm text-warning-900">
           {t('register.readOnly')}
         </p>
       )}
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-slate-600">
+        <p className="text-sm text-neutral-600">
           {unmarked.length === 0
             ? t('register.allMarked', { count: register.students.length })
             : t('register.unmarked', { count: unmarked.length, total: register.students.length })}
@@ -146,7 +146,7 @@ export function RegisterForm({ register, onSaved }: RegisterFormProps) {
           <button
             type="button"
             onClick={markRemainingPresent}
-            className="rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100"
+            className="rounded-md border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-700 hover:bg-neutral-100"
           >
             {t('register.markRemaining')}
           </button>
@@ -155,9 +155,9 @@ export function RegisterForm({ register, onSaved }: RegisterFormProps) {
 
       <ConflictBanner count={conflictCount} race={corrections.race} />
 
-      <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+      <div className="overflow-x-auto rounded-lg border border-neutral-200 bg-white">
         <table className="w-full text-left text-sm">
-          <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
+          <thead className="border-b border-neutral-200 bg-neutral-50 text-neutral-600">
             <tr>
               <th scope="col" className="px-4 py-2 font-medium">
                 {t('common.student')}
@@ -170,23 +170,23 @@ export function RegisterForm({ register, onSaved }: RegisterFormProps) {
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-neutral-100">
             {register.students.map((student) => {
               const entry = entries[student.id]
               const conflict = corrections.conflicts[student.id]
               return (
                 <Fragment key={student.id}>
-                  <tr className={conflict ? 'bg-amber-50/60' : undefined}>
+                  <tr className={conflict ? 'bg-warning-50/60' : undefined}>
                     <td className="px-4 py-2">
-                      <span className="font-medium text-slate-900">{student.name}</span>
-                      <span className="block font-mono text-xs text-slate-500">{student.student_number}</span>
+                      <span className="font-medium text-neutral-900">{student.name}</span>
+                      <span className="block font-mono text-xs text-neutral-500">{student.student_number}</span>
                       {student.has_history && (
                         <button
                           type="button"
                           onClick={() => setHistoryFor(historyFor === student.id ? null : student.id)}
                           aria-expanded={historyFor === student.id}
                           aria-label={t('corrections.historyAria', { name: student.name })}
-                          className="mt-1 text-xs font-medium text-teal-700 hover:underline"
+                          className="mt-1 text-xs font-medium text-primary-700 hover:underline"
                         >
                           {t('corrections.history')}
                         </button>
@@ -207,7 +207,7 @@ export function RegisterForm({ register, onSaved }: RegisterFormProps) {
                                 className="peer sr-only"
                               />
                               <span
-                                className={`inline-block rounded-md border border-slate-300 px-2.5 py-1 text-xs font-medium text-slate-700 peer-focus-visible:ring-2 peer-focus-visible:ring-teal-600 peer-disabled:cursor-not-allowed peer-disabled:opacity-60 ${statusStyle[option]}`}
+                                className={`inline-block rounded-md border border-neutral-300 px-2.5 py-1 text-xs font-medium text-neutral-700 peer-focus-visible:ring-2 peer-focus-visible:ring-primary-600 peer-disabled:cursor-not-allowed peer-disabled:opacity-60 ${statusStyle[option]}`}
                               >
                                 {t(`attendance.status.${option}`)}
                               </span>
@@ -227,13 +227,13 @@ export function RegisterForm({ register, onSaved }: RegisterFormProps) {
                         maxLength={255}
                         disabled={readOnly}
                         onChange={(e) => update(student.id, { remarks: e.target.value })}
-                        className="w-full min-w-40 rounded-md border border-slate-300 px-2 py-1 focus:border-teal-600 focus:outline-none disabled:bg-slate-50"
+                        className="w-full min-w-40 rounded-md border border-neutral-300 px-2 py-1 focus:border-primary-600 focus:outline-none disabled:bg-neutral-50"
                       />
                     </td>
                   </tr>
                   {historyFor === student.id && (
                     <tr>
-                      <td colSpan={3} className="bg-slate-50 px-4 py-3">
+                      <td colSpan={3} className="bg-neutral-50 px-4 py-3">
                         <RecordHistory
                           path={`/attendance/history?section_id=${register.section.id}&date=${register.date}&student_id=${student.id}`}
                           describe={describe}
@@ -254,7 +254,7 @@ export function RegisterForm({ register, onSaved }: RegisterFormProps) {
 
       <ErrorBanner message={save.error ?? save.fieldErrors.date?.[0] ?? rowErrors[0]?.[1][0] ?? null} />
       {done && (
-        <p role="status" className="text-sm font-medium text-teal-800">
+        <p role="status" className="text-sm font-medium text-primary-800">
           {t('register.saved')}
         </p>
       )}

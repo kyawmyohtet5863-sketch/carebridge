@@ -21,14 +21,14 @@ export function PublishedReportPage() {
   return (
     <section className="space-y-6 py-8 print:py-0">
       <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
-        <Link to={`/parent/children/${studentId}/reports`} className="text-sm text-teal-700 hover:underline">
+        <Link to={`/parent/children/${studentId}/reports`} className="text-sm text-primary-700 hover:underline">
           {t('report.allReports')}
         </Link>
         {data && (
           <button
             type="button"
             onClick={() => window.print()}
-            className="rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100"
+            className="rounded-md border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-700 hover:bg-neutral-100"
           >
             {t('report.print')}
           </button>
@@ -36,17 +36,17 @@ export function PublishedReportPage() {
       </div>
 
       {report.loading ? (
-        <p role="status" className="text-slate-600">
+        <p role="status" className="text-neutral-600">
           {t('common.loading')}
         </p>
       ) : !data ? (
         <ErrorBanner message={report.status === 404 ? t('report.notFound') : report.error} />
       ) : (
-        <article className="space-y-6 rounded-lg border border-slate-200 bg-white p-6 print:border-0 print:p-0">
+        <article className="space-y-6 rounded-lg border border-neutral-200 bg-white p-6 print:border-0 print:p-0">
           <header>
-            <p className="text-sm text-slate-500">{t('report.kicker', { period: data.exam_period.name })}</p>
-            <h1 className="mt-1 text-2xl font-semibold text-slate-900">{data.student.name}</h1>
-            <p className="text-sm text-slate-600">
+            <p className="text-sm text-neutral-500">{t('report.kicker', { period: data.exam_period.name })}</p>
+            <h1 className="mt-1 text-2xl font-semibold text-neutral-900">{data.student.name}</h1>
+            <p className="text-sm text-neutral-600">
               {data.section.class} {data.section.name} · {data.section.academic_year} ·{' '}
               {t('report.studentNumber', { number: data.student.student_number })}
             </p>
@@ -54,7 +54,7 @@ export function PublishedReportPage() {
 
           <table className="w-full text-left text-sm">
             <caption className="sr-only">{t('report.caption')}</caption>
-            <thead className="border-b border-slate-200 text-slate-600">
+            <thead className="border-b border-neutral-200 text-neutral-600">
               <tr>
                 <th scope="col" className="py-2 pr-4 font-medium">
                   {t('report.subject')}
@@ -67,29 +67,29 @@ export function PublishedReportPage() {
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-neutral-100">
               {data.subjects.map((s) => (
                 <tr key={s.code} className="align-top">
-                  <th scope="row" className="py-2 pr-4 font-medium text-slate-900">
+                  <th scope="row" className="py-2 pr-4 font-medium text-neutral-900">
                     {s.name}
                   </th>
-                  <td className="py-2 pr-4 text-slate-800">
+                  <td className="py-2 pr-4 text-neutral-800">
                     {s.not_assessed ? (
-                      <span className="text-slate-600 italic">{t('report.notAssessed')}</span>
+                      <span className="text-neutral-600 italic">{t('report.notAssessed')}</span>
                     ) : s.mark === null ? (
                       '—'
                     ) : (
                       `${s.mark} / ${s.max_mark}`
                     )}
                   </td>
-                  <td className="py-2 text-slate-800">{s.comment ?? '—'}</td>
+                  <td className="py-2 text-neutral-800">{s.comment ?? '—'}</td>
                 </tr>
               ))}
             </tbody>
           </table>
 
           <div>
-            <h2 className="text-sm font-semibold text-slate-900">
+            <h2 className="text-sm font-semibold text-neutral-900">
               {t('report.attendance', {
                 range: t('common.dateRange', { from: data.exam_period.starts_on, to: data.exam_period.ends_on }),
               })}
@@ -97,8 +97,8 @@ export function PublishedReportPage() {
             <dl className="mt-2 flex flex-wrap gap-6 text-sm">
               {(['present', 'absent', 'late', 'leave'] as const).map((key) => (
                 <div key={key}>
-                  <dt className="text-slate-500">{t(`attendance.status.${key}`)}</dt>
-                  <dd className="text-lg font-semibold text-slate-900">{data.attendance[key]}</dd>
+                  <dt className="text-neutral-500">{t(`attendance.status.${key}`)}</dt>
+                  <dd className="text-lg font-semibold text-neutral-900">{data.attendance[key]}</dd>
                 </div>
               ))}
             </dl>
@@ -106,12 +106,12 @@ export function PublishedReportPage() {
 
           {data.general_comment && (
             <div>
-              <h2 className="text-sm font-semibold text-slate-900">{t('report.generalComment')}</h2>
-              <p className="mt-1 text-slate-800">{data.general_comment}</p>
+              <h2 className="text-sm font-semibold text-neutral-900">{t('report.generalComment')}</h2>
+              <p className="mt-1 text-neutral-800">{data.general_comment}</p>
             </div>
           )}
 
-          <footer className="border-t border-slate-200 pt-4 text-xs text-slate-500">
+          <footer className="border-t border-neutral-200 pt-4 text-xs text-neutral-500">
             {t('report.publishedBy', { name: data.published_by, date: formatDate(data.published_at) })}
             {data.revision > 1 && ` · ${t('report.correctedVersion', { revision: data.revision })}`}
           </footer>

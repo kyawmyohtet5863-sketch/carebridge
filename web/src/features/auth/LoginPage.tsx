@@ -43,39 +43,39 @@ export function LoginPage() {
 
   return (
     <section className="mx-auto max-w-sm py-16">
-      <h1 className="text-2xl font-semibold text-slate-900">{t('login.title')}</h1>
+      <h1 className="text-2xl font-semibold text-neutral-900">{t('login.title')}</h1>
       <form onSubmit={handleSubmit} className="mt-6 space-y-4">
         <label className="block">
-          <span className="text-sm font-medium text-slate-700">{t('login.email')}</span>
+          <span className="text-sm font-medium text-neutral-700">{t('login.email')}</span>
           <input
             type="email"
             required
             autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 focus:border-teal-600 focus:outline-none"
+            className="mt-1 w-full rounded-md border border-neutral-300 px-3 py-2 focus:border-primary-600 focus:outline-none"
           />
         </label>
         <label className="block">
-          <span className="text-sm font-medium text-slate-700">{t('login.password')}</span>
+          <span className="text-sm font-medium text-neutral-700">{t('login.password')}</span>
           <input
             type="password"
             required
             autoComplete="current-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 focus:border-teal-600 focus:outline-none"
+            className="mt-1 w-full rounded-md border border-neutral-300 px-3 py-2 focus:border-primary-600 focus:outline-none"
           />
         </label>
         {error && (
-          <p role="alert" className="text-sm text-red-700">
+          <p role="alert" className="text-sm text-danger-700">
             {error}
           </p>
         )}
         <button
           type="submit"
           disabled={submitting}
-          className="w-full rounded-md bg-teal-700 px-4 py-2.5 font-medium text-white hover:bg-teal-800 disabled:opacity-60"
+          className="w-full rounded-md bg-primary-700 px-4 py-2.5 font-medium text-white hover:bg-primary-800 disabled:opacity-60"
         >
           {submitting ? t('login.submitting') : t('login.submit')}
         </button>

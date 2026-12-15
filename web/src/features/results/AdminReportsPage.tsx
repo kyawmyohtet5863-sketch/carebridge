@@ -19,8 +19,8 @@ export function AdminReportsPage() {
   return (
     <section className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold text-slate-900">{t('nav.reports')}</h1>
-        <p className="mt-1 text-sm text-slate-600">{t('adminReports.intro')}</p>
+        <h1 className="text-2xl font-semibold text-neutral-900">{t('nav.reports')}</h1>
+        <p className="mt-1 text-sm text-neutral-600">{t('adminReports.intro')}</p>
       </div>
 
       <ErrorBanner message={sections.error} />

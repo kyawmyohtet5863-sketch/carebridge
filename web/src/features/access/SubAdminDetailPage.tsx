@@ -75,7 +75,7 @@ export function SubAdminDetailPage() {
 
   if (subAdmins.loading) {
     return (
-      <p role="status" className="text-slate-600">
+      <p role="status" className="text-neutral-600">
         {t('common.loading')}
       </p>
     )
@@ -89,19 +89,19 @@ export function SubAdminDetailPage() {
   return (
     <section className="space-y-8">
       <div>
-        <Link to="/admin/sub-admins" className="text-sm text-teal-700 hover:underline">
+        <Link to="/admin/sub-admins" className="text-sm text-primary-700 hover:underline">
           {t('subAdmin.back')}
         </Link>
         <div className="mt-2 flex flex-wrap items-center gap-3">
-          <h1 className="text-2xl font-semibold text-slate-900">{subAdmin.name}</h1>
+          <h1 className="text-2xl font-semibold text-neutral-900">{subAdmin.name}</h1>
           <StatusBadge active={subAdmin.is_active} />
         </div>
-        <p className="text-slate-600">{subAdmin.email}</p>
+        <p className="text-neutral-600">{subAdmin.email}</p>
         <button
           type="button"
           onClick={toggleActive}
           disabled={accountAction.submitting}
-          className="mt-3 rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-60"
+          className="mt-3 rounded-md border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-700 hover:bg-neutral-100 disabled:opacity-60"
         >
           {t(subAdmin.is_active ? 'subAdmin.deactivate' : 'subAdmin.reactivate')}
         </button>
@@ -109,19 +109,19 @@ export function SubAdminDetailPage() {
       </div>
 
       <div className="space-y-3">
-        <h2 className="text-lg font-medium text-slate-900">{t('subAdmins.currentAccess')}</h2>
+        <h2 className="text-lg font-medium text-neutral-900">{t('subAdmins.currentAccess')}</h2>
         {active.length === 0 ? (
-          <p className="text-slate-600">{t('subAdmin.noAccess')}</p>
+          <p className="text-neutral-600">{t('subAdmin.noAccess')}</p>
         ) : (
-          <ul className="divide-y divide-slate-100 rounded-lg border border-slate-200 bg-white">
+          <ul className="divide-y divide-neutral-100 rounded-lg border border-neutral-200 bg-white">
             {active.map((g) => (
               <li key={g.id} className="space-y-2 px-4 py-3">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
-                    <p className="font-medium text-slate-900">
+                    <p className="font-medium text-neutral-900">
                       {grantName(g)} · {scopeLabel(g, t)}
                     </p>
-                    <p className="text-sm text-slate-600">
+                    <p className="text-sm text-neutral-600">
                       {t('subAdmin.given', { name: g.granted_by ?? '', date: formatDate(g.granted_at) })}
                       {g.expires_at ? t('subAdmin.until', { date: formatDate(g.expires_at) }) : ''}
                       {t('subAdmin.reason', { reason: g.reason })}
@@ -132,7 +132,7 @@ export function SubAdminDetailPage() {
                       type="button"
                       onClick={() => setRevoking({ id: g.id, reason: '' })}
                       aria-label={t('subAdmin.removeAria', { capability: grantName(g), scope: scopeLabel(g, t) })}
-                      className="rounded-md px-2 py-1 text-sm font-medium text-red-700 hover:bg-red-50"
+                      className="rounded-md px-2 py-1 text-sm font-medium text-danger-700 hover:bg-danger-50"
                     >
                       {t('common.remove')}
                     </button>
@@ -152,11 +152,11 @@ export function SubAdminDetailPage() {
                     <button
                       type="submit"
                       disabled={revokeAction.submitting}
-                      className="rounded-md border border-red-300 px-3 py-2 text-sm font-medium text-red-800 hover:bg-red-50 disabled:opacity-60"
+                      className="rounded-md border border-danger-300 px-3 py-2 text-sm font-medium text-danger-800 hover:bg-danger-50 disabled:opacity-60"
                     >
                       {t('subAdmin.removeAccess')}
                     </button>
-                    <button type="button" onClick={() => setRevoking(null)} className="px-2 py-2 text-sm text-slate-600">
+                    <button type="button" onClick={() => setRevoking(null)} className="px-2 py-2 text-sm text-neutral-600">
                       {t('common.cancel')}
                     </button>
                   </form>
@@ -168,8 +168,8 @@ export function SubAdminDetailPage() {
         <ErrorBanner message={revokeAction.error ?? history.error} />
       </div>
 
-      <form onSubmit={handleGrant} className="space-y-4 rounded-lg border border-slate-200 bg-white p-4">
-        <h2 className="text-lg font-medium text-slate-900">{t('subAdmin.give')}</h2>
+      <form onSubmit={handleGrant} className="space-y-4 rounded-lg border border-neutral-200 bg-white p-4">
+        <h2 className="text-lg font-medium text-neutral-900">{t('subAdmin.give')}</h2>
         <div className="grid gap-4 sm:grid-cols-3">
           <SelectField
             label={t('subAdmin.access')}
@@ -217,7 +217,7 @@ export function SubAdminDetailPage() {
         />
 
         {chosen && (
-          <div role="note" className="rounded-md border border-teal-200 bg-teal-50 px-3 py-2 text-sm text-teal-900">
+          <div role="note" className="rounded-md border border-primary-200 bg-primary-50 px-3 py-2 text-sm text-primary-900">
             <p className="font-medium">{t('subAdmin.preview.title')}</p>
             <p>
               {interpolate(t('subAdmin.preview.text'), {
@@ -248,8 +248,8 @@ export function SubAdminDetailPage() {
       </form>
 
       {past.length > 0 && (
-        <div className="space-y-2 text-sm text-slate-600">
-          <h2 className="font-semibold text-slate-900">{t('subAdmin.past')}</h2>
+        <div className="space-y-2 text-sm text-neutral-600">
+          <h2 className="font-semibold text-neutral-900">{t('subAdmin.past')}</h2>
           <ul className="space-y-1">
             {past.map((g) => (
               <li key={g.id}>

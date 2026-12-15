@@ -15,23 +15,28 @@ export function MainLayout() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 print:bg-white">
-      <header className="border-b border-slate-200 bg-white print:hidden">
+    <div className="min-h-screen bg-neutral-50 print:bg-white">
+      <header className="border-b border-neutral-200 bg-white print:hidden">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-          <Link to={user ? homePathFor[user.role] : '/'} className="text-lg font-semibold text-teal-800">
+          <Link
+            to={user ? homePathFor[user.role] : '/'}
+            className="flex items-center gap-2 text-lg font-semibold text-primary-800"
+          >
+            {/* Placeholder logo until an approved one replaces it (planning report v1.1, section 6). */}
+            <img src="/logo-placeholder.svg" alt="" width={28} height={28} className="h-7 w-7" />
             {t('app.name')}
           </Link>
           <div className="flex flex-wrap items-center gap-4">
             <LanguageSwitch />
             {user && (
               <>
-                <span className="text-sm text-slate-600">
-                  {user.name} <span className="text-slate-400">· {t(`role.${user.role}`)}</span>
+                <span className="text-sm text-neutral-600">
+                  {user.name} <span className="text-neutral-500">· {t(`role.${user.role}`)}</span>
                 </span>
                 <button
                   type="button"
                   onClick={handleSignOut}
-                  className="rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100"
+                  className="rounded-md border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-700 hover:bg-neutral-100"
                 >
                   {t('header.signOut')}
                 </button>

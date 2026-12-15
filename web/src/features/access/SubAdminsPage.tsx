@@ -30,11 +30,11 @@ export function SubAdminsPage() {
   return (
     <section className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold text-slate-900">{t('nav.subAdmins')}</h1>
-        <p className="mt-1 text-sm text-slate-600">{t('subAdmins.intro')}</p>
+        <h1 className="text-2xl font-semibold text-neutral-900">{t('nav.subAdmins')}</h1>
+        <p className="mt-1 text-sm text-neutral-600">{t('subAdmins.intro')}</p>
       </div>
 
-      <form onSubmit={handleSubmit} className="grid gap-4 rounded-lg border border-slate-200 bg-white p-4 sm:grid-cols-4">
+      <form onSubmit={handleSubmit} className="grid gap-4 rounded-lg border border-neutral-200 bg-white p-4 sm:grid-cols-4">
         <TextField
           label={t('common.name')}
           required
@@ -81,8 +81,8 @@ export function SubAdminsPage() {
             header: t('common.name'),
             cell: (s) => (
               <>
-                <span className="font-medium text-slate-900">{s.name}</span>
-                <span className="block text-xs text-slate-500">{s.email}</span>
+                <span className="font-medium text-neutral-900">{s.name}</span>
+                <span className="block text-xs text-neutral-500">{s.email}</span>
               </>
             ),
           },
@@ -91,13 +91,13 @@ export function SubAdminsPage() {
             header: t('subAdmins.currentAccess'),
             cell: (s) =>
               s.grants.length === 0 ? (
-                <span className="text-slate-500">{t('subAdmins.none')}</span>
+                <span className="text-neutral-500">{t('subAdmins.none')}</span>
               ) : (
                 <ul className="space-y-0.5">
                   {s.grants.map((g) => (
                     <li key={g.id}>
                       {codeLabel(t, 'capability.', g.capability, g.capability_label)}{' '}
-                      <span className="text-slate-500">· {scopeLabel(g, t)}</span>
+                      <span className="text-neutral-500">· {scopeLabel(g, t)}</span>
                     </li>
                   ))}
                 </ul>
@@ -109,7 +109,7 @@ export function SubAdminsPage() {
               <Link
                 to={`/admin/sub-admins/${s.id}`}
                 aria-label={t('subAdmins.manageAria', { name: s.name })}
-                className="text-sm font-medium text-teal-700 hover:underline"
+                className="text-sm font-medium text-primary-700 hover:underline"
               >
                 {t('subAdmins.manage')}
               </Link>

@@ -22,7 +22,7 @@ export function RequireAuth({ roles, children }: RequireAuthProps) {
 
   if (status === 'loading') {
     return (
-      <p role="status" className="py-16 text-center text-slate-600">
+      <p role="status" className="py-16 text-center text-neutral-600">
         {t('common.loading')}
       </p>
     )

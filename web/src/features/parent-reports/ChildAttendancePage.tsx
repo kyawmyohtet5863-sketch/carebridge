@@ -6,10 +6,10 @@ import { useI18n } from '../../i18n/I18nContext'
 import type { ChildAttendance } from '../../types/parent'
 
 const statusStyle: Record<string, string> = {
-  present: 'text-teal-800',
-  absent: 'font-medium text-red-800',
-  late: 'text-amber-800',
-  leave: 'text-slate-600',
+  present: 'text-primary-800',
+  absent: 'font-medium text-danger-800',
+  late: 'text-warning-800',
+  leave: 'text-neutral-600',
 }
 
 /** /parent/children/:studentId/attendance: one month at a time, opening on the current month. */
@@ -27,17 +27,17 @@ export function ChildAttendancePage() {
   return (
     <section className="space-y-6 py-8">
       <div>
-        <Link to="/parent" className="text-sm text-teal-700 hover:underline">
+        <Link to="/parent" className="text-sm text-primary-700 hover:underline">
           {t('parent.backToChildren')}
         </Link>
-        <h1 className="mt-2 text-2xl font-semibold text-slate-900">
+        <h1 className="mt-2 text-2xl font-semibold text-neutral-900">
           {t('childAttendance.title')}
           {data ? ` · ${data.student.name}` : ''}
         </h1>
       </div>
 
       <div>
-        <label htmlFor="attendance-month" className="text-sm font-medium text-slate-700">
+        <label htmlFor="attendance-month" className="text-sm font-medium text-neutral-700">
           {t('childAttendance.month')}
         </label>
         <input
@@ -45,34 +45,34 @@ export function ChildAttendancePage() {
           type="month"
           value={month ?? data?.month ?? ''}
           onChange={(e) => e.target.value && setMonth(e.target.value)}
-          className="mt-1 block rounded-md border border-slate-300 bg-white px-3 py-2 focus:border-teal-600 focus:outline-none"
+          className="mt-1 block rounded-md border border-neutral-300 bg-white px-3 py-2 focus:border-primary-600 focus:outline-none"
         />
       </div>
 
       {attendance.error ? (
         <ErrorBanner message={attendance.status === 404 ? t('parent.childNotLinked') : attendance.error} />
       ) : !showing ? (
-        <p role="status" className="text-slate-600">
+        <p role="status" className="text-neutral-600">
           {t('common.loading')}
         </p>
       ) : (
         <>
-          <dl className="flex flex-wrap gap-6 rounded-lg border border-slate-200 bg-white p-4 text-sm">
+          <dl className="flex flex-wrap gap-6 rounded-lg border border-neutral-200 bg-white p-4 text-sm">
             {(['present', 'absent', 'late', 'leave'] as const).map((key) => (
               <div key={key}>
-                <dt className="text-slate-500">{t(`attendance.status.${key}`)}</dt>
-                <dd className="text-lg font-semibold text-slate-900">{showing.totals[key]}</dd>
+                <dt className="text-neutral-500">{t(`attendance.status.${key}`)}</dt>
+                <dd className="text-lg font-semibold text-neutral-900">{showing.totals[key]}</dd>
               </div>
             ))}
           </dl>
 
           {showing.days.length === 0 ? (
-            <p className="text-slate-600">{t('childAttendance.none')}</p>
+            <p className="text-neutral-600">{t('childAttendance.none')}</p>
           ) : (
-            <ul className="divide-y divide-slate-100 rounded-lg border border-slate-200 bg-white">
+            <ul className="divide-y divide-neutral-100 rounded-lg border border-neutral-200 bg-white">
               {showing.days.map((day) => (
                 <li key={day.date} className="flex justify-between px-4 py-2 text-sm">
-                  <span className="text-slate-700">
+                  <span className="text-neutral-700">
                     {formatDate(`${day.date}T00:00:00`, { weekday: 'short', day: 'numeric', month: 'short' })}
                   </span>
                   <span className={statusStyle[day.status]}>{t(`attendance.status.${day.status}`)}</span>

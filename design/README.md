@@ -1,0 +1,35 @@
+# CareBridge design tokens
+
+[tokens.json](tokens.json) is the single source of colour, type, spacing and radius for every CareBridge client (planning report v1.1, section 6): the React web panels now, and the Flutter family client later. Values are plain hex and rem so any platform can read them. Keys starting with `$` are documentation.
+
+## Colour roles
+
+| Role | Base | Use |
+| --- | --- | --- |
+| `primary` | teal | Actions, links, selected states, the app name |
+| `accent` | calm blue | Secondary emphasis and information |
+| `neutral` | slate | Text, borders, surfaces |
+| `success` | green | Completed and published states |
+| `warning` | amber | Needs attention, conflicts, locked records |
+| `danger` | red | Errors, absence, destructive actions |
+
+Each role is a scale from `50` (lightest) to `950` (darkest), plus `white` and `black`. Screens use roles, never raw colours, so school branding can later replace the values in a role without touching any screen. Branding must stay inside these controlled tokens: no arbitrary CSS.
+
+## Readable text
+
+Text must reach WCAG AA contrast (4.5:1) on its background. On white and `neutral-50` surfaces that means `neutral-500` or darker, `warning-700` or darker, and white text only on `700` or darker fills. The web test `designTokens.test.ts` checks every text and background pair it can find in the panels.
+
+## Typography
+
+- `font.sans` for Latin text, `font.myanmar` for Myanmar: a Unicode font with correct shaping (Noto Sans Myanmar, Myanmar Text, Myanmar Sangam MN, Padauk). Zawgyi is not supported.
+- Each `text` step has a size, a line height, and a taller Myanmar line height, because Myanmar stacks vowel signs above and below the line.
+
+## Changing a token
+
+1. Edit `tokens.json`.
+2. Web: run `npm run tokens` in `web/` to regenerate `web/src/styles/tokens.css`, then `npm test` (contrast and sync checks).
+3. Flutter: generate the theme from the same file once the app exists.
+
+## Logo
+
+`web/public/logo-placeholder.svg` is a clearly marked **placeholder** until an approved CareBridge logo replaces it.

@@ -18,20 +18,20 @@ export function DataTable<T>({ rows, columns, rowKey, loading, emptyMessage }: D
   const { t } = useI18n()
   if (loading) {
     return (
-      <p role="status" className="py-6 text-slate-600">
+      <p role="status" className="py-6 text-neutral-600">
         {t('common.loading')}
       </p>
     )
   }
 
   if (rows.length === 0) {
-    return <p className="py-6 text-slate-600">{emptyMessage}</p>
+    return <p className="py-6 text-neutral-600">{emptyMessage}</p>
   }
 
   return (
-    <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+    <div className="overflow-x-auto rounded-lg border border-neutral-200 bg-white">
       <table className="w-full text-left text-sm">
-        <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
+        <thead className="border-b border-neutral-200 bg-neutral-50 text-neutral-600">
           <tr>
             {columns.map((column) => (
               <th key={column.header} scope="col" className="px-4 py-2 font-medium">
@@ -40,11 +40,11 @@ export function DataTable<T>({ rows, columns, rowKey, loading, emptyMessage }: D
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-100">
+        <tbody className="divide-y divide-neutral-100">
           {rows.map((row) => (
             <tr key={rowKey(row)}>
               {columns.map((column) => (
-                <td key={column.header} className="px-4 py-2 text-slate-800">
+                <td key={column.header} className="px-4 py-2 text-neutral-800">
                   {column.cell(row)}
                 </td>
               ))}

@@ -7,6 +7,7 @@
 | `backend/` | Backend and database developer | Laravel API, authorization, business rules, migrations, and backend tests |
 | `web/` | Web frontend developer | React administrator, teacher, and parent dashboards |
 | `mobile/` | Mobile developer | Flutter parent application |
+| `design/` | Web and mobile developers | Design tokens (colour, type, spacing, radius) shared by both clients |
 | `docs/` | Project lead and QA/documentation | Architecture, requirements, API, database, workflow, and test documentation |
 | `.github/` | Project lead | Pull request templates, ownership, and automation |
 

@@ -16,4 +16,6 @@ Required capabilities:
 - Loading, empty, offline, and error states
 - Unit, widget, and integration tests
 
+Use the shared design tokens in [design/tokens.json](../design/tokens.json) for colours, type, spacing and radius ([design/README.md](../design/README.md)); generate the Flutter theme from that file rather than copying values.
+
 Follow the feature structure in [PROJECT_STRUCTURE.md](../PROJECT_STRUCTURE.md).

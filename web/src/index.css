@@ -1,29 +1,8 @@
 @import 'tailwindcss';
 
 /*
- * Myanmar (Burmese) text (planning report v1.1, section 7).
- *
- * - Unicode fonts with correct Myanmar shaping, installed on the device:
- *   Noto Sans Myanmar (Android, Linux), Myanmar Text (Windows), Myanmar
- *   Sangam MN (Apple), Padauk. Zawgyi-encoded fonts are not supported.
- * - Myanmar stacks vowel signs above and below the line, so lines need more
- *   height than Latin text or the marks overlap and get clipped.
- *
- * `lang` is set on <html> by I18nProvider, and on any element showing the
- * other language (for example the language switch buttons).
+ * Design tokens (colours, type, spacing, radius) come from design/tokens.json,
+ * shared with the Flutter client. Use token utilities such as `bg-primary-700`
+ * and `text-neutral-600`; Tailwind's default palette is switched off.
  */
-:lang(my) {
-  font-family:
-    'Noto Sans Myanmar', 'Myanmar Text', 'Myanmar Sangam MN', 'Padauk', ui-sans-serif, system-ui, sans-serif;
-}
-
-html:lang(my) {
-  line-height: 1.8;
-  --text-xs--line-height: 1.9;
-  --text-sm--line-height: 1.9;
-  --text-base--line-height: 1.85;
-  --text-lg--line-height: 1.8;
-  --text-xl--line-height: 1.75;
-  --text-2xl--line-height: 1.7;
-  --text-3xl--line-height: 1.6;
-}
+@import './styles/tokens.css';

@@ -33,17 +33,17 @@ export function LanguageSettingsPage() {
   return (
     <section className="max-w-xl space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold text-slate-900">{t('settings.language.title')}</h1>
-        <p className="mt-1 text-slate-600">{t('settings.language.intro')}</p>
+        <h1 className="text-2xl font-semibold text-neutral-900">{t('settings.language.title')}</h1>
+        <p className="mt-1 text-neutral-600">{t('settings.language.intro')}</p>
       </div>
 
       <ErrorBanner message={settings.error} />
       {settings.loading ? (
-        <p role="status" className="text-slate-600">
+        <p role="status" className="text-neutral-600">
           {t('common.loading')}
         </p>
       ) : (
-        <form onSubmit={handleSubmit} className="space-y-4 rounded-lg border border-slate-200 bg-white p-4">
+        <form onSubmit={handleSubmit} className="space-y-4 rounded-lg border border-neutral-200 bg-white p-4">
           <SelectField
             label={t('settings.language.field')}
             value={value}
@@ -64,7 +64,7 @@ export function LanguageSettingsPage() {
               {t('common.save')}
             </PrimaryButton>
             {saved && (
-              <p role="status" className="text-sm text-teal-800">
+              <p role="status" className="text-sm text-primary-800">
                 {t('common.saved')}
               </p>
             )}

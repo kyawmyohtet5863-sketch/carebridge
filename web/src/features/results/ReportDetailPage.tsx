@@ -28,11 +28,11 @@ export function ReportDetailPage({ backTo, backLabel }: ReportDetailPageProps) {
 
   return (
     <section className="space-y-6 py-8">
-      <Link to={backTo} className="text-sm text-teal-700 hover:underline">
+      <Link to={backTo} className="text-sm text-primary-700 hover:underline">
         ← {t(backLabel)}
       </Link>
       {report.loading ? (
-        <p role="status" className="text-slate-600">
+        <p role="status" className="text-neutral-600">
           {t('common.loading')}
         </p>
       ) : !report.data ? (
@@ -82,17 +82,17 @@ function ReportView({ report, reload }: { report: ReportDetail; reload: () => Pr
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-neutral-500">
             {sectionLabel(report.section)} · {report.exam_period.name}
           </p>
-          <h1 className="mt-1 text-2xl font-semibold text-slate-900">{report.student.name}</h1>
-          <p className="font-mono text-xs text-slate-500">{report.student.student_number}</p>
+          <h1 className="mt-1 text-2xl font-semibold text-neutral-900">{report.student.name}</h1>
+          <p className="font-mono text-xs text-neutral-500">{report.student.student_number}</p>
         </div>
         <ReportStatusBadge status={report.status} />
       </div>
 
       {report.status === 'returned' && report.return_reason && (
-        <div role="note" className="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900">
+        <div role="note" className="rounded-md border border-danger-200 bg-danger-50 px-4 py-3 text-sm text-danger-900">
           <p className="font-medium">
             {report.returned_by ? t('review.returnedBy', { name: report.returned_by }) : t('reportStatus.returned')}
           </p>
@@ -100,10 +100,10 @@ function ReportView({ report, reload }: { report: ReportDetail; reload: () => Pr
         </div>
       )}
 
-      <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+      <div className="overflow-x-auto rounded-lg border border-neutral-200 bg-white">
         <table className="w-full text-left text-sm">
           <caption className="sr-only">{t('review.caption')}</caption>
-          <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
+          <thead className="border-b border-neutral-200 bg-neutral-50 text-neutral-600">
             <tr>
               <th scope="col" className="px-4 py-2 font-medium">
                 {t('report.subject')}
@@ -116,24 +116,24 @@ function ReportView({ report, reload }: { report: ReportDetail; reload: () => Pr
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-neutral-100">
             {report.subjects.map((row) => (
               <tr key={row.subject.id} className="align-top">
-                <th scope="row" className="px-4 py-2 font-medium text-slate-900">
+                <th scope="row" className="px-4 py-2 font-medium text-neutral-900">
                   {row.subject.name}
                 </th>
-                <td className="px-4 py-2 text-slate-800">
+                <td className="px-4 py-2 text-neutral-800">
                   {row.not_assessed ? (
-                    <span className="text-slate-600 italic">{t('report.notAssessed')}</span>
+                    <span className="text-neutral-600 italic">{t('report.notAssessed')}</span>
                   ) : row.mark === null ? (
-                    <span className="text-amber-800">{t('review.notEntered')}</span>
+                    <span className="text-warning-800">{t('review.notEntered')}</span>
                   ) : (
                     `${row.mark} / ${row.max_mark}`
                   )}
                 </td>
-                <td className="px-4 py-2 text-slate-800">
-                  {row.comment ?? <span className="text-slate-400">—</span>}
-                  {row.comment_by && <span className="block text-xs text-slate-500">{row.comment_by}</span>}
+                <td className="px-4 py-2 text-neutral-800">
+                  {row.comment ?? <span className="text-neutral-500">—</span>}
+                  {row.comment_by && <span className="block text-xs text-neutral-500">{row.comment_by}</span>}
                 </td>
               </tr>
             ))}
@@ -142,7 +142,7 @@ function ReportView({ report, reload }: { report: ReportDetail; reload: () => Pr
       </div>
 
       <div>
-        <h2 className="text-sm font-semibold text-slate-900">
+        <h2 className="text-sm font-semibold text-neutral-900">
           {t('report.attendance', {
             range: t('common.dateRange', { from: report.exam_period.starts_on, to: report.exam_period.ends_on }),
           })}
@@ -150,8 +150,8 @@ function ReportView({ report, reload }: { report: ReportDetail; reload: () => Pr
         <dl className="mt-2 flex flex-wrap gap-6 text-sm">
           {(['present', 'absent', 'late', 'leave'] as const).map((key) => (
             <div key={key}>
-              <dt className="text-slate-500">{t(`attendance.status.${key}`)}</dt>
-              <dd className="text-lg font-semibold text-slate-900">{report.attendance[key]}</dd>
+              <dt className="text-neutral-500">{t(`attendance.status.${key}`)}</dt>
+              <dd className="text-lg font-semibold text-neutral-900">{report.attendance[key]}</dd>
             </div>
           ))}
         </dl>
@@ -159,7 +159,7 @@ function ReportView({ report, reload }: { report: ReportDetail; reload: () => Pr
 
       {report.can.edit ? (
         <form onSubmit={saveComment} className="space-y-2">
-          <label htmlFor="general-comment" className="text-sm font-semibold text-slate-900">
+          <label htmlFor="general-comment" className="text-sm font-semibold text-neutral-900">
             {t('report.generalComment')}
           </label>
           <textarea
@@ -171,18 +171,18 @@ function ReportView({ report, reload }: { report: ReportDetail; reload: () => Pr
               setCommentSaved(false)
               setComment(e.target.value)
             }}
-            className="block w-full rounded-md border border-slate-300 px-3 py-2 focus:border-teal-600 focus:outline-none"
+            className="block w-full rounded-md border border-neutral-300 px-3 py-2 focus:border-primary-600 focus:outline-none"
           />
           <div className="flex items-center gap-3">
             <button
               type="submit"
               disabled={action.submitting || comment.trim() === (report.general_comment ?? '')}
-              className="rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-60"
+              className="rounded-md border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-700 hover:bg-neutral-100 disabled:opacity-60"
             >
               {t('review.saveComment')}
             </button>
             {commentSaved && (
-              <span role="status" className="text-sm text-teal-800">
+              <span role="status" className="text-sm text-primary-800">
                 {t('review.commentSaved')}
               </span>
             )}
@@ -191,9 +191,9 @@ function ReportView({ report, reload }: { report: ReportDetail; reload: () => Pr
       ) : (
         report.general_comment && (
           <div>
-            <h2 className="text-sm font-semibold text-slate-900">{t('report.generalComment')}</h2>
-            <p className="mt-1 text-slate-800">{report.general_comment}</p>
-            {report.general_comment_by && <p className="text-xs text-slate-500">{report.general_comment_by}</p>}
+            <h2 className="text-sm font-semibold text-neutral-900">{t('report.generalComment')}</h2>
+            <p className="mt-1 text-neutral-800">{report.general_comment}</p>
+            {report.general_comment_by && <p className="text-xs text-neutral-500">{report.general_comment_by}</p>}
           </div>
         )
       )}
@@ -201,7 +201,7 @@ function ReportView({ report, reload }: { report: ReportDetail; reload: () => Pr
       <ErrorBanner message={action.error ?? workflowError ?? action.fieldErrors.body?.[0] ?? null} />
 
       {report.can.edit && report.missing_subjects.length > 0 && (
-        <p className="text-sm text-amber-900">
+        <p className="text-sm text-warning-900">
           {t('review.missing', { subjects: report.missing_subjects.join(t('common.listSeparator')) })}
         </p>
       )}
@@ -220,8 +220,8 @@ function ReportView({ report, reload }: { report: ReportDetail; reload: () => Pr
       </div>
 
       {report.can.return && (
-        <form onSubmit={sendBack} className="space-y-2 rounded-lg border border-slate-200 bg-white p-4">
-          <label htmlFor="return-reason" className="text-sm font-semibold text-slate-900">
+        <form onSubmit={sendBack} className="space-y-2 rounded-lg border border-neutral-200 bg-white p-4">
+          <label htmlFor="return-reason" className="text-sm font-semibold text-neutral-900">
             {t('review.returnTitle')}
           </label>
           <textarea
@@ -233,25 +233,25 @@ function ReportView({ report, reload }: { report: ReportDetail; reload: () => Pr
             aria-invalid={action.fieldErrors.reason ? true : undefined}
             aria-describedby={action.fieldErrors.reason ? 'return-reason-error' : undefined}
             onChange={(e) => setReason(e.target.value)}
-            className="block w-full rounded-md border border-slate-300 px-3 py-2 focus:border-teal-600 focus:outline-none aria-invalid:border-red-600"
+            className="block w-full rounded-md border border-neutral-300 px-3 py-2 focus:border-primary-600 focus:outline-none aria-invalid:border-danger-600"
           />
           {action.fieldErrors.reason && (
-            <p id="return-reason-error" className="text-sm text-red-700">
+            <p id="return-reason-error" className="text-sm text-danger-700">
               {action.fieldErrors.reason[0]}
             </p>
           )}
           <button
             type="submit"
             disabled={action.submitting}
-            className="rounded-md border border-red-300 px-3 py-1.5 text-sm font-medium text-red-800 hover:bg-red-50 disabled:opacity-60"
+            className="rounded-md border border-danger-300 px-3 py-1.5 text-sm font-medium text-danger-800 hover:bg-danger-50 disabled:opacity-60"
           >
             {t('review.returnButton')}
           </button>
         </form>
       )}
 
-      <div className="text-sm text-slate-600">
-        <h2 className="font-semibold text-slate-900">{t('review.history')}</h2>
+      <div className="text-sm text-neutral-600">
+        <h2 className="font-semibold text-neutral-900">{t('review.history')}</h2>
         <ul className="mt-1 space-y-1">
           {report.submitted_at && (
             <li>{t('review.submittedBy', { name: report.submitted_by ?? '', date: formatDateTime(report.submitted_at) })}</li>

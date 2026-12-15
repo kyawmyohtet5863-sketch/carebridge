@@ -38,7 +38,7 @@ export function SearchInput({ label, onSearch, delayMs = 300 }: SearchInputProps
       placeholder={label}
       value={value}
       onChange={(e) => setValue(e.target.value)}
-      className="w-full max-w-sm rounded-md border border-slate-300 bg-white px-3 py-2 focus:border-teal-600 focus:outline-none"
+      className="w-full max-w-sm rounded-md border border-neutral-300 bg-white px-3 py-2 focus:border-primary-600 focus:outline-none"
     />
   )
 }

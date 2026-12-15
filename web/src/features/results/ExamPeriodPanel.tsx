@@ -20,7 +20,7 @@ export function ExamPeriodPanel({ academicYearId, children }: ExamPeriodPanelPro
 
   if (periods.loading) {
     return (
-      <p role="status" className="text-slate-600">
+      <p role="status" className="text-neutral-600">
         {t('common.loading')}
       </p>
     )
@@ -28,7 +28,7 @@ export function ExamPeriodPanel({ academicYearId, children }: ExamPeriodPanelPro
   if (periods.error) return <ErrorBanner message={periods.error} />
   if (!period) {
     return (
-      <p className="rounded-lg border border-slate-200 bg-white p-6 text-slate-600">
+      <p className="rounded-lg border border-neutral-200 bg-white p-6 text-neutral-600">
         {t('examPeriod.none')}
       </p>
     )
