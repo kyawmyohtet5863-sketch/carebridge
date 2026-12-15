@@ -265,6 +265,9 @@ export const myStaff: Partial<Record<keyof typeof enStaff, string>> = {
   'audit.verb.deleted': 'ဖျက်ခဲ့သည်',
   'audit.verb.password_changed': 'စကားဝှက် ပြောင်းခဲ့သည်',
   'audit.verb.password_reset': 'ယာယီစကားဝှက် သတ်မှတ်ခဲ့သည်',
+  'audit.verb.main_admin_added': 'ပင်မ စီမံခန့်ခွဲသူ ထည့်ခဲ့သည်',
+  'audit.verb.main_admin_deactivated': 'ပင်မ စီမံခန့်ခွဲသူကို ရပ်ဆိုင်းခဲ့သည်',
+  'audit.verb.main_admin_reactivated': 'ပင်မ စီမံခန့်ခွဲသူကို ပြန်ဖွင့်ခဲ့သည်',
   'audit.verb.sessions_revoked': 'အခြားစက်များမှ ထွက်ခဲ့သည်',
   'audit.verb.revoked': 'ဖယ်ရှားခဲ့သည်',
   'audit.verb.withdrawn': 'ပြန်ရုပ်သိမ်းခဲ့သည်',
@@ -714,6 +717,17 @@ export const myStaff: Partial<Record<keyof typeof enStaff, string>> = {
   'assignments.removeAria': '{label} ကို ဖယ်ရှားရန်',
 
   // Sub-admin access
+  'mainAdmins.intro': 'ပင်မ စီမံခန့်ခွဲသူသည် CareBridge တွင် အတန်း၊ အစီရင်ခံစာ၊ ဆက်တင်နှင့် အကောင့် အားလုံးကို စီမံနိုင်ပါသည်။ တစ်ဦး အကောင့် မဝင်နိုင်ပါက ကျန်တစ်ဦးက ကူညီနိုင်ရန် အနည်းဆုံး နှစ်ဦး ထားပါ။ ကျောင်းက အပြည့်အဝ ယုံကြည်သူများကိုသာ ပေးပါ။',
+  'mainAdmins.onlyOne': 'ပင်မ စီမံခန့်ခွဲသူ သင်တစ်ဦးတည်းသာ ရှိပါသည်။ စကားဝှက် ပျောက်သွားပါက ကျောင်းရှိ မည်သူမျှ မကူညီနိုင်ပါ။ ဒုတိယတစ်ဦး ထည့်ပါ။',
+  'mainAdmins.you': '{name} (သင်)',
+  'mainAdmins.ownHint': 'ဤအကောင့်ကို အခြား ပင်မ စီမံခန့်ခွဲသူက ပြောင်းနိုင်ပါသည်။',
+  'mainAdmins.add': 'ပင်မ စီမံခန့်ခွဲသူ ထည့်ရန်',
+  'mainAdmins.addHint': 'အကန့်အသတ်ဖြင့် ခွင့်ပြုလိုပါက လက်ထောက် စီမံခန့်ခွဲသူ ထည့်ပါ။ အီးမေးလ်သည် အခြား CareBridge အကောင့်တွင် သုံးထားပြီး မဖြစ်ရပါ။',
+  'mainAdmins.added': '{name} သည် ယခု ပင်မ စီမံခန့်ခွဲသူ ဖြစ်ပါပြီ။',
+  'mainAdmins.reasonHint': 'ဥပမာ - ဒုတိယ ကျောင်းအုပ်',
+  'mainAdmins.ownPassword': 'သင်ဖြစ်ကြောင်း အတည်ပြုရန် သင့်ကိုယ်ပိုင် စကားဝှက်',
+  'mainAdmins.deactivateText': '{name} သည် စက်အားလုံးမှ ထွက်သွားမည်ဖြစ်ပြီး ထပ်မံ ဝင်၍ မရတော့ပါ။ ၎င်း ပြုလုပ်ခဲ့သည်များသည် ပြောင်းလဲမှု မှတ်တမ်းတွင် ကျန်ရှိပါမည်။',
+  'mainAdmins.reactivateText': '{name} သည် နောက်ဆုံးသုံးခဲ့သော စကားဝှက်ဖြင့် ပြန်ဝင်နိုင်ပြီး အားလုံးကို စီမံနိုင်ပါမည်။',
   'subAdmins.intro':
     'လက်ထောက် စီမံခန့်ခွဲသူသည် သင်ပေးသော ခွင့်ပြုချက်ကိုသာ သင်ရွေးသော အခန်းများအတွက် လုပ်ဆောင်နိုင်သည်။ အကောင့်အသစ်များတွင် ခွင့်ပြုချက် မပါပါ။',
   'subAdmins.add': 'လက်ထောက် စီမံခန့်ခွဲသူ ထည့်ရန်',

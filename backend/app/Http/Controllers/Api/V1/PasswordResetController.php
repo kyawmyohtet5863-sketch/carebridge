@@ -15,7 +15,7 @@ use Illuminate\Http\Request;
  * For someone who cannot sign in. Main Admin only: account management is not
  * grantable (Capability). The temporary password is made by the server, sent
  * back this once and never stored readable. A Main Admin's account is not
- * reset here: to the caller it does not exist.
+ * found here: see MainAdminController, which also asks for the caller's password.
  */
 class PasswordResetController extends Controller
 {

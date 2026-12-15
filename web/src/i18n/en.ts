@@ -140,6 +140,7 @@ export const en = {
   'nav.assignments': 'Teacher assignments',
   'nav.copyAssignments': 'Copy assignments',
   'nav.subAdmins': 'Sub-admin access',
+  'nav.mainAdmins': 'Main Admins',
   'nav.records': 'Records',
   'nav.attendance': 'Attendance',
   'nav.reports': 'Monthly reports',

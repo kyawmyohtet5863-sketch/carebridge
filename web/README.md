@@ -58,6 +58,7 @@ npm run dev            # http://localhost:5173
 | `/admin/exam-periods/:id/grades` | `settings.academic` | The school's own grades for one exam period, or marks only; copy them from another period. Locked once a report of the period is published |
 | `/admin/settings/lesson-times` | `settings.academic` | Lesson times, the same every school day: add, change, delete |
 | `/admin/settings/calendar` | `settings.academic` | School calendar: weekly days off, and holidays and closures. The attendance register says when there is no school |
+| `/admin/main-admins` | Main Admin | Main Admin accounts: add another, deactivate or reactivate one, or set a new password for one. Never one's own; each change asks for a reason and one's own password |
 | `/admin/sub-admins` | Main Admin | Sub-admin accounts and their current access |
 | `/admin/sub-admins/:id` | Main Admin | Give access (with a preview of the result) or remove it, always with a reason |
 | `/admin/settings/language` | Main Admin, or Sub-admin with `settings.language` | The school's default language |

@@ -5,6 +5,10 @@ import { useI18n } from '../../i18n/I18nContext'
 
 interface PasswordResetProps {
   account: { id: string; name: string; email: string }
+  /** Where to ask; another Main Admin's password has its own address. */
+  path?: string
+  /** For another Main Admin: the API also wants the own password. */
+  askOwnPassword?: boolean
   onClose: () => void
 }
 
@@ -16,11 +20,12 @@ const secondaryButton =
  * makes it and sends it this once, so it lives only in this panel's memory.
  * Give it `key={account.id}`, so one person's password never shows for another.
  */
-export function PasswordReset({ account, onClose }: PasswordResetProps) {
+export function PasswordReset({ account, path = `/accounts/${account.id}/password-reset`, askOwnPassword = false, onClose }: PasswordResetProps) {
   const { t } = useI18n()
   const action = useApiAction()
   const heading = useRef<HTMLHeadingElement>(null)
   const [reason, setReason] = useState('')
+  const [ownPassword, setOwnPassword] = useState('')
   const [password, setPassword] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
 
@@ -29,7 +34,9 @@ export function PasswordReset({ account, onClose }: PasswordResetProps) {
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
-    const done = await action.run<{ data: { password: string } }>('POST', `/accounts/${account.id}/password-reset`, { reason })
+    const body = askOwnPassword ? { reason, current_password: ownPassword } : { reason }
+    const done = await action.run<{ data: { password: string } }>('POST', path, body)
+    setOwnPassword('')
     if (done) setPassword(done.data.data.password)
   }
 
@@ -63,6 +70,17 @@ export function PasswordReset({ account, onClose }: PasswordResetProps) {
             errors={action.fieldErrors.reason}
             onChange={(e) => setReason(e.target.value)}
           />
+          {askOwnPassword && (
+            <TextField
+              label={t('mainAdmins.ownPassword')}
+              type="password"
+              required
+              autoComplete="current-password"
+              value={ownPassword}
+              errors={action.fieldErrors.current_password}
+              onChange={(e) => setOwnPassword(e.target.value)}
+            />
+          )}
           <ErrorBanner message={action.error} />
           <div className="flex flex-wrap items-center gap-3">
             <PrimaryButton type="submit" disabled={action.submitting}>

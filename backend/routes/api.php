@@ -13,6 +13,7 @@ use App\Http\Controllers\Api\V1\FamilyRequestController;
 use App\Http\Controllers\Api\V1\GuardianController;
 use App\Http\Controllers\Api\V1\LessonPeriodController;
 use App\Http\Controllers\Api\V1\LinkRequestController;
+use App\Http\Controllers\Api\V1\MainAdminController;
 use App\Http\Controllers\Api\V1\MonthlyReportController;
 use App\Http\Controllers\Api\V1\MyAccountController;
 use App\Http\Controllers\Api\V1\MyAssignmentsController;
@@ -187,6 +188,14 @@ Route::prefix('v1')->group(function () {
             Route::apiResource('guardians', GuardianController::class);
             // Teachers, guardians and Sub-admins who cannot sign in.
             Route::post('accounts/{account}/password-reset', PasswordResetController::class)->middleware('throttle:20,1');
+
+            // Other Main Admins. Changes ask for the caller's own password, so they share its limit.
+            Route::get('main-admins', [MainAdminController::class, 'index']);
+            Route::middleware('throttle:5,1,password')->group(function () {
+                Route::post('main-admins', [MainAdminController::class, 'store']);
+                Route::patch('main-admins/{main_admin}', [MainAdminController::class, 'update']);
+                Route::post('main-admins/{main_admin}/password-reset', [MainAdminController::class, 'resetPassword']);
+            });
 
             Route::get('access/capabilities', [SubAdminController::class, 'capabilities']);
             Route::get('sub-admins', [SubAdminController::class, 'index']);

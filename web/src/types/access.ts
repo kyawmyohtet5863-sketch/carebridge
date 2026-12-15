@@ -33,3 +33,11 @@ export interface SubAdmin {
   is_active: boolean
   grants: AccessGrant[]
 }
+
+/** A Main Admin's account, as other Main Admins see it. */
+export interface MainAdmin {
+  id: string
+  name: string
+  email: string
+  is_active: boolean
+}
