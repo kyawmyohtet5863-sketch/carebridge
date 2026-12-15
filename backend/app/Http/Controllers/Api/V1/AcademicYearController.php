@@ -7,13 +7,17 @@ use App\Http\Requests\Api\V1\AcademicYearRequest;
 use App\Http\Resources\AcademicYearResource;
 use App\Models\AcademicYear;
 use App\Services\AuditLogger;
+use App\Services\ReportArchive;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 
 class AcademicYearController extends Controller
 {
-    public function __construct(private readonly AuditLogger $audit) {}
+    public function __construct(
+        private readonly AuditLogger $audit,
+        private readonly ReportArchive $archive,
+    ) {}
 
     public function index(): AnonymousResourceCollection
     {
@@ -26,6 +30,7 @@ class AcademicYearController extends Controller
             $year = AcademicYear::create($request->validated());
             $this->keepOnlyOneCurrent($year);
             $this->audit->created('academic_year', $year);
+            $this->archiveReports($year);
 
             return $year;
         });
@@ -44,6 +49,7 @@ class AcademicYearController extends Controller
             $academicYear->update($request->validated());
             $this->keepOnlyOneCurrent($academicYear);
             $this->audit->updated('academic_year', $academicYear);
+            $this->archiveReports($academicYear);
         });
 
         return new AcademicYearResource($academicYear);
@@ -61,6 +67,18 @@ class AcademicYearController extends Controller
         });
 
         return response()->noContent();
+    }
+
+    /**
+     * The year in effect may have changed: archive last year's published
+     * reports (or publish them again), recorded on the year that caused it.
+     */
+    private function archiveReports(AcademicYear $year): void
+    {
+        $counts = $this->archive->sync();
+        if ($counts['archived'] > 0 || $counts['restored'] > 0) {
+            $this->audit->record('academic_year.reports_archived', $year, null, $counts);
+        }
     }
 
     /** Marking a year as current un-marks every other year. */

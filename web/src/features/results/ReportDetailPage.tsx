@@ -111,6 +111,12 @@ function ReportView({ report, reload }: { report: ReportDetail; reload: () => Pr
         </div>
       </div>
 
+      {report.status === 'archived' && (
+        <p role="note" className="rounded-md border border-neutral-200 bg-neutral-50 px-4 py-3 text-sm text-neutral-700">
+          {t('review.archivedNote')}
+        </p>
+      )}
+
       {correcting && (
         <div role="note" className="rounded-md border border-warning-300 bg-warning-50 px-4 py-3 text-sm text-warning-900">
           <p className="font-medium">{t('review.correcting', { revision: report.revision })}</p>
@@ -303,6 +309,7 @@ function ReportView({ report, reload }: { report: ReportDetail; reload: () => Pr
             {t('review.reopenTitle')}
           </label>
           <p className="text-sm text-neutral-600">{t('review.reopenHelp')}</p>
+          {report.status === 'archived' && <p className="text-sm text-neutral-600">{t('review.reopenArchivedHelp')}</p>}
           <textarea
             id="reopen-reason"
             value={reopenReason}

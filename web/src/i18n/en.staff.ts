@@ -391,7 +391,7 @@ export const enStaff = {
   'years.intro': "The current year decides each student's class: which teachers see them, which class their family sees, and which reports apply. You can add next year's sections and enrol students in advance; nothing changes until you make that year current. A student with no class in the current year keeps their latest earlier class.",
   'years.makeCurrent': 'Make current',
   'years.makeCurrentAria': 'Make {name} the current year',
-  'years.makeCurrentConfirm': "Make {name} the current year? Students enrolled in {name} move to their class there at once: their new teachers see them, their former teachers no longer do, and families see the new class. Students not enrolled in {name} keep their latest earlier class.",
+  'years.makeCurrentConfirm': "Make {name} the current year? Students enrolled in {name} move to their class there at once: their new teachers see them, their former teachers no longer do, and families see the new class. Students not enrolled in {name} keep their latest earlier class. Published reports from earlier years are archived: still readable, reopened by the Main Admin only.",
   'moveClass.title': 'Move a class up',
   'moveClass.intro': "Enrol a class's students in a class of another year in one go, for example Grade 7 A this year into Grade 8 A next year. Their earlier class is kept. Their teachers and families see the new class only once that year is made current (Academic years).",
   'moveClass.from': 'Move students from',
@@ -744,6 +744,10 @@ export const enStaff = {
     'The report goes back to the teachers. Families keep seeing the published version until the correction is published.',
   'review.reopenHint': 'What is wrong? Families will see this reason with the corrected version.',
   'review.reopenButton': 'Reopen for correction',
+  'review.archivedNote':
+    'Archived: this report is from an earlier school year. Families and staff can still read it and download it.',
+  'review.reopenArchivedHelp':
+    'Only the Main Admin can reopen an archived report. Once the correction is published, the report goes back to the archive.',
   'review.correctionReason': 'Correction: {reason}',
   'review.history': 'History',
   'review.submittedBy': 'Submitted by {name} on {date}',

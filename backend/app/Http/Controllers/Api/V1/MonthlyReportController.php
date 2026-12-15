@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Enums\Locale;
 use App\Enums\ReportStatus;
+use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\ReopenReportRequest;
 use App\Http\Requests\Api\V1\ReturnReportRequest;
@@ -146,7 +147,8 @@ class MonthlyReportController extends Controller
     /**
      * POST /monthly-reports/{report}/reopen { reason }: correct a published report.
      * It goes back to the teachers; families keep the published version until
-     * the correction is published as a new one.
+     * the correction is published as a new one. An archived report (an
+     * earlier year) only by the Main Admin.
      */
     public function reopen(ReopenReportRequest $request, MonthlyReport $report): JsonResponse
     {
@@ -264,7 +266,10 @@ class MonthlyReportController extends Controller
                         && $this->reports->canSubmit($user, $section)
                         && $this->reports->requiredSubjects($section)->isNotEmpty(),
                     'return' => $status === ReportStatus::Submitted && $this->reports->canReturn($user, $section),
-                    'reopen' => $status === ReportStatus::Published && $this->reports->canReturn($user, $section),
+                    // Archived reports (an earlier year): the Main Admin only.
+                    'reopen' => ($status === ReportStatus::Published
+                        || ($status === ReportStatus::Archived && $user->role === UserRole::MainAdmin))
+                        && $this->reports->canReturn($user, $section),
                     'publish' => $publishable && ! $ownBlocked,
                     'export' => $publications->isNotEmpty() && $this->reports->canExport($user, $section),
                 ],

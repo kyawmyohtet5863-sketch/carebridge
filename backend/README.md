@@ -152,7 +152,7 @@ Four roles ([planning report v1.1](../docs/PANELS_AND_PERMISSIONS_PLAN.md), sect
 | POST | `/api/v1/monthly-reports/{uuid}/submit` | Administrator, or teacher assigned to the report's section |
 | POST | `/api/v1/monthly-reports/{uuid}/return`, `.../publish` | Administrator |
 | GET | `/api/v1/monthly-reports/{uuid}/pdf?revision=&lang=` | Teacher who may see the report, or administrator who may see it and has `reports.export` (published versions only) |
-| POST | `/api/v1/monthly-reports/{uuid}/reopen` | Administrator with `reports.review` (`{ reason }`; a published report, for correction) |
+| POST | `/api/v1/monthly-reports/{uuid}/reopen` | Administrator with `reports.review` (`{ reason }`; a published report, for correction; an archived one by the Main Admin only) |
 | GET | `/api/v1/my/children` | Guardian (own verified children; each with its agreed next steps, the number of proposed support goals waiting for this guardian's answer, and what is new: `new_entries` (growth entries shared with or changed for them since they last opened the child's portfolio; 0 for a child no longer enrolled) and `new_answers` (answers to their requests about the child since they last opened their requests)) |
 | GET, POST | `/api/v1/my/link-requests` | Guardian (`{ student_number, student_name, date_of_birth?, relationship, note? }`; 10 per minute) |
 | POST | `/api/v1/my/link-requests/{uuid}/withdraw` | Guardian (own pending request) |
@@ -226,6 +226,7 @@ Results and report rules ([ResultsService](app/Services/ResultsService.php), [Re
 - Publishing increases `revision` and stores a snapshot in `report_publications` (marks, comments, attendance for the period dates).
 - Workflow steps are audited as `monthly_report.submitted`, `.returned`, and `.published`.
 - A published report is never changed. To correct it, an administrator with `reports.review` **reopens** it with a reason (audited as `monthly_report.reopened`). It goes back to `returned`, so teachers can change marks and comments (earlier-day changes still need their own reason), submit it, and it is published again as the next revision.
+- **Archived reports.** When a later year is made current (`AcademicYear::inEffect`), published reports from earlier years become `archived` (`ReportArchive::sync`, audited once on the year as `academic_year.reports_archived` with the counts). Making the earlier year current again publishes them again. Families and staff still read and download archived reports; the family report list and report carry `archived: true`. Only the Main Admin may reopen an archived report (a Sub-admin with `reports.review` gets 403); once the correction is published, it goes straight back to `archived`.
 - That publication `supersedes` the previous one and keeps the correction reason; its snapshot has `correction: { reason, replaces_revision, replaces_published_at }`. A normal return during the correction does not replace the correction reason. **Families see the reason**, so it should say plainly what was wrong.
 
 Record corrections ([planning report v1.1](../docs/PANELS_AND_PERMISSIONS_PLAN.md), section 5; [RecordChanges](app/Services/RecordChanges.php)) apply to attendance and marks:

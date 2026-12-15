@@ -223,6 +223,8 @@ export const en = {
   'childReports.title': 'Reports',
   'childReports.none': 'No reports have been published yet. Reports appear here once the school approves them.',
   'childReports.corrected': 'Corrected (version {revision})',
+  'childReports.archived': 'Earlier school year',
+  'report.archivedNote': 'This report is from an earlier school year. It stays in your child\'s record.',
   'childReports.view': 'View',
   'childReports.viewAria': 'View {period} report',
 

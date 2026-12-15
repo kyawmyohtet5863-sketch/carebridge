@@ -50,7 +50,7 @@ npm run dev            # http://localhost:5173
 | `/admin/copy-assignments` | `assignments.manage` | Copy a class's active teacher assignments into another class, usually next year's; shows which are new, already there, or left out because the teacher is deactivated |
 | `/admin/attendance` | `attendance.record` or `attendance.correct` | Take attendance for recent days, or correct it for any date. With only `attendance.record`, entries from an earlier day are locked |
 | `/admin/reports` | Administrator | Each section's monthly report progress for an exam period. `?section=&period=` opens one, as the overview does |
-| `/admin/reports/:id` | Administrator | Review a report; publish it or return it with a reason; reopen a published report for correction |
+| `/admin/reports/:id` | Administrator | Review a report; publish it or return it with a reason; reopen a published report for correction (an archived one, from an earlier year: Main Admin only) |
 | `/admin/exam-periods` | Administrator | List, add, and delete exam periods |
 | `/admin/exam-periods/:id/grades` | `settings.academic` | The school's own grades for one exam period, or marks only; copy them from another period. Locked once a report of the period is published |
 | `/admin/settings/calendar` | `settings.academic` | School calendar: weekly days off, and holidays and closures. The attendance register says when there is no school |

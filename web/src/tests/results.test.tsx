@@ -483,6 +483,26 @@ describe('administrator review', () => {
     ])
   })
 
+  it('labels an archived report and says who may reopen it', async () => {
+    mockApi({
+      ...signInAs(adminUser),
+      'GET /monthly-reports/r-1': () =>
+        json(200, {
+          data: report({
+            status: 'archived',
+            revision: 1,
+            can: { edit: false, submit: false, return: false, reopen: true, publish: false, export: true },
+          }),
+        }),
+    })
+    renderAt('/admin/reports/r-1')
+
+    expect(await screen.findByText(/this report is from an earlier school year/)).toBeInTheDocument()
+    expect(screen.getAllByText('Archived').length).toBeGreaterThan(0)
+    expect(screen.getByText(/Only the Main Admin can reopen an archived report/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Reopen for correction' })).toBeInTheDocument()
+  })
+
   it('lists the reason with each corrected publication', async () => {
     mockApi({
       ...signInAs(adminUser),
