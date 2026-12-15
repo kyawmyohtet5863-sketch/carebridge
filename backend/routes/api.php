@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\V1\AttendanceController;
 use App\Http\Controllers\Api\V1\AuditLogController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\BrandingController;
+use App\Http\Controllers\Api\V1\ChildProfileController;
 use App\Http\Controllers\Api\V1\ExamPeriodController;
 use App\Http\Controllers\Api\V1\FamilyRequestController;
 use App\Http\Controllers\Api\V1\GuardianController;
@@ -245,6 +246,7 @@ Route::prefix('v1')->group(function () {
             Route::get('children/{student}/reports/{report}/pdf', [ParentPortalController::class, 'reportPdf']);
             Route::post('children/{student}/reports/{report}/receipt', [ParentPortalController::class, 'confirmReceipt']);
             Route::get('children/{student}/attendance', [ParentPortalController::class, 'attendance']);
+            Route::get('children/{student}/profile', [ChildProfileController::class, 'show']);
         });
     });
 });

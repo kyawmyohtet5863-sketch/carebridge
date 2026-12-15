@@ -120,7 +120,7 @@ export function ParentHomePage() {
                 )}
               </div>
               <Link
-                to={`/parent/requests?child=${child.id}&topic=profile`}
+                to={`/parent/children/${child.id}/profile`}
                 aria-label={t('parent.detailsWrongFor', { name: child.name })}
                 className="mt-3 inline-block text-sm text-primary-700 hover:underline"
               >

@@ -92,7 +92,7 @@ describe('parent portal', () => {
     )
   })
 
-  it('shows agreed next steps, goals waiting for an answer and a way to report wrong details', async () => {
+  it('shows agreed next steps, goals waiting for an answer and a way to check details', async () => {
     parentApi({
       'GET /my/children': () =>
         json(200, {
@@ -139,9 +139,9 @@ describe('parent portal', () => {
       '/parent/children/s-1/support',
     )
     expect(screen.queryByRole('link', { name: /support goals for Demo Student Three$/ })).toBeNull()
-    expect(screen.getByRole('link', { name: 'Tell the school about wrong details for Demo Student Three' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Check the details the school has for Demo Student Three' })).toHaveAttribute(
       'href',
-      '/parent/requests?child=s-3&topic=profile',
+      '/parent/children/s-3/profile',
     )
   })
 
