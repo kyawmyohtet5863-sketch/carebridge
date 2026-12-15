@@ -461,5 +461,10 @@ export const enStaff = {
   'review.submittedBy': 'Submitted by {name} on {date}',
   'review.returnedOn': 'Returned by {name} on {date}',
   'review.publishedBy': 'Revision {revision} published by {name} on {date}',
+  'receipt.column': 'Received by family',
+  'receipt.count': '{confirmed} of {guardians}',
+  'receipt.noGuardians': 'No linked guardians',
+  'receipt.by': 'Received by {name}, {date}',
+  'receipt.waiting': 'Not confirmed yet: {names}. They may still have read it.',
   'review.notSubmitted': 'Not submitted yet.',
 } as const

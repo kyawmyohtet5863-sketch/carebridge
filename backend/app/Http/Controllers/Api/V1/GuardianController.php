@@ -9,6 +9,7 @@ use App\Http\Resources\GuardianResource;
 use App\Models\Guardian;
 use App\Services\AccountService;
 use App\Services\AuditLogger;
+use App\Services\SafeDelete;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
@@ -82,12 +83,12 @@ class GuardianController extends Controller
     /** Deleting the account also removes the guardian's links to students. */
     public function destroy(Guardian $guardian): Response
     {
-        DB::transaction(function () use ($guardian) {
+        SafeDelete::run(function () use ($guardian) {
             $user = $guardian->user;
             $user->tokens()->delete();
             $user->delete(); // cascades to guardians and guardian_students
             $this->audit->deleted('user', $user);
-        });
+        }, 'This guardian has requests, portfolio entries or other records. Deactivate the account instead of deleting.');
 
         return response()->noContent();
     }

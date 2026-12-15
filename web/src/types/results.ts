@@ -59,6 +59,8 @@ export interface ReportList {
     /** Required subjects with a mark or recorded as not assessed. */
     marks_entered: number
     report: { id: string; status: ReportStatus; revision: number } | null
+    /** Current guardians who confirmed receiving the latest published version; null when nothing is published. */
+    receipts: { confirmed: number; guardians: number } | null
   }[]
 }
 
@@ -101,7 +103,16 @@ export interface ReportDetail {
   published_at: string | null
   /** Set while a published report is reopened for correction. */
   correction_reason: string | null
-  publications: { revision: number; published_at: string; published_by: string; correction_reason: string | null }[]
+  publications: {
+    revision: number
+    published_at: string
+    published_by: string
+    correction_reason: string | null
+    /** Guardians who confirmed receiving this version. */
+    receipts: { name: string; received_at: string }[]
+  }[]
+  /** Current guardians who have not confirmed the latest version. */
+  waiting_for_receipt: string[]
   /** What the signed-in user may do now. The server checks again on every action. */
   can: { edit: boolean; submit: boolean; return: boolean; reopen: boolean; publish: boolean }
 }

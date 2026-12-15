@@ -11,6 +11,8 @@ export interface Child {
   is_active: boolean
   section: Section | null
   published_reports_count: number
+  /** Reports whose latest version this guardian has not confirmed receiving. */
+  new_reports_count: number
 }
 
 export interface ChildSummary {
@@ -27,6 +29,8 @@ export interface ChildReports {
     exam_period: { name: string; starts_on: string; ends_on: string }
     revision: number
     published_at: string | null
+    /** When this guardian confirmed the latest version. */
+    received_at: string | null
   }[]
 }
 
@@ -44,6 +48,8 @@ export interface PublishedReport {
   attendance: AttendanceCounts
   /** Set when this version corrects an earlier one. */
   correction: { reason: string | null; replaces_revision: number; replaces_published_at: string } | null
+  /** When this guardian confirmed receiving this version. */
+  received_at: string | null
   /** The newest version; higher than `revision` when an earlier version is shown. */
   latest_revision: number
   revisions: { revision: number; published_at: string; correction_reason: string | null }[]

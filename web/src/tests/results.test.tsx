@@ -83,6 +83,7 @@ const report = (overrides: Partial<ReportDetail> = {}): ReportDetail => ({
   published_at: null,
   correction_reason: null,
   publications: [],
+  waiting_for_receipt: [],
   can: { edit: true, submit: true, return: false, reopen: false, publish: false },
   ...overrides,
 })
@@ -246,8 +247,8 @@ describe('monthly reports', () => {
     exam_period: november,
     subjects_required: 2,
     students: [
-      { id: 's-1', student_number: 'S-1', name: 'Demo Student One', marks_entered: 2, report: { id: 'r-1', status: 'submitted', revision: 0 } },
-      { id: 's-2', student_number: 'S-2', name: 'Demo Student Two', marks_entered: 0, report: null },
+      { id: 's-1', student_number: 'S-1', name: 'Demo Student One', marks_entered: 2, report: { id: 'r-1', status: 'submitted', revision: 0 }, receipts: { confirmed: 1, guardians: 2 } },
+      { id: 's-2', student_number: 'S-2', name: 'Demo Student Two', marks_entered: 0, report: null, receipts: null },
     ],
   }
 
@@ -257,6 +258,7 @@ describe('monthly reports', () => {
 
     expect(await screen.findByRole('link', { name: 'Open report for Demo Student One' })).toHaveAttribute('href', '/teacher/reports/r-1')
     expect(screen.getByText('2 of 2 recorded')).toBeInTheDocument()
+    expect(screen.getByText('1 of 2')).toBeInTheDocument() // guardians who confirmed receiving it
     expect(screen.getByText('Awaiting approval')).toBeInTheDocument()
     expect(screen.getByText('Not started')).toBeInTheDocument()
     expect(screen.getByText(/1 awaiting approval/)).toBeInTheDocument()
@@ -367,7 +369,7 @@ describe('administrator review', () => {
           ...current,
           status: 'published',
           revision: 1,
-          publications: [{ revision: 1, published_at: '2026-12-02T09:00:00+00:00', published_by: 'Demo Admin', correction_reason: null }],
+          publications: [{ revision: 1, published_at: '2026-12-02T09:00:00+00:00', published_by: 'Demo Admin', correction_reason: null, receipts: [] }],
           can: { edit: false, submit: false, return: false, reopen: false, publish: false },
         }
         return json(200, { data: current })
@@ -432,9 +434,16 @@ describe('administrator review', () => {
             status: 'published',
             revision: 2,
             publications: [
-              { revision: 2, published_at: '2026-12-04T09:00:00Z', published_by: 'Demo Admin', correction_reason: 'Wrong mark' },
-              { revision: 1, published_at: '2026-12-02T09:00:00Z', published_by: 'Demo Admin', correction_reason: null },
+              { revision: 2, published_at: '2026-12-04T09:00:00Z', published_by: 'Demo Admin', correction_reason: 'Wrong mark', receipts: [] },
+              {
+                revision: 1,
+                published_at: '2026-12-02T09:00:00Z',
+                published_by: 'Demo Admin',
+                correction_reason: null,
+                receipts: [{ name: 'Demo Guardian One', received_at: '2026-12-03T09:00:00Z' }],
+              },
             ],
+            waiting_for_receipt: ['Demo Guardian One', 'Demo Father'],
             can: { edit: false, submit: false, return: false, reopen: true, publish: false },
           }),
         }),
@@ -443,6 +452,8 @@ describe('administrator review', () => {
 
     expect(await screen.findByText('Correction: Wrong mark')).toBeInTheDocument()
     expect(screen.getAllByText(/^Correction:/)).toHaveLength(1)
+    expect(screen.getByText(/^Received by Demo Guardian One/)).toBeInTheDocument()
+    expect(screen.getByText(/^Not confirmed yet: Demo Guardian One, Demo Father/)).toBeInTheDocument()
     // Published versions can be downloaded.
     expect(screen.getByRole('button', { name: 'Download PDF' })).toBeInTheDocument()
   })

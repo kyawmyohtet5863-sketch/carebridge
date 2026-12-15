@@ -6,6 +6,7 @@ use App\Enums\UserRole;
 use App\Models\AttendanceRecord;
 use App\Models\AuditLog;
 use App\Models\Enrollment;
+use App\Models\FamilyRequest;
 use App\Models\Guardian;
 use App\Models\Section;
 use App\Models\Student;
@@ -315,6 +316,28 @@ class PeopleTest extends TestCase
 
         $this->actingAs($this->admin)->deleteJson("/api/v1/teachers/{$teacherUser->public_id}")->assertConflict();
         $this->assertModelExists($teacherUser);
+    }
+
+    public function test_people_with_growth_or_family_records_are_deactivated_not_deleted(): void
+    {
+        $guardian = User::factory()->create();
+        $guardian->guardian()->create();
+        $teacher = User::factory()->teacher()->create();
+        $teacher->teacher()->create();
+        $student = Student::create(['student_number' => 'S-900', 'name' => 'Demo Student']);
+        $request = new FamilyRequest(['type' => 'correction', 'topic' => 'other', 'details' => 'Demo']);
+        $request->forceFill([
+            'student_id' => $student->id, 'guardian_id' => $guardian->guardian->id, 'owner_id' => $teacher->id,
+        ])->save();
+
+        foreach (["guardians/{$guardian->public_id}", "teachers/{$teacher->public_id}", "students/{$student->public_id}"] as $path) {
+            $this->actingAs($this->admin)->deleteJson("/api/v1/{$path}")->assertConflict()->assertJsonPath('code', 'conflict');
+        }
+        $this->assertNotNull($guardian->guardian->fresh());
+        $this->assertNotNull($student->fresh());
+
+        $request->delete();
+        $this->actingAs($this->admin)->deleteJson("/api/v1/guardians/{$guardian->public_id}")->assertNoContent();
     }
 
     public function test_a_teacher_without_history_can_be_deleted(): void

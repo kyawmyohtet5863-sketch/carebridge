@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * One published version of a report, never changed afterwards. A correction
@@ -45,6 +46,12 @@ class ReportPublication extends Model
             // Published before corrections existed.
             'correction' => $snapshot['correction'] ?? null,
         ];
+    }
+
+    /** Guardians who confirmed receiving this version. @return HasMany<ReportReceipt, $this> */
+    public function receipts(): HasMany
+    {
+        return $this->hasMany(ReportReceipt::class);
     }
 
     /** @return BelongsTo<self, $this> */

@@ -13,7 +13,7 @@ CareBridge uses PostgreSQL. SQL is the query language; PostgreSQL is the relatio
 | Academic | `academic_years`, `classes`, `sections`, `subjects`, `teacher_assignments` |
 | Attendance | `attendance_records` |
 | Assessment | `exam_periods`, `assessment_results`, `report_comments` |
-| Publishing | `monthly_reports`, `report_publications` |
+| Publishing | `monthly_reports`, `report_publications`, `report_receipts` |
 | Growth and support | `portfolio_entries`, `portfolio_entry_audiences`, `support_goals`, `support_goal_events` |
 | Family requests | `family_requests` |
 | Branding | `brandings`, `branding_logos` |
@@ -28,6 +28,7 @@ CareBridge uses PostgreSQL. SQL is the query language; PostgreSQL is the relatio
 - Attendance belongs to a student and school date.
 - Assessment results belong to a student, subject, and examination period.
 - Monthly reports group approved attendance summaries, results, and comments.
+- A report receipt records that a guardian received one publication: unique `report_publication_id + guardian_id`.
 - A portfolio entry belongs to a student and its author (a user). `portfolio_entry_audiences` lists the users the author shared it with; read access also requires an active guardian link or a current teaching assignment.
 - A support goal belongs to a student, its proposer and a responsible adult (users). `support_goal_events` is its timeline: one row per step, only ever added.
 - A family request belongs to a student and the guardian who sent it, and has at most one owner (a user) at the school.

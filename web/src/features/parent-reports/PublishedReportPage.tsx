@@ -4,6 +4,7 @@ import { ErrorBanner } from '../../components/Form'
 import { useResource } from '../../hooks/useResource'
 import { useI18n } from '../../i18n/I18nContext'
 import type { PublishedReport } from '../../types/parent'
+import { ReceiptPanel } from './ReceiptPanel'
 
 /**
  * /parent/children/:studentId/reports/:reportId?revision=1
@@ -26,6 +27,7 @@ export function PublishedReportPage() {
   const report = useResource<PublishedReport>(revision ? `${path}?revision=${encodeURIComponent(revision)}` : path)
   const data = report.data
   const pagePath = `/parent/children/${studentId}/reports/${reportId}`
+  const askPath = `/parent/requests?child=${studentId}&topic=report&about=${encodeURIComponent(data?.exam_period.name ?? '')}`
 
   return (
     <section className="space-y-6 py-8 print:py-0">
@@ -36,7 +38,7 @@ export function PublishedReportPage() {
         {data && (
           <div className="flex flex-wrap items-start gap-2">
             <Link
-              to={`/parent/requests?child=${studentId}&topic=report&about=${encodeURIComponent(data.exam_period.name)}`}
+              to={askPath}
               className="px-3 py-1.5 text-sm font-medium text-primary-700 hover:underline"
             >
               {t('report.ask')}
@@ -160,6 +162,7 @@ export function PublishedReportPage() {
           </footer>
         </article>
       )}
+      {data && <ReceiptPanel report={data} path={path} askPath={askPath} reload={report.reload} />}
     </section>
   )
 }

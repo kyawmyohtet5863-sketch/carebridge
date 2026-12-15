@@ -12,6 +12,7 @@ use App\Models\Student;
 use App\Services\AccessService;
 use App\Services\AuditLogger;
 use App\Services\GuardianLinkService;
+use App\Services\SafeDelete;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
@@ -134,12 +135,12 @@ class StudentController extends Controller
             abort(409, 'This student has attendance, results, or reports. Deactivate the student instead of deleting.');
         }
 
-        DB::transaction(function () use ($student) {
+        SafeDelete::run(function () use ($student) {
             $student->guardianLinks()->delete();
             $student->enrollments()->delete();
             $student->delete();
             $this->audit->deleted('student', $student);
-        });
+        }, 'This student has portfolio entries, support goals, requests or other records. Deactivate the student instead of deleting.');
 
         return response()->noContent();
     }

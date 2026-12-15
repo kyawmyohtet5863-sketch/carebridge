@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * Workflow fields (status, submitted_*, returned_*, published_*, revision) are
@@ -101,5 +102,11 @@ class MonthlyReport extends Model
     public function publications(): HasMany
     {
         return $this->hasMany(ReportPublication::class);
+    }
+
+    /** What families see by default. @return HasOne<ReportPublication, $this> */
+    public function latestPublication(): HasOne
+    {
+        return $this->hasOne(ReportPublication::class)->latestOfMany('revision');
     }
 }
