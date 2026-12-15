@@ -12,6 +12,7 @@ use App\Models\ExamPeriod;
 use App\Models\MonthlyReport;
 use App\Models\Section;
 use App\Models\User;
+use App\Services\AbsenceCover;
 use App\Services\AccessService;
 use App\Services\FamilyRequestService;
 use App\Services\GuardianLinkService;
@@ -35,6 +36,7 @@ class OverviewController extends Controller
         private readonly GuardianLinkService $links,
         private readonly FamilyRequestService $requests,
         private readonly SupportOversight $support,
+        private readonly AbsenceCover $cover,
     ) {}
 
     public function __invoke(Request $request): JsonResponse
@@ -43,12 +45,25 @@ class OverviewController extends Controller
 
         return response()->json([
             'data' => [
+                'cover' => $this->cover($user),
                 'link_requests' => $this->linkRequests($user),
                 'family_requests' => $this->familyRequests($user),
                 'reports' => $this->reports($user),
                 'support' => $this->support($user),
             ],
         ]);
+    }
+
+    /**
+     * Lessons of absent teachers, from today on, that nobody covers yet.
+     *
+     * @return array{lessons: int, first_on: ?string}|null
+     */
+    private function cover(User $user): ?array
+    {
+        $sections = $this->access->sectionsFor($user, Capability::AssignmentsManage);
+
+        return $sections === [] ? null : $this->cover->uncovered($sections);
     }
 
     /** @return array{waiting: int, oldest_at: ?string}|null */

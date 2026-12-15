@@ -34,7 +34,7 @@ class TeacherAssignmentTest extends TestCase
 
     private function section(int $gradeLevel): Section
     {
-        return Section::whereHas('schoolClass', fn ($q) => $q->where('grade_level', $gradeLevel))->first();
+        return Section::whereHas('schoolClass', fn ($q) => $q->where('grade_level', $gradeLevel))->where('name', 'A')->firstOrFail();
     }
 
     private function subject(string $code): Subject

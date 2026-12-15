@@ -28,6 +28,7 @@ class TeacherToday
         private readonly ResultsService $results,
         private readonly ReportService $reports,
         private readonly FamilyRequestService $requests,
+        private readonly LessonCovers $covers,
     ) {}
 
     /** @return array<string, mixed> */
@@ -47,6 +48,8 @@ class TeacherToday
         return [
             'date' => $today->toDateString(),
             'day_off' => $this->calendar->dayOff($today),
+            // Lessons of absent colleagues this teacher takes today.
+            'covers' => $this->covers->of($teacher, $today, $today),
             'attendance' => $sections->map(fn (Section $s) => $this->missingAttendance($s, $today))->filter()->values()->all(),
             'marks' => $assignments->map(function (TeacherAssignment $a) use ($periods) {
                 $period = $periods[$a->section->academic_year_id] ?? null;

@@ -66,7 +66,7 @@ describe('subjects page', () => {
       ...signInAs(adminUser),
       'GET /subjects': () => json(200, { data: [math] }),
       'DELETE /subjects/1': () =>
-        json(409, { message: 'This subject has teacher assignments or results and cannot be deleted.' }),
+        json(409, { message: 'This subject has teacher assignments, results or covered lessons and cannot be deleted.' }),
     })
     renderAt('/admin/subjects')
 

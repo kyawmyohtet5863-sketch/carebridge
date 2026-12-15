@@ -59,7 +59,7 @@ class LessonPeriodController extends Controller
         SafeDelete::run(function () use ($lessonPeriod) {
             $lessonPeriod->delete();
             $this->audit->deleted('lesson_period', $lessonPeriod);
-        }, 'This lesson time is used in the timetable. Take its lessons out first, or change the time instead.');
+        }, 'This lesson time is used in the timetable or by a covered lesson. Take its lessons out first, or change the time instead.');
 
         return response()->noContent();
     }

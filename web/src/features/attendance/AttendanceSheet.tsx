@@ -9,13 +9,15 @@ interface AttendanceSheetProps {
   sectionId: number
   /** Open on this date instead of today, e.g. from the teacher's Today list. */
   initialDate?: string | null
+  /** Covering a lesson opens today's register only, so there is no date to choose. */
+  todayOnly?: boolean
 }
 
 /**
  * Date picker plus the register for one section. Opens on "today" as the
  * server defines it (the school's timezone).
  */
-export function AttendanceSheet({ sectionId, initialDate = null }: AttendanceSheetProps) {
+export function AttendanceSheet({ sectionId, initialDate = null, todayOnly = false }: AttendanceSheetProps) {
   const { t } = useI18n()
   const [date, setDate] = useState<string | null>(initialDate)
   const path = `/attendance?section_id=${sectionId}${date ? `&date=${date}` : ''}`
@@ -27,21 +29,23 @@ export function AttendanceSheet({ sectionId, initialDate = null }: AttendanceShe
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-end gap-4">
-        <div>
-          <label htmlFor="attendance-date" className="text-sm font-medium text-neutral-700">
-            {t('common.date')}
-          </label>
-          <input
-            id="attendance-date"
-            type="date"
-            max={register.data?.today}
-            value={date ?? register.data?.date ?? ''}
-            onChange={(e) => e.target.value && setDate(e.target.value)}
-            className="mt-1 block rounded-md border border-neutral-300 bg-white px-3 py-2 focus:border-primary-600 focus:outline-none"
-          />
+      {!todayOnly && (
+        <div className="flex flex-wrap items-end gap-4">
+          <div>
+            <label htmlFor="attendance-date" className="text-sm font-medium text-neutral-700">
+              {t('common.date')}
+            </label>
+            <input
+              id="attendance-date"
+              type="date"
+              max={register.data?.today}
+              value={date ?? register.data?.date ?? ''}
+              onChange={(e) => e.target.value && setDate(e.target.value)}
+              className="mt-1 block rounded-md border border-neutral-300 bg-white px-3 py-2 focus:border-primary-600 focus:outline-none"
+            />
+          </div>
         </div>
-      </div>
+      )}
 
       {(register.loading && !register.data) || (waitingForDate && !register.error) ? (
         <p role="status" className="text-neutral-600">

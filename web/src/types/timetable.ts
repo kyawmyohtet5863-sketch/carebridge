@@ -1,3 +1,4 @@
+import type { MyCover } from './absences'
 import type { Section, Subject } from './academic'
 import type { TeacherAssignment } from './assignments'
 import type { DayOff } from './calendar'
@@ -52,11 +53,16 @@ export interface DayTimetable {
   day_off: DayOff | null
   limited: boolean
   periods: LessonPeriod[]
-  lessons: TimetableLesson[]
+  /** `away` when the teacher is absent on this date: which absence, and who covers. */
+  lessons: (TimetableLesson & { away: { absence_id: number; cover: { id: string; name: string } | null } | null })[]
 }
 
 /** GET /my/timetable */
 export interface MyTimetable extends Week {
   /** Today's ISO weekday at school. */
   today: number
+  /** Lessons the teacher takes for absent colleagues, from today on. */
+  covers: MyCover[]
+  /** The days the teacher is recorded as away, from today on. */
+  absences: { starts_on: string; ends_on: string }[]
 }

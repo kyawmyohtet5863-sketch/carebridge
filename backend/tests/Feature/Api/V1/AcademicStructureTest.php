@@ -200,7 +200,7 @@ class AcademicStructureTest extends TestCase
         $this->deleteJson("/api/v1/sections/{$section->id}")->assertConflict();
         $this->deleteJson("/api/v1/subjects/{$math->id}")
             ->assertConflict()
-            ->assertJsonPath('message', 'This subject has teacher assignments or results and cannot be deleted.');
+            ->assertJsonPath('message', 'This subject has teacher assignments, results or covered lessons and cannot be deleted.');
 
         $this->assertModelExists($math);
     }

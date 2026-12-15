@@ -29,10 +29,10 @@ class AttendanceController extends Controller
             'date' => ['sometimes', 'date_format:Y-m-d'],
         ]);
 
-        $section = $this->authorizedSection($request);
         $date = $request->filled('date')
             ? CarbonImmutable::createFromFormat('!Y-m-d', $request->string('date'))
             : $this->attendance->today();
+        $section = $this->authorizedSection($request, $date);
 
         return $this->register($request->user(), $section, $date);
     }
@@ -40,8 +40,8 @@ class AttendanceController extends Controller
     /** POST /attendance/bulk: save or correct a whole class register at once. */
     public function bulk(BulkAttendanceRequest $request): JsonResponse
     {
-        $section = $this->authorizedSection($request);
         $date = CarbonImmutable::createFromFormat('!Y-m-d', $request->string('date'));
+        $section = $this->authorizedSection($request, $date);
 
         $this->attendance->assertDateAllowed($request->user(), $section, $date);
         $this->attendance->saveMany(
@@ -68,9 +68,9 @@ class AttendanceController extends Controller
             'student_id' => ['required', 'uuid'],
         ]);
 
-        $section = $this->authorizedSection($request);
-        $student = $this->enrolledStudent($section, $request->string('student_id'));
         $date = CarbonImmutable::createFromFormat('!Y-m-d', $request->string('date'));
+        $section = $this->authorizedSection($request, $date);
+        $student = $this->enrolledStudent($section, $request->string('student_id'));
 
         return response()->json(['data' => $this->attendance->history($student, $date)]);
     }
@@ -113,8 +113,8 @@ class AttendanceController extends Controller
         ]);
     }
 
-    /** Load the section and refuse users who may not take its attendance (403). */
-    private function authorizedSection(Request $request): Section
+    /** Load the section and refuse users who may not take its attendance, on this day if one is given (403). */
+    private function authorizedSection(Request $request, ?CarbonImmutable $date = null): Section
     {
         $section = Section::with(['schoolClass', 'academicYear'])->find($request->integer('section_id'));
 
@@ -122,7 +122,7 @@ class AttendanceController extends Controller
             abort(404, 'Section not found.');
         }
 
-        if (! $this->attendance->canRecord($request->user(), $section)) {
+        if (! $this->attendance->canRecord($request->user(), $section, $date)) {
             abort(403, 'You are not assigned to this section.');
         }
 

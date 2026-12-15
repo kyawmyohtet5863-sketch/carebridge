@@ -55,6 +55,8 @@ import { TeacherReportsPage } from '../features/results/TeacherReportsPage'
 import { useTheme } from '../features/theme/useTheme'
 import { AuditLogPage } from '../features/audit/AuditLogPage'
 import { SchoolCalendarPage } from '../features/calendar/SchoolCalendarPage'
+import { AbsencePage } from '../features/absences/AbsencePage'
+import { AbsencesPage } from '../features/absences/AbsencesPage'
 import { LessonTimesPage } from '../features/timetable/LessonTimesPage'
 import { MyTimetablePage } from '../features/timetable/MyTimetablePage'
 import { TimetablePage } from '../features/timetable/TimetablePage'
@@ -238,6 +240,22 @@ export function AppRoutes() {
             element={
               <RequireAccess allow={(a) => a.canAnywhere('assignments.manage')}>
                 <TimetablePage />
+              </RequireAccess>
+            }
+          />
+          <Route
+            path="absences"
+            element={
+              <RequireAccess allow={(a) => a.canAnywhere('assignments.manage')}>
+                <AbsencesPage />
+              </RequireAccess>
+            }
+          />
+          <Route
+            path="absences/:absenceId"
+            element={
+              <RequireAccess allow={(a) => a.canAnywhere('assignments.manage')}>
+                <AbsencePage />
               </RequireAccess>
             }
           />

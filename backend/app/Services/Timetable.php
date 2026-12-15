@@ -27,6 +27,7 @@ use Illuminate\Support\Facades\DB;
  * - A closed year's timetable is not changed any more.
  * - When an assignment or its teacher's account is switched off, the lesson
  *   stays and needs a teacher, so nobody has to notice the gap by chance.
+ * - Covers planned for a lesson that changes are taken away (LessonCovers).
  */
 class Timetable
 {
@@ -36,6 +37,7 @@ class Timetable
         private readonly AccessService $access,
         private readonly AuditLogger $audit,
         private readonly SchoolCalendar $calendar,
+        private readonly LessonCovers $covers,
     ) {}
 
     /** @return list<array{id: int, name: string, starts_at: string, ends_at: string}> */
@@ -147,6 +149,8 @@ class Timetable
                         'weekday' => $weekday,
                     ]);
                 }
+
+                $this->covers->dropForSlot($section, $weekday, $period->id, $assignment?->teacher_id);
 
                 $slot = ['weekday' => $weekday, 'period' => $period->name];
                 $this->audit->record('timetable.updated', $section,
