@@ -21,7 +21,7 @@ export function AbsencePage() {
   const newest = useRef(0)
   const data = absence.data
 
-  async function setCover(lesson: LessonToCover, teacherId: string) {
+  async function setCover(lesson: LessonToCover, choice: string) {
     setLastLesson(lessonKey(lesson))
     setSaved(false)
     const turn = ++newest.current
@@ -29,8 +29,10 @@ export function AbsencePage() {
       date: lesson.date,
       section_id: lesson.section.id,
       lesson_period_id: lesson.lesson_period_id,
-      teacher_id: teacherId || null,
+      teacher_id: choice && choice !== CANCELLED ? choice : null,
+      cancelled: choice === CANCELLED,
       seen_teacher_id: lesson.cover?.id ?? null,
+      seen_cancelled: lesson.cancelled,
     })
     // After a refusal too: someone else may have changed the cover.
     await absence.reload()
@@ -39,7 +41,7 @@ export function AbsencePage() {
 
   const coverError = save.error ?? Object.values(save.fieldErrors)[0]?.[0] ?? null
   const days = [...new Set(data?.lessons.map((l) => l.date))]
-  const waiting = data?.lessons.filter((l) => l.open && !l.cover).length ?? 0
+  const waiting = data?.lessons.filter((l) => l.open && !l.cover && !l.cancelled).length ?? 0
 
   return (
     <section className="space-y-6">
@@ -91,7 +93,7 @@ export function AbsencePage() {
                       absence={data}
                       error={lessonKey(lesson) === lastLesson ? coverError : null}
                       saved={saved && lessonKey(lesson) === lastLesson}
-                      onChoose={(teacherId) => void setCover(lesson, teacherId)}
+                      onChoose={(choice) => void setCover(lesson, choice)}
                     />
                   ))}
               </ul>
@@ -104,6 +106,9 @@ export function AbsencePage() {
   )
 }
 
+/** Chosen instead of a teacher. */
+const CANCELLED = 'cancelled'
+
 const lessonKey = (l: LessonToCover) => `${l.date}-${l.section.id}-${l.lesson_period_id}`
 
 interface LessonRowProps {
@@ -111,7 +116,7 @@ interface LessonRowProps {
   absence: AbsenceDetail
   error: string | null
   saved: boolean
-  onChoose: (teacherId: string) => void
+  onChoose: (choice: string) => void
 }
 
 function LessonRow({ lesson, absence, error, saved, onChoose }: LessonRowProps) {
@@ -131,16 +136,16 @@ function LessonRow({ lesson, absence, error, saved, onChoose }: LessonRowProps) 
       <div className="w-full sm:w-80">
         {!lesson.open ? (
           <p className="text-sm text-neutral-700">
-            {lesson.cover ? t('absences.coveredBy', { name: lesson.cover.name }) : t('absences.wasNotCovered')}
+            {lesson.cover
+              ? t('absences.coveredBy', { name: lesson.cover.name })
+              : t(lesson.cancelled ? 'absences.cancelled' : 'absences.wasNotCovered')}
           </p>
-        ) : lesson.free.length === 0 ? (
-          <p className="text-sm text-warning-800">{t('absences.nobodyFree')}</p>
         ) : (
           <select
             aria-label={t('absences.coverAria', { class: className, period: period?.name ?? '' })}
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? errorId : undefined}
-            value={lesson.cover?.id ?? ''}
+            value={lesson.cancelled ? CANCELLED : (lesson.cover?.id ?? '')}
             onChange={(e) => onChoose(e.target.value)}
             className="w-full rounded-md border border-neutral-300 bg-white px-3 py-2 focus:border-primary-600 focus:outline-none"
           >
@@ -150,7 +155,11 @@ function LessonRow({ lesson, absence, error, saved, onChoose }: LessonRowProps) 
                 {teacher.knows ? t(`absences.knows.${teacher.knows}`, { name: teacher.name }) : teacher.name}
               </option>
             ))}
+            <option value={CANCELLED}>{t('absences.cancelLesson')}</option>
           </select>
+        )}
+        {lesson.open && !lesson.cancelled && lesson.free.length === 0 && (
+          <p className="mt-1 text-sm text-warning-800">{t('absences.nobodyFree')}</p>
         )}
         {error && (
           <p id={errorId} role="alert" className="mt-1 text-sm text-danger-700">

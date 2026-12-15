@@ -85,11 +85,11 @@ class LessonCovers
         foreach ($covers as $cover) {
             $cover->loadMissing(self::RELATIONS);
             $cover->delete();
-            $this->record($cover, $cover->teacher->user->name, null);
+            $this->record($cover, $cover->decision(), null);
         }
     }
 
-    /** One audit entry per changed cover: the lesson, who covered it, and who covers it now. */
+    /** One audit entry per changed cover: the lesson, who covered it, and who covers it now (or "cancelled"). */
     public function record(LessonCover $cover, ?string $before, ?string $after): void
     {
         $lesson = [

@@ -49,7 +49,7 @@ npm run dev            # http://localhost:5173
 | `/admin/assignments` | Administrator | Assign teachers to subjects in sections; deactivate or remove |
 | `/admin/timetable` | `assignments.manage` | Timetable: plan one class's week (each slot saves when chosen), or see one teacher's week (`?view=teacher&teacher=`) or one day (`?view=day&date=`). The teachers page links to each teacher's week. One day also shows who is away and who covers |
 | `/admin/absences` | `assignments.manage` | Absence and cover: record the days a teacher is away (whole school only), and see how many lessons are covered, now or in the past (`?when=past`) |
-| `/admin/absences/:id` | `assignments.manage` | One absence: choose who covers each lesson from the teachers who are free (saves when chosen); change the last day or remove the absence |
+| `/admin/absences/:id` | `assignments.manage` | One absence: choose who covers each lesson from the teachers who are free, or cancel it (saves when chosen); change the last day or remove the absence |
 | `/admin/copy-assignments` | `assignments.manage` | Copy a class's active teacher assignments into another class, usually next year's; shows which are new, already there, or left out because the teacher is deactivated |
 | `/admin/attendance` | `attendance.record` or `attendance.correct` | Take attendance for recent days, or correct it for any date. With only `attendance.record`, entries from an earlier day are locked |
 | `/admin/reports` | Administrator | Each section's monthly report progress for an exam period. `?section=&period=` opens one, as the overview does |
@@ -88,6 +88,7 @@ npm run dev            # http://localhost:5173
 | `/parent/requests` | Parent / guardian | Ask for a correction or a conversation, read answers, withdraw. `?child=&topic=&about=` fills in the form (linked from attendance and reports) |
 | `/parent/children/:id/reports` | Parent / guardian | Published reports, newest first |
 | `/parent/children/:id/reports/:reportId` | Parent / guardian | A published report, printable; a corrected one says why and links to the earlier version (`?revision=`). Below it, the guardian confirms receiving it (not agreeing with it) |
+| `/parent/children/:id/timetable` | Parent / guardian | The child's class's lessons this week or next week (`?week=next`), day by day, with cover teachers and cancelled lessons; read only |
 | `/parent/children/:id/attendance` | Parent / guardian | Attendance for one month at a time |
 | `/parent/children/:id/profile` | Parent / guardian | What the school records about the child, their own link, and teachers this year. Each detail links to a correction request with the form filled in; open corrections are shown at the top |
 | `/parent/children/:id/portfolio` | Parent / guardian | A child's growth portfolio: entries shared with them, and their own drafts |

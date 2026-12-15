@@ -16,6 +16,7 @@ import { AdminOverviewPage } from '../features/dashboards/AdminOverviewPage'
 import { TeacherHomePage } from '../features/dashboards/TeacherHomePage'
 import { ChildAttendancePage } from '../features/parent-reports/ChildAttendancePage'
 import { ChildProfilePage } from '../features/parent-reports/ChildProfilePage'
+import { ChildTimetablePage } from '../features/parent-reports/ChildTimetablePage'
 import { ChildReportsPage } from '../features/parent-reports/ChildReportsPage'
 import { AddChildPage } from '../features/parent-reports/AddChildPage'
 import { ParentHomePage } from '../features/parent-reports/ParentHomePage'
@@ -415,6 +416,7 @@ export function AppRoutes() {
           <Route path="children/:studentId/reports" element={<ChildReportsPage />} />
           <Route path="children/:studentId/reports/:reportId" element={<PublishedReportPage />} />
           <Route path="children/:studentId/attendance" element={<ChildAttendancePage />} />
+          <Route path="children/:studentId/timetable" element={<ChildTimetablePage />} />
           <Route path="children/:studentId/profile" element={<ChildProfilePage />} />
           <Route
             path="children/:studentId/portfolio"

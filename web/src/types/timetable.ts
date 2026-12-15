@@ -54,7 +54,7 @@ export interface DayTimetable {
   limited: boolean
   periods: LessonPeriod[]
   /** `away` when the teacher is absent on this date: which absence, and who covers. */
-  lessons: (TimetableLesson & { away: { absence_id: number; cover: { id: string; name: string } | null } | null })[]
+  lessons: (TimetableLesson & { away: { absence_id: number; cover: { id: string; name: string } | null; cancelled: boolean } | null })[]
 }
 
 /** GET /my/timetable */

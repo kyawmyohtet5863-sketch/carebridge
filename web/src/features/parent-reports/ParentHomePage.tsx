@@ -117,6 +117,15 @@ export function ParentHomePage() {
                 >
                   {t('parent.attendance')}
                 </Link>
+                {child.is_active && child.section && (
+                  <Link
+                    to={`/parent/children/${child.id}/timetable`}
+                    aria-label={t('parent.timetableFor', { name: child.name })}
+                    className="rounded-md border border-primary-700 px-3 py-1.5 text-sm font-medium text-primary-800 hover:bg-primary-50"
+                  >
+                    {t('childTimetable.title')}
+                  </Link>
+                )}
                 {/* Growth and support are for current students (StudentCircle). */}
                 {child.is_active && (
                   <Link

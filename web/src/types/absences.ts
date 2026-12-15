@@ -19,6 +19,7 @@ interface AbsenceSummary {
 /** GET /teacher-absences */
 export interface Absence extends AbsenceSummary {
   lessons: number
+  /** Covered or cancelled. */
   covered: number
 }
 
@@ -33,6 +34,8 @@ export interface LessonToCover {
   section: Section
   subject: Subject
   cover: Person | null
+  /** The lesson does not take place. */
+  cancelled: boolean
   /** False for a day that is over. */
   open: boolean
   free: FreeTeacher[]

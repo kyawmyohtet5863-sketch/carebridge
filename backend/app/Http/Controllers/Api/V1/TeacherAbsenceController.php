@@ -54,6 +54,7 @@ class TeacherAbsenceController extends Controller
 
                 return $this->summary($absence, $allowed) + [
                     'lessons' => $lessons->count(),
+                    // Covered or cancelled: nothing left to decide.
                     'covered' => $lessons->whereNotNull('cover')->count(),
                 ];
             }, $page->items()),
@@ -125,17 +126,19 @@ class TeacherAbsenceController extends Controller
         return response()->noContent();
     }
 
-    /** PUT /teacher-absences/{teacher_absence}/cover { date, section_id, lesson_period_id, teacher_id, seen_teacher_id } */
+    /** PUT /teacher-absences/{teacher_absence}/cover { date, section_id, lesson_period_id, teacher_id, cancelled?, seen_teacher_id, seen_cancelled? } */
     public function updateCover(Request $request, TeacherAbsence $teacherAbsence): JsonResponse
     {
         $data = $request->validate([
             'date' => ['required', 'date_format:Y-m-d'],
             'section_id' => ['required', 'integer'],
             'lesson_period_id' => ['required', 'integer'],
-            // Null: nobody covers.
-            'teacher_id' => ['present', 'nullable', 'uuid'],
-            // Who the user saw, so a change by someone else is never overwritten unseen.
+            // Null: nobody covers; cancelled when `cancelled` is true, otherwise undecided.
+            'teacher_id' => ['present', 'nullable', 'uuid', 'prohibited_if_accepted:cancelled'],
+            'cancelled' => ['sometimes', 'boolean'],
+            // What the user saw, so a change by someone else is never overwritten unseen.
             'seen_teacher_id' => ['present', 'nullable', 'uuid'],
+            'seen_cancelled' => ['sometimes', 'boolean'],
         ]);
         $this->access->authorize($request->user(), Capability::AssignmentsManage, (int) $data['section_id']);
 
@@ -145,8 +148,8 @@ class TeacherAbsenceController extends Controller
             $this->date($data['date']),
             (int) $data['section_id'],
             (int) $data['lesson_period_id'],
-            $data['teacher_id'],
-            $data['seen_teacher_id'],
+            $request->boolean('cancelled') ? AbsenceCover::CANCELLED : $data['teacher_id'],
+            $request->boolean('seen_cancelled') ? AbsenceCover::CANCELLED : $data['seen_teacher_id'],
         );
 
         return $this->show($request, $teacherAbsence);

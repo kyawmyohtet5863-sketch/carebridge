@@ -18,6 +18,7 @@ use App\Models\Student;
 use App\Models\SupportGoal;
 use App\Models\User;
 use App\Services\AttendanceService;
+use App\Services\FamilyTimetable;
 use App\Services\ReportPdf;
 use App\Services\ReportReceipts;
 use App\Services\SchoolCalendar;
@@ -300,6 +301,28 @@ class ParentPortalController extends Controller
                 ])->values(),
             ],
         ]);
+    }
+
+    /**
+     * GET /my/children/{student}/timetable?week=this|next
+     * The child's current class's lessons, day by day (FamilyTimetable).
+     * `section` is null, and there are no days, without a current class.
+     */
+    public function timetable(Request $request, string $student, FamilyTimetable $timetable): JsonResponse
+    {
+        $request->validate(['week' => ['sometimes', 'in:this,next']]);
+        $child = $this->child($request, $student);
+        $section = $child->is_active
+            ? $child->currentEnrollment?->section?->loadMissing('schoolClass', 'academicYear')
+            : null;
+        $today = $this->attendance->today();
+
+        return response()->json(['data' => [
+            'student' => $this->childSummary($child),
+            'section' => $section ? new SectionResource($section) : null,
+            'today' => $today->toDateString(),
+            'days' => $section ? $timetable->week($section, $request->query('week') === 'next' ? $today->addWeek() : $today) : [],
+        ]]);
     }
 
     private function guardian(Request $request): Guardian

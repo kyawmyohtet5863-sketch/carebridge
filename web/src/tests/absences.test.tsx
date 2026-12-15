@@ -19,7 +19,7 @@ const teachers = [mathTeacher, { id: 't-11', name: 'Demo English Teacher' }, sci
   ...t, email: `${t.id}@example.test`, staff_number: `T-${i}`, is_active: true,
 }))
 const lesson = (overrides: Partial<LessonToCover> = {}): LessonToCover => ({
-  date: '2026-11-10', lesson_period_id: 1, section: section7A, subject: maths, cover: null, open: true,
+  date: '2026-11-10', lesson_period_id: 1, section: section7A, subject: maths, cover: null, cancelled: false, open: true,
   free: [{ id: 't-11', name: 'Demo English Teacher', knows: 'class' }, { ...science, knows: null }], ...overrides,
 })
 const detail = (overrides: Partial<AbsenceDetail> = {}): AbsenceDetail => ({
@@ -80,7 +80,7 @@ describe('absence and cover for administrators', () => {
 
     const select = await screen.findByRole('combobox', { name: 'Who covers Grade 7 A, Period 1' })
     expect(within(select).getAllByRole('option').map((o) => o.textContent)).toEqual([
-      'Nobody yet', 'Demo English Teacher (teaches this class)', 'Demo Science Teacher',
+      'Nobody yet', 'Demo English Teacher (teaches this class)', 'Demo Science Teacher', 'Cancel this lesson',
     ])
     await user.selectOptions(select, 'Demo Science Teacher')
     expect(await screen.findByRole('alert')).toHaveTextContent('Demo Science Teacher already has a lesson at this time.')
@@ -92,8 +92,28 @@ describe('absence and cover for administrators', () => {
     expect(select).toHaveValue('t-12')
     expect(screen.getByText('Nothing more to cover.')).toBeInTheDocument()
     expect(sent(fetchMock, 'PUT')[1]).toEqual({
-      date: '2026-11-10', section_id: 1, lesson_period_id: 1, teacher_id: 't-12', seen_teacher_id: null,
+      date: '2026-11-10', section_id: 1, lesson_period_id: 1, teacher_id: 't-12', cancelled: false, seen_teacher_id: null, seen_cancelled: false,
     })
+  })
+
+  it('cancels a lesson, also when no teacher is free', async () => {
+    let data = detail({ lessons: [lesson({ free: [] })] })
+    const fetchMock = mockApi({
+      ...signInAs(adminUser),
+      'GET /teacher-absences/5': () => json(200, { data }),
+      'PUT /teacher-absences/5/cover': () => {
+        data = detail({ lessons: [lesson({ free: [], cancelled: true })] })
+        return json(200, { data })
+      },
+    })
+    renderAt('/admin/absences/5')
+
+    const select = await screen.findByRole('combobox', { name: 'Who covers Grade 7 A, Period 1' })
+    expect(screen.getByText('No teacher is free at this time.')).toBeInTheDocument()
+    await userEvent.setup().selectOptions(select, 'Cancel this lesson')
+    expect(await screen.findByText('Nothing more to cover.')).toBeInTheDocument()
+    expect(select).toHaveValue('cancelled')
+    expect(sent(fetchMock, 'PUT')[0]).toMatchObject({ teacher_id: null, cancelled: true, seen_cancelled: false })
   })
 
   it('changes the last day and removes the absence', async () => {
@@ -154,8 +174,8 @@ describe('absence and cover for administrators', () => {
           data: {
             date: '2026-11-10', day_off: null, limited: false, periods,
             lessons: [
-              { ...base, lesson_period_id: 1, away: { absence_id: 5, cover: science } },
-              { ...base, id: 2, lesson_period_id: 2, away: { absence_id: 5, cover: null } },
+              { ...base, lesson_period_id: 1, away: { absence_id: 5, cover: science, cancelled: false } },
+              { ...base, id: 2, lesson_period_id: 2, away: { absence_id: 5, cover: null, cancelled: false } },
             ],
           },
         }),

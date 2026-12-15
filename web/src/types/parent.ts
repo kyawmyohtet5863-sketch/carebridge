@@ -1,5 +1,7 @@
-import type { Section } from './academic'
+import type { Section, Subject } from './academic'
 import type { AttendanceStatus } from './attendance'
+import type { DayOff } from './calendar'
+import type { LessonPeriod } from './timetable'
 import type { AttendanceCounts, GradeBand } from './results'
 import type { FamilyRequestStatus } from './requests'
 
@@ -90,6 +92,26 @@ export interface ChildAttendance {
   days: { date: string; status: AttendanceStatus }[]
   /** Holidays and closures this month. */
   closures: { name: string; starts_on: string; ends_on: string }[]
+}
+
+/** One lesson on one date. Never says that a teacher is away, or why. */
+export interface FamilyLesson {
+  period: LessonPeriod
+  subject: Subject
+  /** Null while the school has no teacher for this lesson. */
+  teacher: string | null
+  cover_teacher: string | null
+  cancelled: boolean
+}
+
+/** GET /my/children/{id}/timetable?week=this|next */
+export interface ChildTimetable {
+  student: ChildSummary
+  /** Null when the child is in no class now. */
+  section: Section | null
+  /** Today at school. */
+  today: string
+  days: { date: string; day_off: DayOff | null; lessons: FamilyLesson[] }[]
 }
 
 /** GET /my/children/{id}/profile: what the school records, for the family to check. */
