@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\V1\AcademicYearController;
+use App\Http\Controllers\Api\V1\AssignmentCopyController;
 use App\Http\Controllers\Api\V1\AttendanceController;
 use App\Http\Controllers\Api\V1\AuditLogController;
 use App\Http\Controllers\Api\V1\AuthController;
@@ -111,6 +112,8 @@ Route::prefix('v1')->group(function () {
 
             // Who teaches which subject in which section (assignments.manage, per section)
             Route::apiResource('teacher-assignments', TeacherAssignmentController::class);
+            Route::get('assignment-copies', [AssignmentCopyController::class, 'show']);
+            Route::post('assignment-copies', [AssignmentCopyController::class, 'store']);
             Route::get('teachers', [TeacherController::class, 'index']);
 
             // Guardian links (guardian_links.verify, per section of the student)

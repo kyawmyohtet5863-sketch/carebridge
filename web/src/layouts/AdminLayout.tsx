@@ -30,6 +30,7 @@ const groups: { heading: MessageKey | null; links: NavItem[] }[] = [
       { to: '/admin/family-requests', label: 'nav.familyRequests', show: (a) => a.canAnywhere('requests.manage') },
       { to: '/admin/support', label: 'nav.support', show: (a) => a.canAnywhere('support.manage') },
       { to: '/admin/assignments', label: 'nav.assignments', show: (a) => a.canAnywhere('assignments.manage') },
+      { to: '/admin/copy-assignments', label: 'nav.copyAssignments', show: (a) => a.canAnywhere('assignments.manage') },
       { to: '/admin/sub-admins', label: 'nav.subAdmins', show: mainAdmin },
     ],
   },

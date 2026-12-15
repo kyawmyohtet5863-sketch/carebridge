@@ -1,12 +1,11 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { ErrorBanner, PrimaryButton, SelectField } from '../../components/Form'
+import { ErrorBanner, PrimaryButton } from '../../components/Form'
 import { useApiAction } from '../../hooks/useApiAction'
-import { useCollection } from '../../hooks/useCollection'
 import { useResource } from '../../hooks/useResource'
 import { useI18n } from '../../i18n/I18nContext'
-import type { Section } from '../../types/academic'
 import type { EnrollmentMovePreview, EnrollmentMoveResult } from '../../types/enrollmentMove'
+import { SectionPairPicker } from '../academic-structure/SectionPairPicker'
 import { sectionLabel } from '../academic-structure/sectionLabel'
 
 /**
@@ -16,24 +15,8 @@ import { sectionLabel } from '../academic-structure/sectionLabel'
  */
 export function MoveClassPage() {
   const { t } = useI18n()
-  const sections = useCollection<Section>('/sections')
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
-  const fromSection = sections.items.find((s) => String(s.id) === from)
-  // Grouped by year, so the same class name in two years cannot be confused.
-  const years = [...new Map(sections.items.map((s) => [s.academic_year.id, s.academic_year])).values()]
-  const options = (except?: Section) =>
-    years.map((year) => (
-      <optgroup key={year.id} label={year.name}>
-        {sections.items
-          .filter((s) => s.academic_year.id === year.id && s.id !== except?.id)
-          .map((s) => (
-            <option key={s.id} value={s.id}>
-              {sectionLabel(s)}
-            </option>
-          ))}
-      </optgroup>
-    ))
 
   return (
     <section className="space-y-6">
@@ -45,17 +28,7 @@ export function MoveClassPage() {
         <p className="mt-2 max-w-3xl text-neutral-600">{t('moveClass.intro')}</p>
       </div>
 
-      <ErrorBanner message={sections.error} />
-      <div className="grid max-w-2xl gap-4 sm:grid-cols-2">
-        <SelectField label={t('moveClass.from')} value={from} onChange={(e) => setFrom(e.target.value)}>
-          <option value="">{t('common.select')}</option>
-          {options()}
-        </SelectField>
-        <SelectField label={t('moveClass.to')} value={to} onChange={(e) => setTo(e.target.value)} disabled={!fromSection}>
-          <option value="">{t('common.select')}</option>
-          {options(fromSection)}
-        </SelectField>
-      </div>
+      <SectionPairPicker fromLabel="moveClass.from" toLabel="moveClass.to" from={from} to={to} onFrom={setFrom} onTo={setTo} />
 
       {from && to && from !== to && <Students key={`${from}-${to}`} from={from} to={to} />}
     </section>

@@ -47,6 +47,7 @@ npm run dev            # http://localhost:5173
 | `/admin/teachers` | Administrator | Add, deactivate, and delete teacher accounts |
 | `/admin/guardians` | Main Admin | Search, add, deactivate, and delete guardian accounts |
 | `/admin/assignments` | Administrator | Assign teachers to subjects in sections; deactivate or remove |
+| `/admin/copy-assignments` | `assignments.manage` | Copy a class's active teacher assignments into another class, usually next year's; shows which are new, already there, or left out because the teacher is deactivated |
 | `/admin/attendance` | `attendance.record` or `attendance.correct` | Take attendance for recent days, or correct it for any date. With only `attendance.record`, entries from an earlier day are locked |
 | `/admin/reports` | Administrator | Each section's monthly report progress for an exam period. `?section=&period=` opens one, as the overview does |
 | `/admin/reports/:id` | Administrator | Review a report; publish it or return it with a reason; reopen a published report for correction |

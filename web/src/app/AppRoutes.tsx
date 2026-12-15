@@ -10,6 +10,7 @@ import { LoginPage } from '../features/auth/LoginPage'
 import { RequireAccess } from '../features/auth/RequireAccess'
 import { RequireAuth } from '../features/auth/RequireAuth'
 import { adminRoles } from '../features/auth/roles'
+import { CopyAssignmentsPage } from '../features/administration/CopyAssignmentsPage'
 import { TeacherAssignmentsPage } from '../features/administration/TeacherAssignmentsPage'
 import { AdminOverviewPage } from '../features/dashboards/AdminOverviewPage'
 import { TeacherHomePage } from '../features/dashboards/TeacherHomePage'
@@ -202,6 +203,14 @@ export function AppRoutes() {
             element={
               <RequireAccess allow={(a) => a.canAnywhere('support.manage')}>
                 <SupportOversightGoalPage />
+              </RequireAccess>
+            }
+          />
+          <Route
+            path="copy-assignments"
+            element={
+              <RequireAccess allow={(a) => a.canAnywhere('assignments.manage')}>
+                <CopyAssignmentsPage />
               </RequireAccess>
             }
           />
