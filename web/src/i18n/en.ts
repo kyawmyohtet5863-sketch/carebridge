@@ -54,6 +54,7 @@ export const en = {
   'error.conflict': 'This cannot be done right now because the record has changed or is in use.',
   'error.validation_failed': 'Please check the highlighted fields.',
   'error.too_many_requests': 'Too many attempts. Please wait a minute and try again.',
+  'error.pdf_unavailable': 'The PDF could not be created right now. Please try again later, or print the report.',
   'error.server_error': 'Something went wrong on the server. Please try again later.',
   'validation.required': 'This field is required.',
   'validation.in': 'Choose one of the options.',
@@ -130,6 +131,8 @@ export const en = {
 
   'report.allReports': '← All reports',
   'report.print': 'Print',
+  'report.downloadPdf': 'Download PDF',
+  'report.downloadingPdf': 'Preparing PDF…',
   'report.notFound': 'Report not found.',
   'report.kicker': 'Monthly report · {period}',
   'report.studentNumber': 'Student number {number}',

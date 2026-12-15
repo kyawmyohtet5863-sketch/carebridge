@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\Locale;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\SectionResource;
 use App\Models\AttendanceRecord;
@@ -10,9 +11,12 @@ use App\Models\MonthlyReport;
 use App\Models\ReportPublication;
 use App\Models\Student;
 use App\Services\AttendanceService;
+use App\Services\ReportPdf;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Read-only views for parents and guardians (docs/ARCHITECTURE.md trust boundaries):
@@ -24,7 +28,10 @@ use Illuminate\Http\Request;
  */
 class ParentPortalController extends Controller
 {
-    public function __construct(private readonly AttendanceService $attendance) {}
+    public function __construct(
+        private readonly AttendanceService $attendance,
+        private readonly ReportPdf $pdf,
+    ) {}
 
     /** GET /my/children */
     public function children(Request $request): JsonResponse
@@ -89,6 +96,44 @@ class ParentPortalController extends Controller
      */
     public function report(Request $request, string $student, string $report): JsonResponse
     {
+        [$monthly, $publication] = $this->publication($request, $student, $report);
+
+        return response()->json([
+            'data' => [
+                'id' => $monthly->public_id,
+                ...$publication->presentedSnapshot(),
+                // Earlier versions exist when a report was corrected and published again.
+                'latest_revision' => $monthly->publications()->max('revision'),
+                'revisions' => $monthly->publications()->orderByDesc('revision')->get()
+                    ->map(fn (ReportPublication $p) => [
+                        'revision' => $p->revision,
+                        'published_at' => $p->published_at->toIso8601String(),
+                        'correction_reason' => $p->correction_reason,
+                    ])->values(),
+            ],
+        ]);
+    }
+
+    /**
+     * GET /my/children/{student}/reports/{report}/pdf?revision=1&lang=my
+     * The same version as on screen, as a PDF, with labels in the reader's language.
+     */
+    public function reportPdf(Request $request, string $student, string $report): Response
+    {
+        $request->validate(['lang' => ['sometimes', Rule::enum(Locale::class)]]);
+        [, $publication] = $this->publication($request, $student, $report);
+
+        return $this->pdf->download($publication, $this->pdf->localeFor($request->user(), $request->query('lang')));
+    }
+
+    /**
+     * One of the guardian's own children's published versions: the latest,
+     * or `?revision=`. Anything else is a 404, so nothing is revealed.
+     *
+     * @return array{0: MonthlyReport, 1: ReportPublication}
+     */
+    private function publication(Request $request, string $student, string $report): array
+    {
         $child = $this->child($request, $student);
         $request->validate(['revision' => ['sometimes', 'integer', 'min:1']]);
 
@@ -106,27 +151,7 @@ class ParentPortalController extends Controller
             abort(404, 'Report not found.');
         }
 
-        return response()->json([
-            'data' => [
-                'id' => $monthly->public_id,
-                ...$publication->snapshot,
-                // Snapshots published before "not assessed" existed lack the flag.
-                'subjects' => array_map(
-                    fn (array $row) => ['not_assessed' => false, ...$row],
-                    $publication->snapshot['subjects'] ?? [],
-                ),
-                // Snapshots published before corrections existed lack it.
-                'correction' => $publication->snapshot['correction'] ?? null,
-                // Earlier versions exist when a report was corrected and published again.
-                'latest_revision' => $monthly->publications()->max('revision'),
-                'revisions' => $monthly->publications()->orderByDesc('revision')->get()
-                    ->map(fn (ReportPublication $p) => [
-                        'revision' => $p->revision,
-                        'published_at' => $p->published_at->toIso8601String(),
-                        'correction_reason' => $p->correction_reason,
-                    ])->values(),
-            ],
-        ]);
+        return [$monthly, $publication];
     }
 
     /**

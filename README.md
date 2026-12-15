@@ -80,7 +80,7 @@ Parents can access only `Published` and historical `Archived` reports.
 The repository structure and documentation are initialized first. Application frameworks should be generated on machines with PHP/Composer and Flutter installed.
 
 1. Copy `.env.example` to `.env`.
-2. Start PostgreSQL with `docker compose up -d database`.
+2. Start PostgreSQL with `docker compose up -d database` (and the PDF service for report exports with `docker compose up -d pdf`).
 3. Follow [backend/README.md](backend/README.md) to initialize Laravel.
 4. Follow [web/README.md](web/README.md) to initialize React and TypeScript.
 5. Follow [mobile/README.md](mobile/README.md) to initialize Flutter.

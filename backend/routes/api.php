@@ -119,6 +119,7 @@ Route::prefix('v1')->group(function () {
 
             Route::get('monthly-reports', [MonthlyReportController::class, 'index']);
             Route::get('monthly-reports/{report}', [MonthlyReportController::class, 'show']);
+            Route::get('monthly-reports/{report}/pdf', [MonthlyReportController::class, 'pdf']);
             Route::put('monthly-reports/{report}/comment', [MonthlyReportController::class, 'comment']);
             Route::post('monthly-reports/{report}/submit', [MonthlyReportController::class, 'submit']);
         });
@@ -138,6 +139,7 @@ Route::prefix('v1')->group(function () {
             Route::get('children', [ParentPortalController::class, 'children']);
             Route::get('children/{student}/reports', [ParentPortalController::class, 'reports']);
             Route::get('children/{student}/reports/{report}', [ParentPortalController::class, 'report']);
+            Route::get('children/{student}/reports/{report}/pdf', [ParentPortalController::class, 'reportPdf']);
             Route::get('children/{student}/attendance', [ParentPortalController::class, 'attendance']);
         });
     });

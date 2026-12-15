@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import type { AcademicYear, Section } from '../types/academic'
@@ -169,6 +169,53 @@ describe('parent portal', () => {
     expect(await screen.findByText('This is an earlier version')).toBeInTheDocument()
     expect(screen.getByText('88 / 100')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'See the current version' })).toHaveAttribute('href', '/parent/children/s-1/reports/r-1')
+  })
+
+  it("downloads the shown version as a PDF in the reader's language", async () => {
+    const fetchMock = parentApi({
+      'GET /my/children/s-1/reports/r-1': () => json(200, { data: published }),
+      'GET /my/children/s-1/reports/r-1/pdf?revision=1&lang=en': () =>
+        new Response('%PDF-1.7', {
+          status: 200,
+          headers: { 'Content-Type': 'application/pdf', 'Content-Disposition': 'attachment; filename="report-s-0001-november-2026-v1.pdf"' },
+        }),
+    })
+    // jsdom has no object URLs.
+    const { createObjectURL: realCreate, revokeObjectURL: realRevoke } = URL
+    const createObjectURL = vi.fn(() => 'blob:report')
+    URL.createObjectURL = createObjectURL
+    URL.revokeObjectURL = vi.fn()
+    const clicked: HTMLAnchorElement[] = []
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+      clicked.push(this)
+    })
+    renderAt('/parent/children/s-1/reports/r-1')
+    const user = userEvent.setup()
+
+    await user.click(await screen.findByRole('button', { name: 'Download PDF' }))
+
+    await waitFor(() => expect(clicked).toHaveLength(1))
+    expect(clicked[0].download).toBe('report-s-0001-november-2026-v1.pdf')
+    expect(createObjectURL).toHaveBeenCalledOnce()
+    const [, init] = fetchMock.mock.calls.find(([url]) => String(url).endsWith('/pdf?revision=1&lang=en'))!
+    expect((init?.headers as Record<string, string>).Authorization).toMatch(/^Bearer /)
+    click.mockRestore()
+    URL.createObjectURL = realCreate
+    URL.revokeObjectURL = realRevoke
+  })
+
+  it('explains when the PDF cannot be made', async () => {
+    parentApi({
+      'GET /my/children/s-1/reports/r-1': () => json(200, { data: published }),
+      'GET /my/children/s-1/reports/r-1/pdf?revision=1&lang=en': () =>
+        json(503, { message: 'The PDF could not be created right now.', code: 'pdf_unavailable' }),
+    })
+    renderAt('/parent/children/s-1/reports/r-1')
+    const user = userEvent.setup()
+
+    await user.click(await screen.findByRole('button', { name: 'Download PDF' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('The PDF could not be created right now.')
   })
 
   it('prints the report', async () => {

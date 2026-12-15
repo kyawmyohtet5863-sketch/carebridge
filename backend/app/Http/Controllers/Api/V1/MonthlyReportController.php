@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\Locale;
 use App\Enums\ReportStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\ReopenReportRequest;
@@ -15,16 +16,20 @@ use App\Models\ReportPublication;
 use App\Models\Section;
 use App\Models\Student;
 use App\Models\User;
+use App\Services\ReportPdf;
 use App\Services\ReportService;
 use App\Services\ResultsService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Symfony\Component\HttpFoundation\Response;
 
 class MonthlyReportController extends Controller
 {
     public function __construct(
         private readonly ReportService $reports,
         private readonly ResultsService $results,
+        private readonly ReportPdf $pdf,
     ) {}
 
     /**
@@ -154,6 +159,30 @@ class MonthlyReportController extends Controller
         $this->reports->publish($request->user(), $report);
 
         return $this->detail($request->user(), $report);
+    }
+
+    /**
+     * GET /monthly-reports/{report}/pdf?revision=1&lang=my
+     * A published version as a PDF, for staff who may see the report. Only
+     * published versions are exported, so drafts never leave the system as files.
+     */
+    public function pdf(Request $request, MonthlyReport $report): Response
+    {
+        $this->authorizeSection($request->user(), $report->section);
+        $request->validate([
+            'revision' => ['sometimes', 'integer', 'min:1'],
+            'lang' => ['sometimes', Rule::enum(Locale::class)],
+        ]);
+
+        $publication = $report->publications()
+            ->when($request->has('revision'), fn ($q) => $q->where('revision', $request->integer('revision')))
+            ->orderByDesc('revision')
+            ->first();
+        if (! $publication) {
+            abort(404, 'This report has not been published yet.');
+        }
+
+        return $this->pdf->download($publication, $this->pdf->localeFor($request->user(), $request->query('lang')));
     }
 
     private function authorizeSection(User $user, Section $section): void

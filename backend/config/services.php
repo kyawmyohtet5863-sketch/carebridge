@@ -14,6 +14,15 @@ return [
     |
     */
 
+    /*
+    | PDF service for report exports (Gotenberg, Chromium). See docker-compose.yml.
+    | Keep it on the private network: it renders whatever HTML it is sent.
+    */
+    'gotenberg' => [
+        'url' => env('GOTENBERG_URL', 'http://127.0.0.1:3000'),
+        'timeout' => (int) env('GOTENBERG_TIMEOUT', 30),
+    ],
+
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],

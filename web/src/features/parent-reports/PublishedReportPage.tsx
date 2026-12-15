@@ -1,4 +1,5 @@
 import { Link, useParams, useSearchParams } from 'react-router'
+import { DownloadPdfButton } from '../../components/DownloadPdfButton'
 import { ErrorBanner } from '../../components/Form'
 import { useResource } from '../../hooks/useResource'
 import { useI18n } from '../../i18n/I18nContext'
@@ -33,13 +34,16 @@ export function PublishedReportPage() {
           {t('report.allReports')}
         </Link>
         {data && (
-          <button
-            type="button"
-            onClick={() => window.print()}
-            className="rounded-md border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-700 hover:bg-neutral-100"
-          >
-            {t('report.print')}
-          </button>
+          <div className="flex flex-wrap items-start gap-2">
+            <DownloadPdfButton path={`${path}/pdf?revision=${data.revision}`} />
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="rounded-md border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-700 hover:bg-neutral-100"
+            >
+              {t('report.print')}
+            </button>
+          </div>
         )}
       </div>
 
