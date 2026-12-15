@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Api\V1;
 
 use App\Enums\VerificationMethod;
+use App\Http\Requests\Concerns\ReadsSchoolTime;
 use App\Models\LinkRequest;
 use App\Services\GuardianLinkService;
 use Illuminate\Foundation\Http\FormRequest;
@@ -11,6 +12,8 @@ use Illuminate\Validation\Rule;
 /** POST /link-requests/{id}/approve */
 class ApproveLinkRequest extends FormRequest
 {
+    use ReadsSchoolTime;
+
     /**
      * Checked before validation. GuardianLinkService checks again, including
      * for a student the verifier chooses.

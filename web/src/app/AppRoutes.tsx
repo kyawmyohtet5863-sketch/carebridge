@@ -35,6 +35,7 @@ import { SubAdminsPage } from '../features/access/SubAdminsPage'
 import { BrandingSettingsPage } from '../features/settings/BrandingSettingsPage'
 import { LanguageSettingsPage } from '../features/settings/LanguageSettingsPage'
 import { PublishingSettingsPage } from '../features/settings/PublishingSettingsPage'
+import { TimezoneSettingsPage } from '../features/settings/TimezoneSettingsPage'
 import { AdminReportsPage } from '../features/results/AdminReportsPage'
 import { ExamPeriodsPage } from '../features/results/ExamPeriodsPage'
 import { ReportDetailPage } from '../features/results/ReportDetailPage'
@@ -231,6 +232,14 @@ export function AppRoutes() {
             element={
               <RequireAccess allow={(a) => a.can('settings.language')}>
                 <LanguageSettingsPage />
+              </RequireAccess>
+            }
+          />
+          <Route
+            path="settings/timezone"
+            element={
+              <RequireAccess allow={(a) => a.isMainAdmin}>
+                <TimezoneSettingsPage />
               </RequireAccess>
             }
           />

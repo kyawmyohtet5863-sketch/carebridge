@@ -53,6 +53,7 @@ npm run dev            # http://localhost:5173
 | `/admin/sub-admins/:id` | Main Admin | Give access (with a preview of the result) or remove it, always with a reason |
 | `/admin/settings/language` | Main Admin, or Sub-admin with `settings.language` | The school's default language |
 | `/admin/settings/branding` | `branding.edit` or `branding.publish` | School name, logo and colours: edit the draft, preview, publish, go back to an earlier version |
+| `/admin/settings/timezone` | Main Admin | School time zone: the time there now, and what a change would do before saving it |
 | `/admin/settings/publishing` | Main Admin | Publishing rule: whether someone may publish a report they prepared themselves. Not by default; changed with a reason |
 | `/admin/audit` | Main Admin | Change history: who changed accounts and access, guardian links, the school setup and the report workflow, with the values before and after |
 | `/admin/academic-years` | Administrator | List, add, and delete academic years |
@@ -123,7 +124,7 @@ Planning report v1.1, section 7. No i18n library: `src/i18n/` holds typed messag
 - **Adding text:** add the key to `en.ts` (the source of truth), then to `my.ts`. Use `const { t } = useI18n()` and `t('key', { name })`. A key missing from `my.ts` falls back to English; a test fails until every key is there with the same `{placeholders}`.
 - **Errors:** show them with `errorMessage` / `fieldErrorMessages` from `src/i18n/errors.ts`. English uses the server's message; Myanmar translates the `code` / `error_codes` and falls back to the server's message.
 - **Not translated:** anything people wrote (names, comments, reasons, marks).
-- **Dates:** `formatDate` uses the reader's language with Western digits.
+- **Dates:** `formatDate` and `formatDateTime` use the reader's language with Western digits. A moment (ending in `Z` or an offset) is shown in the school's timezone, from `GET /school` and kept on the device; a plain date is the same everywhere. For date pickers use `today()` from `useI18n`, never the device's date.
 - **Fonts:** Myanmar needs a Unicode font on the device (Noto Sans Myanmar, Myanmar Text, Myanmar Sangam MN, Padauk) and taller lines; both come from the design tokens. Zawgyi is not supported.
 - **Labels the API sends with a code** (capabilities, verification methods, report statuses): translate the code with `codeLabel` from `src/i18n/labels.ts`. An unknown code shows the server's English label.
 - **Sentences with a link or bold text inside:** `interpolate(t('key'), { link: <Link …/> })` keeps each language's word order.

@@ -35,12 +35,13 @@ class AttendanceService
         private readonly AccessService $access,
         private readonly RecordChanges $changes,
         private readonly SchoolCalendar $calendar,
+        private readonly SchoolClock $clock,
     ) {}
 
     /** "Today" in the school's timezone, not the server's. */
     public function today(): CarbonImmutable
     {
-        return CarbonImmutable::now(config('school.timezone'))->startOfDay();
+        return $this->clock->today();
     }
 
     public function canRecord(User $user, Section $section): bool

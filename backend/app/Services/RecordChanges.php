@@ -5,7 +5,6 @@ namespace App\Services;
 use App\Exceptions\CodedValidationException;
 use App\Models\RecordChange;
 use App\Models\User;
-use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 
 /**
@@ -23,6 +22,8 @@ use Carbon\CarbonInterface;
  */
 class RecordChanges
 {
+    public function __construct(private readonly SchoolClock $clock) {}
+
     /**
      * @param  array<string, mixed>|null  $values  null when nothing is saved
      */
@@ -38,9 +39,7 @@ class RecordChanges
             return false;
         }
 
-        $day = $savedAt->copy()->setTimezone(config('school.timezone'))->toDateString();
-
-        return $day < CarbonImmutable::now(config('school.timezone'))->toDateString();
+        return $this->clock->local($savedAt)->toDateString() < $this->clock->today()->toDateString();
     }
 
     /** Refuses a correction of earlier-day values without a reason (422, `correction_reason_required`). */

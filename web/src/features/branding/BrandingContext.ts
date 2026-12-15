@@ -4,7 +4,9 @@ import type { BrandColors, PublishedBranding } from '../../types/branding'
 export interface BrandingValue {
   /** Null until a school's branding is known: use the name, logo and colours built into the app. */
   branding: PublishedBranding | null
-  /** Fetch the published branding again, e.g. right after publishing. */
+  /** The school's timezone; null until it is known. Use formatDate and formatDateTime from useI18n, which follow it. */
+  timezone: string | null
+  /** Fetch the published branding and timezone again, e.g. right after changing them. */
   refresh: () => Promise<void>
 }
 
@@ -26,6 +28,17 @@ export function colorVariables(colors: BrandColors): CSSProperties & Record<`--$
       Object.entries(scale).map(([shade, hex]) => [`--brand-${role}-${shade}`, hex]),
     ),
   )
+}
+
+/** A timezone this browser knows; null otherwise, so dates fall back to the device's clock. */
+export function asTimezone(value: unknown): string | null {
+  if (typeof value !== 'string' || value === '') return null
+  try {
+    new Intl.DateTimeFormat('en', { timeZone: value })
+    return value
+  } catch {
+    return null
+  }
 }
 
 const shades = ['50', '100', '200', '300', '400', '500', '600', '700', '800', '900', '950']

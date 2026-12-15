@@ -57,6 +57,7 @@ const groups: { heading: MessageKey | null; links: NavItem[] }[] = [
     heading: 'nav.settings',
     links: [
       { to: '/admin/settings/language', label: 'nav.language', show: (a) => a.can('settings.language') },
+      { to: '/admin/settings/timezone', label: 'nav.timezone', show: mainAdmin },
       {
         to: '/admin/settings/branding',
         label: 'nav.branding',

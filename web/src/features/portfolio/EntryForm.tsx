@@ -24,19 +24,13 @@ const blank: PortfolioContent = {
   next_step: null,
 }
 
-/** Today in the browser's time zone, for the date picker's limit. */
-function today(): string {
-  const now = new Date()
-  return new Date(now.getTime() - now.getTimezoneOffset() * 60_000).toISOString().slice(0, 10)
-}
-
 /**
  * A new entry (saved as a private draft) or a change to one. What happened is
  * kept apart from what it might show (planning report v1.1, section 5).
  * Changing an entry that has been shared needs a reason its readers will see.
  */
 export function EntryForm({ studentId, studentName, entry, onSaved, onCancel }: EntryFormProps) {
-  const { t } = useI18n()
+  const { t, today } = useI18n()
   const action = useApiAction()
   const [values, setValues] = useState<PortfolioContent>(() => (entry ? { ...entry } : { ...blank, occurred_on: today() }))
   const [reason, setReason] = useState('')

@@ -78,7 +78,7 @@ Four roles ([planning report v1.1](../docs/PANELS_AND_PERMISSIONS_PLAN.md), sect
 | PUT | `/api/v1/me/password` | Bearer token (`{ current_password, password, password_confirmation }`; 5 per minute) |
 | GET | `/api/v1/me/sessions` | Bearer token (the account's signed-in devices) |
 | DELETE | `/api/v1/me/sessions`, `/api/v1/me/sessions/{id}` | Bearer token (sign out all other devices, or one) |
-| GET | `/api/v1/school` | Public (`default_locale`, the available languages, and the published `branding`) |
+| GET | `/api/v1/school` | Public (`default_locale`, the available languages, `timezone`, and the published `branding`) |
 | GET | `/api/v1/school/logo/{hash}` | Public (a logo that is or was published; PNG) |
 | PATCH | `/api/v1/school` | Main Admin, or Sub-admin with `settings.language` (`{ default_locale }`) |
 | GET | `/api/v1/branding` | `branding.edit` or `branding.publish` (the draft with its preview and problems, and the last 20 versions) |
@@ -118,6 +118,7 @@ Four roles ([planning report v1.1](../docs/PANELS_AND_PERMISSIONS_PLAN.md), sect
 | GET, POST | `/api/v1/teacher-assignments?teacher_id=&section_id=&academic_year_id=` | Administrator |
 | GET, PATCH, DELETE | `/api/v1/teacher-assignments/{id}` | Administrator (PATCH only changes `is_active`) |
 | GET | `/api/v1/audit-log?category=all\|accounts\|families\|school\|reports&page=` | Main Admin (governance events, newest first, 25 a page: who, what, which record, values before and after. Leaves out portfolio entries, which are private to their author, and attendance, marks, comments, family requests and support goals, which have their own history; and addresses and browsers) |
+| GET, PUT | `/api/v1/school/timezone` | Main Admin (`{ timezone }`; GET lists every timezone with its time now) |
 | GET, PUT | `/api/v1/publication-policy` | Main Admin (`{ allows_own_reports, reason }`: may someone publish a report they prepared themselves? Every change is kept) |
 | GET | `/api/v1/access/capabilities` | Main Admin |
 | GET, POST | `/api/v1/sub-admins` | Main Admin |
@@ -185,7 +186,8 @@ Attendance rules ([AttendanceService](app/Services/AttendanceService.php)):
 - Dates must be inside the section's academic year and not in the future.
 - Teachers may record or correct only the last `ATTENDANCE_CORRECTION_DAYS` days (default 7); administrators may correct any date in the year.
 - No attendance is taken on a weekly day off or during a closure (`not_a_school_day`), so a holiday never looks like a missing register or an absence. Saturday and Sunday are days off by default. Attendance already recorded on a day that later becomes a day off stays, and can no longer be changed. Calendar changes are audited.
-- "Today" is calculated in `SCHOOL_TIMEZONE` (default `UTC`). **Set it to the school's timezone**, for example `Asia/Yangon`.
+- "Today" follows the school's timezone ([SchoolClock](app/Services/SchoolClock.php)), which the Main Admin sets in the app. `SCHOOL_TIMEZONE` is only the value a new database starts with (default `UTC`). **Set it to the school's timezone**, for example `Asia/Yangon`.
+- Moments are stored in UTC and shown in the school's timezone, on screen and in PDFs. Changing the timezone changes no stored record and is audited. An `expires_at` sent without a timezone means the school's time, so "until 31 December" ends with that day at the school.
 - Every created or changed record is audited; resaving an unchanged register writes nothing.
 
 Results and report rules ([ResultsService](app/Services/ResultsService.php), [ReportService](app/Services/ReportService.php)):
@@ -209,7 +211,7 @@ Record corrections ([planning report v1.1](../docs/PANELS_AND_PERMISSIONS_PLAN.m
 
 - Each register and mark-sheet row has a `version`: a fingerprint of its saved values (`null` when nothing is saved). Every record in a bulk save must send back the `version` it was loaded with.
 - If any row changed in between, nothing is saved: `409` with code `record_changed` and `conflicts` (per student: `current` values, new `version`, `changed_by`, `changed_at`). The client shows them and lets the user decide; saving again with the new versions is a deliberate overwrite. Two saves at the very same moment give `record_changed` with an empty list.
-- Changing or removing a value last saved on an earlier school day (in `SCHOOL_TIMEZONE`) is a correction and needs `reason` (max 500), otherwise `422` with code `correction_reason_required`. Rows show this as `needs_reason`. Same-day fixes and first entries need no reason.
+- Changing or removing a value last saved on an earlier school day (in the school's timezone) is a correction and needs `reason` (max 500), otherwise `422` with code `correction_reason_required`. Rows show this as `needs_reason`. Same-day fixes and first entries need no reason.
 - Every change is kept in `record_changes` (rows are only ever added): old and new values, reason, who and when. `has_history` on a row says there is some; `.../history` lists it, newest first. A student not enrolled in the section is a `404`.
 - Resaving unchanged values writes no history. Clients should send only the rows the user changed, so other people's changes to other rows are never overwritten.
 
@@ -259,7 +261,7 @@ Parent portal rules ([ParentPortalController](app/Http/Controllers/Api/V1/Parent
 - Guardians read the published snapshot (`report_publications`), never the live marks. A report is visible once it has been published, whatever its status now: while it is being corrected, families keep the last published version. `?revision=` opens an earlier version; `latest_revision` says whether a newer one exists.
 - A guardian confirms **receiving** a report, which never means agreeing with it ([ReportReceipts](app/Services/ReportReceipts.php)). Each guardian confirms for themselves, one exact version: a corrected report counts as new again, and confirming a version that has been replaced is a `409`. Confirming twice keeps the first time.
 - `new_reports_count` and `received_at` are the guardian's own; they never see another guardian's. Staff who may see the report see who confirmed each version and which current guardians have not.
-- Attendance shows status per day for one month (default: the current month in `SCHOOL_TIMEZONE`). Teachers' remarks are not shown. The month's holidays and closures are listed with it (`closures`).
+- Attendance shows status per day for one month (default: the current month in the school's timezone). Teachers' remarks are not shown. The month's holidays and closures are listed with it (`closures`).
 
 Guardian links ([planning report v1.1](../docs/PANELS_AND_PERMISSIONS_PLAN.md), section 5; [GuardianLinkService](app/Services/GuardianLinkService.php)). **Verifier** means the Main Admin, or a Sub-admin with `guardian_links.verify` for the student's current section:
 

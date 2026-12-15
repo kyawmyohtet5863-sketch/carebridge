@@ -1,7 +1,8 @@
 import { type ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { apiRequest } from '../api/client'
 import { useAuth } from '../features/auth/AuthContext'
-import { asLocale, I18nContext, type I18nValue, type Locale, translate } from './I18nContext'
+import { useBranding } from '../features/branding/BrandingContext'
+import { asLocale, I18nContext, type I18nValue, isMoment, type Locale, translate } from './I18nContext'
 
 const STORAGE_KEY = 'carebridge.locale'
 
@@ -25,6 +26,7 @@ function readDeviceLocale(): Locale | null {
  */
 export function I18nProvider({ children }: { children: ReactNode }) {
   const { user, status, token } = useAuth()
+  const { timezone } = useBranding()
   const [deviceLocale, setDeviceLocale] = useState<Locale | null>(readDeviceLocale)
   const [guestSchoolLocale, setGuestSchoolLocale] = useState<Locale | null>(null)
   const [chosen, setChosen] = useState<{ userId: string | null; locale: Locale } | null>(null)
@@ -77,15 +79,18 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<I18nValue>(() => {
     const dateLocale = locale === 'my' ? 'my-MM' : undefined
+    const atSchool = (input: string | Date) => (timezone && isMoment(input) ? { timeZone: timezone } : {})
     return {
       locale,
       setLocale,
       t: (key, vars) => translate(locale, key, vars),
       formatDate: (input, options) =>
-        new Date(input).toLocaleDateString(dateLocale, { ...options, numberingSystem: 'latn' }),
-      formatDateTime: (input) => new Date(input).toLocaleString(dateLocale, { numberingSystem: 'latn' }),
+        new Date(input).toLocaleDateString(dateLocale, { ...options, ...atSchool(input), numberingSystem: 'latn' }),
+      formatDateTime: (input) => new Date(input).toLocaleString(dateLocale, { ...atSchool(input), numberingSystem: 'latn' }),
+      // Swedish dates are written YYYY-MM-DD.
+      today: () => new Date().toLocaleDateString('sv-SE', timezone ? { timeZone: timezone } : undefined),
     }
-  }, [locale, setLocale])
+  }, [locale, setLocale, timezone])
 
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>
 }
