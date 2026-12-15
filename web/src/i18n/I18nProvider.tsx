@@ -3,6 +3,7 @@ import { apiRequest } from '../api/client'
 import { useAuth } from '../features/auth/AuthContext'
 import { useBranding } from '../features/branding/BrandingContext'
 import { asLocale, I18nContext, type I18nValue, isMoment, type Locale, translate } from './I18nContext'
+import { myanmarDate, myanmarDateTime } from './myanmarDates'
 
 const STORAGE_KEY = 'carebridge.locale'
 
@@ -78,15 +79,19 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   )
 
   const value = useMemo<I18nValue>(() => {
-    const dateLocale = locale === 'my' ? 'my-MM' : undefined
     const atSchool = (input: string | Date) => (timezone && isMoment(input) ? { timeZone: timezone } : {})
     return {
       locale,
       setLocale,
       t: (key, vars) => translate(locale, key, vars),
       formatDate: (input, options) =>
-        new Date(input).toLocaleDateString(dateLocale, { ...options, ...atSchool(input), numberingSystem: 'latn' }),
-      formatDateTime: (input) => new Date(input).toLocaleString(dateLocale, { ...atSchool(input), numberingSystem: 'latn' }),
+        locale === 'my'
+          ? myanmarDate(input, options, atSchool(input).timeZone)
+          : new Date(input).toLocaleDateString(undefined, { ...options, ...atSchool(input), numberingSystem: 'latn' }),
+      formatDateTime: (input) =>
+        locale === 'my'
+          ? myanmarDateTime(input, atSchool(input).timeZone)
+          : new Date(input).toLocaleString(undefined, { ...atSchool(input), numberingSystem: 'latn' }),
       // Swedish dates are written YYYY-MM-DD.
       today: () => new Date().toLocaleDateString('sv-SE', timezone ? { timeZone: timezone } : undefined),
     }
