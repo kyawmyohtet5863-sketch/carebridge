@@ -15,7 +15,7 @@ export function TeacherMarksPage() {
   const params = useParams()
   const sectionId = Number(params.sectionId)
   const subjectId = Number(params.subjectId)
-  const assignments = useCollection<TeacherAssignment>('/my/assignments')
+  const assignments = useCollection<TeacherAssignment>('/my/assignments?years=all')
   const periodId = Number(useSearchParams()[0].get('period')) || undefined
   const assignment = assignments.items.find((a) => a.section.id === sectionId && a.subject.id === subjectId)
 

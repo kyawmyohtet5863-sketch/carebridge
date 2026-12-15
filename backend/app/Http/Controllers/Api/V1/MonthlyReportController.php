@@ -116,6 +116,9 @@ class MonthlyReportController extends Controller
         if (! $report->status->isEditableByTeacher()) {
             abort(409, "This report is {$report->status->value} and can no longer be changed.");
         }
+        if (! $report->isOpenForChanges()) {
+            abort(409, "{$report->section->academicYear->name} is closed. Only a report the Main Admin reopens can change.");
+        }
 
         $this->results->saveComment($request->user(), $report, null, $data['body']);
 
@@ -261,8 +264,8 @@ class MonthlyReportController extends Controller
                     : $this->receipts->waitingFor($report->student, $publications->first()),
                 // What this user can do now; the server checks again on every action.
                 'can' => [
-                    'edit' => $status->isEditableByTeacher() && $this->reports->canSubmit($user, $section),
-                    'submit' => $status->isEditableByTeacher() && $missing === []
+                    'edit' => $report->isOpenForChanges() && $this->reports->canSubmit($user, $section),
+                    'submit' => $report->isOpenForChanges() && $missing === []
                         && $this->reports->canSubmit($user, $section)
                         && $this->reports->requiredSubjects($section)->isNotEmpty(),
                     'return' => $status === ReportStatus::Submitted && $this->reports->canReturn($user, $section),

@@ -45,6 +45,19 @@ class AcademicYear extends Model
                 ->first();
     }
 
+    /**
+     * A year before the year in effect. Its reports are archived
+     * (ReportArchive); its attendance and marks are closed: only the Main
+     * Admin corrects attendance, with a reason, and marks change only for a
+     * report the Main Admin reopened (MonthlyReport::isOpenForChanges).
+     */
+    public function isClosed(): bool
+    {
+        $inEffect = static::inEffect();
+
+        return $inEffect !== null && $this->starts_on->lt($inEffect->starts_on);
+    }
+
     /** @return HasMany<Section, $this> */
     public function sections(): HasMany
     {

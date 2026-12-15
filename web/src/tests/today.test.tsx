@@ -34,6 +34,7 @@ function teacherApi(today: TeacherToday, extra: Parameters<typeof mockApi>[0] = 
   return mockApi({
     ...signInAs(teacherUser),
     'GET /my/assignments': () => json(200, { data: [assignment] }),
+    'GET /my/assignments?years=all': () => json(200, { data: [assignment] }),
     'GET /my/today': () => json(200, { data: today }),
     ...extra,
   })

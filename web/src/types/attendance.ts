@@ -38,5 +38,7 @@ export interface AttendanceRegister {
   editable: boolean
   /** Why there is no school on this date, or null on a school day. */
   day_off: DayOff | null
+  /** An earlier school year: only the Main Admin corrects it, with a reason. */
+  year_closed: boolean
   students: RegisterStudent[]
 }

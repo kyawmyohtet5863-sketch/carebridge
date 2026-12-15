@@ -69,7 +69,18 @@ class AttendanceService
     /** Whether this user may still change attendance for this date. */
     public function isEditable(User $user, Section $section, CarbonImmutable $date): bool
     {
-        return $this->dateProblem($user, $section, $date) === null && $this->calendar->dayOff($date) === null;
+        return ! $this->closedFor($user, $section)
+            && $this->dateProblem($user, $section, $date) === null
+            && $this->calendar->dayOff($date) === null;
+    }
+
+    /**
+     * The section's year is before the year in effect (AcademicYear::isClosed):
+     * only the Main Admin may still correct its attendance, with a reason.
+     */
+    public function closedFor(User $user, Section $section): bool
+    {
+        return $section->academicYear->isClosed() && $user->role !== UserRole::MainAdmin;
     }
 
     /**
@@ -85,6 +96,10 @@ class AttendanceService
     /** Throws a validation error (field `date`) when the date may not be recorded. */
     public function assertDateAllowed(User $user, Section $section, CarbonImmutable $date): void
     {
+        if ($this->closedFor($user, $section)) {
+            throw CodedValidationException::withCodes(['date' => ['year_closed',
+                "{$section->academicYear->name} is closed. Only the Main Admin can correct its attendance."]]);
+        }
         if ($problem = $this->dateProblem($user, $section, $date)) {
             throw ValidationException::withMessages(['date' => [$problem]]);
         }
@@ -212,6 +227,8 @@ class AttendanceService
 
                 $conflicts = [];
                 $correctsEarlierDay = false;
+                // A closed year: every change is a correction and needs a reason.
+                $closedYear = $section->academicYear->isClosed();
                 foreach ($entries as $entry) {
                     $student = $enrolled[$entry['student_id']];
                     $record = $existing->get($student->id);
@@ -228,7 +245,7 @@ class AttendanceService
                     }
 
                     $new = ['status' => $entry['status'], 'remarks' => $entry['remarks'] ?? null];
-                    if ($record && $this->values($record) !== $new && $this->needsReason($record)) {
+                    if ($this->values($record) !== $new && ($closedYear || ($record && $this->needsReason($record)))) {
                         $correctsEarlierDay = true;
                     }
                 }

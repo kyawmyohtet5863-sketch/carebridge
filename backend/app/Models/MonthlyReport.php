@@ -62,6 +62,17 @@ class MonthlyReport extends Model
         return $this->belongsTo(Student::class);
     }
 
+    /**
+     * Whether teachers may still change marks and comments. In a closed
+     * (earlier) year only a published report the Main Admin reopened for a
+     * correction is open (revision > 0 and back in the teachers' hands).
+     */
+    public function isOpenForChanges(): bool
+    {
+        return $this->status->isEditableByTeacher()
+            && ($this->revision > 0 || ! $this->section->academicYear->isClosed());
+    }
+
     /** @return BelongsTo<Section, $this> */
     public function section(): BelongsTo
     {

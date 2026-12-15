@@ -53,7 +53,9 @@ class TeacherToday
 
                 return $period ? $this->missingMarks($a, $period) : null;
             })->filter()->values()->all(),
-            'reports' => $sections->flatMap(fn (Section $s) => $this->reportWork($s, $periods[$s->academic_year_id] ?? null))->values()->all(),
+            'reports' => $sections->flatMap(fn (Section $s) => $this->reportWork($s, $periods[$s->academic_year_id] ?? null))
+                ->concat($this->reopenedEarlier($teacher))
+                ->values()->all(),
             // Family requests handed to this teacher and not answered yet.
             'family_requests' => $teacher->user
                 ? $this->requests->ownedByTeacher($teacher->user)->where('status', FamilyRequestStatus::InProgress)->count()
@@ -163,6 +165,38 @@ class TeacherToday
         }
 
         return $work;
+    }
+
+    /**
+     * Reports from an earlier (closed) year that the Main Admin reopened for a
+     * correction, in sections this teacher still has an active assignment in.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function reopenedEarlier(Teacher $teacher): array
+    {
+        $inEffect = AcademicYear::inEffect();
+        if (! $inEffect) {
+            return [];
+        }
+
+        return MonthlyReport::query()
+            ->with('examPeriod', 'section.schoolClass', 'section.academicYear')
+            ->where('status', ReportStatus::Returned)
+            ->where('revision', '>', 0)
+            ->whereHas('section', fn ($q) => $q
+                ->whereHas('academicYear', fn ($q) => $q->where('starts_on', '<', $inEffect->starts_on))
+                ->whereHas('teacherAssignments', fn ($q) => $q->where('teacher_id', $teacher->id)->where('is_active', true)))
+            ->get()
+            ->groupBy(fn (MonthlyReport $r) => $r->section_id.'-'.$r->exam_period_id)
+            ->map(fn ($reports) => [
+                'kind' => 'returned',
+                'section' => $this->section($reports->first()->section),
+                'exam_period' => $this->period($reports->first()->examPeriod),
+                'count' => $reports->count(),
+            ])
+            ->values()
+            ->all();
     }
 
     /**

@@ -150,6 +150,7 @@ class AttendanceController extends Controller
         $records = $this->attendance->recordsFor($students, $date);
         $withHistory = $this->attendance->studentsWithHistory($students, $date);
         $canCorrect = $this->attendance->canCorrect($user, $section);
+        $closedYear = $section->academicYear->isClosed();
 
         return response()->json([
             'data' => [
@@ -159,7 +160,9 @@ class AttendanceController extends Controller
                 'editable' => $this->attendance->isEditable($user, $section, $date),
                 // Why there is no school on this date ({ type: weekly|closure, name }), or null.
                 'day_off' => $this->attendance->dayOff($date),
-                'students' => $students->map(function (Student $student) use ($records, $withHistory, $canCorrect) {
+                // An earlier year: the Main Admin corrects it with a reason; nobody else changes it.
+                'year_closed' => $closedYear,
+                'students' => $students->map(function (Student $student) use ($records, $withHistory, $canCorrect, $closedYear) {
                     $record = $records->get($student->id);
 
                     return [
@@ -173,7 +176,7 @@ class AttendanceController extends Controller
                         // Send back when saving; a different version means someone saved in between.
                         'version' => $this->attendance->version($record),
                         // Changing this row needs a reason: it was saved on an earlier day.
-                        'needs_reason' => $this->attendance->needsReason($record),
+                        'needs_reason' => $closedYear || $this->attendance->needsReason($record),
                         // Saved on an earlier day, and this user may not correct attendance.
                         'locked' => ! $canCorrect && $this->attendance->needsReason($record),
                         'has_history' => isset($withHistory[$student->id]),

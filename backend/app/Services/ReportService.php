@@ -213,6 +213,10 @@ class ReportService
         DB::transaction(function () use ($user, $report) {
             $report = $this->lock($report);
             $this->assertTransition($report, ReportStatus::Submitted);
+            if (! $report->isOpenForChanges()) {
+                throw CodedValidationException::withCodes(['report' => ['year_closed',
+                    "{$report->section->academicYear->name} is closed. Only a report the Main Admin reopens can be submitted."]]);
+            }
 
             if ($missing = $this->missingSubjects($report)) {
                 throw ValidationException::withMessages([

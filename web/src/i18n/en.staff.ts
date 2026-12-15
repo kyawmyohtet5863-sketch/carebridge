@@ -620,6 +620,8 @@ export const enStaff = {
   'adminAttendance.intro': 'Attendance registers for the sections you have access to.',
   'attendance.sectionNotFound': 'Section not found.',
   'register.readOnly': 'This date can no longer be changed by you. Ask an administrator to correct older attendance.',
+  'register.yearClosed': 'This school year is closed. Only the Main Admin can correct its attendance.',
+  'register.yearClosedAdmin': 'This school year is closed. Every change is a correction: say why you are making it.',
   'register.allMarked': 'All {count} students marked.',
   'register.unmarked': '{count} of {total} students not marked yet.',
   'register.markRemaining': 'Mark remaining as present',
@@ -670,6 +672,7 @@ export const enStaff = {
   'error.record_changed': 'Someone else changed these records after you opened them. Review the changes, then save again.',
   'validation.not_assessed_with_mark': 'A student who was not assessed cannot also have a mark.',
   'validation.correction_reason_required': 'Say why you are changing values saved on an earlier day.',
+  'validation.year_closed': 'This school year is closed.',
   'corrections.conflict.one':
     'Someone else saved a change for 1 student after you opened this page. Nothing was saved. Their value is shown under your entry: keep yours or use theirs, then save again.',
   'corrections.conflict.other':
@@ -704,6 +707,8 @@ export const enStaff = {
   'marks.notAssessedAria': '{name} was not assessed',
   'marks.locked':
     'Some reports have been submitted or published, so those marks are locked. An administrator can return a submitted report for correction.',
+  'marks.yearClosed':
+    'This school year is closed. Marks can change only for a student whose report the Main Admin reopened for a correction.',
   'marks.markHeader': 'Mark (out of {max})',
   'marks.report': 'Report',
   'marks.markAria': 'Mark for {name}',
