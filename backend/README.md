@@ -147,9 +147,10 @@ Results and report rules ([ResultsService](app/Services/ResultsService.php), [Re
 
 - Teachers enter marks and subject comments only for a section and subject they are assigned to; administrators for any.
 - Marks are between 0 and the exam period's maximum, with at most two decimals. A bulk save is all or nothing. A null mark or blank comment removes it.
+- A student can instead be recorded as **not assessed** (`not_assessed: true` with a null mark; otherwise `422` with code `not_assessed_with_mark`). Zero is a score; no row means nothing recorded yet. Not assessed counts as recorded for submission, and reports, snapshots and the parent view carry `not_assessed`. PostgreSQL enforces "a mark or not assessed, never both".
 - The exam period must belong to the section's academic year. Its maximum mark (and year) cannot change once marks exist.
 - A student's report is created as `draft` when the first mark or comment is saved for them.
-- Any teacher of the section may submit a report, but only once every subject taught in the section (active assignments) has a mark.
+- Any teacher of the section may submit a report, but only once every subject taught in the section (active assignments) has a mark or is recorded as not assessed.
 - Submitted and published reports lock that student's marks and comments for the period, for administrators too.
 - Administrators publish a submitted report, or return it with a reason. A returned report is corrected and submitted again.
 - Publishing increases `revision` and stores a snapshot in `report_publications` (marks, comments, attendance for the period dates).

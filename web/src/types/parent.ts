@@ -39,7 +39,7 @@ export interface PublishedReport {
   student: ChildSummary
   section: { class: string; name: string; academic_year: string }
   exam_period: { name: string; starts_on: string; ends_on: string }
-  subjects: { code: string; name: string; mark: number | null; max_mark: number; comment: string | null }[]
+  subjects: { code: string; name: string; mark: number | null; not_assessed: boolean; max_mark: number; comment: string | null }[]
   general_comment: string | null
   attendance: AttendanceCounts
   revisions: { revision: number; published_at: string }[]

@@ -24,6 +24,7 @@ const row = (id: string, name: string, overrides: Partial<MarkSheetStudent> = {}
   student_number: id.toUpperCase(),
   name,
   mark: null,
+  not_assessed: false,
   comment: null,
   entered_by: null,
   report_status: null,
@@ -66,8 +67,8 @@ const report = (overrides: Partial<ReportDetail> = {}): ReportDetail => ({
   section: section7A,
   exam_period: november,
   subjects: [
-    { subject: english, mark: 74, max_mark: 100, entered_by: 'Demo English Teacher', comment: null, comment_by: null },
-    { subject: math, mark: 88, max_mark: 100, entered_by: 'Demo Math Teacher', comment: 'Strong algebra work.', comment_by: 'Demo Math Teacher' },
+    { subject: english, mark: 74, not_assessed: false, max_mark: 100, entered_by: 'Demo English Teacher', comment: null, comment_by: null },
+    { subject: math, mark: 88, not_assessed: false, max_mark: 100, entered_by: 'Demo Math Teacher', comment: 'Strong algebra work.', comment_by: 'Demo Math Teacher' },
   ],
   general_comment: null,
   general_comment_by: null,
@@ -122,7 +123,7 @@ describe('teacher marks entry', () => {
           exam_period_id: 5,
           records: [
             // The untouched student is not sent, so nobody else's mark is overwritten.
-            { student_id: 's-1', mark: 85.5, comment: 'Strong algebra work.', version: null },
+            { student_id: 's-1', mark: 85.5, not_assessed: false, comment: 'Strong algebra work.', version: null },
           ],
         },
       },
@@ -168,7 +169,51 @@ describe('teacher marks entry', () => {
     await user.click(screen.getByRole('button', { name: 'Save marks' }))
 
     await screen.findByText('Marks saved.')
-    expect(postBodies(fetchMock)[0].body.records).toEqual([{ student_id: 's-1', mark: 70, comment: null, version: null }])
+    expect(postBodies(fetchMock)[0].body.records).toEqual([{ student_id: 's-1', mark: 70, not_assessed: false, comment: null, version: null }])
+  })
+
+  it('records a student as not assessed instead of a mark', async () => {
+    const fetchMock = teacherApi({ 'POST /results/bulk': () => json(200, { data: sheet() }) })
+    renderAt('/teacher/results/1/1')
+    const user = userEvent.setup()
+
+    const mark = await screen.findByLabelText('Mark for Demo Student One')
+    await user.type(mark, '0')
+    await user.click(screen.getByRole('checkbox', { name: 'Demo Student One was not assessed' }))
+
+    // Ticking clears the typed mark: not assessed is not a zero.
+    expect(mark).toHaveValue('')
+    expect(mark).toBeDisabled()
+    expect(screen.getByText(/1 of 2 students have a result/)).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Save marks' }))
+    expect(await screen.findByText('Marks saved.')).toBeInTheDocument()
+    expect(postBodies(fetchMock)[0].body.records).toEqual([
+      { student_id: 's-1', mark: null, not_assessed: true, comment: null, version: null },
+    ])
+  })
+
+  it('shows a saved not-assessed student and lets the teacher enter a mark after all', async () => {
+    const fetchMock = teacherApi({
+      [SHEET]: () =>
+        json(200, { data: sheet([row('s-1', 'Demo Student One', { not_assessed: true, version: 'v1' }), row('s-2', 'Demo Student Two')]) }),
+      'POST /results/bulk': () => json(200, { data: sheet() }),
+    })
+    renderAt('/teacher/results/1/1')
+    const user = userEvent.setup()
+
+    const notAssessed = await screen.findByRole('checkbox', { name: 'Demo Student One was not assessed' })
+    expect(notAssessed).toBeChecked()
+    expect(screen.getByRole('button', { name: 'Save marks' })).toBeDisabled()
+
+    await user.click(notAssessed)
+    await user.type(screen.getByLabelText('Mark for Demo Student One'), '62')
+    await user.click(screen.getByRole('button', { name: 'Save marks' }))
+
+    expect(await screen.findByText('Marks saved.')).toBeInTheDocument()
+    expect(postBodies(fetchMock)[0].body.records).toEqual([
+      { student_id: 's-1', mark: 62, not_assessed: false, comment: null, version: 'v1' },
+    ])
   })
 
   it('switches exam period without carrying typed marks over', async () => {
@@ -210,7 +255,7 @@ describe('monthly reports', () => {
     renderAt('/teacher/sections/1/reports')
 
     expect(await screen.findByRole('link', { name: 'Open report for Demo Student One' })).toHaveAttribute('href', '/teacher/reports/r-1')
-    expect(screen.getByText('2 of 2')).toBeInTheDocument()
+    expect(screen.getByText('2 of 2 recorded')).toBeInTheDocument()
     expect(screen.getByText('Awaiting approval')).toBeInTheDocument()
     expect(screen.getByText('Not started')).toBeInTheDocument()
     expect(screen.getByText(/1 awaiting approval/)).toBeInTheDocument()
@@ -233,6 +278,19 @@ describe('monthly reports', () => {
     expect(screen.getByText('Not entered')).toBeInTheDocument()
     expect(screen.getByText(/marks are needed for: English/)).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Submit for approval' })).not.toBeInTheDocument()
+  })
+
+  it('shows a not-assessed subject as recorded, not missing', async () => {
+    teacherApi({
+      'GET /monthly-reports/r-1': () =>
+        json(200, { data: report({ subjects: [{ ...report().subjects[0], mark: null, not_assessed: true }, report().subjects[1]] }) }),
+    })
+    renderAt('/teacher/reports/r-1')
+
+    const english = (await screen.findByRole('rowheader', { name: 'English' })).closest('tr')!
+    expect(within(english).getByText('Not assessed')).toBeInTheDocument()
+    expect(screen.queryByText('Not entered')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Submit for approval' })).toBeInTheDocument()
   })
 
   it('saves the general comment and submits the report', async () => {

@@ -301,6 +301,7 @@ export const enStaff = {
 
   // Corrections: conflicts, reasons and history (attendance and marks)
   'error.record_changed': 'Someone else changed these records after you opened them. Review the changes, then save again.',
+  'validation.not_assessed_with_mark': 'A student who was not assessed cannot also have a mark.',
   'validation.correction_reason_required': 'Say why you are changing values saved on an earlier day.',
   'corrections.conflict.one':
     'Someone else saved a change for 1 student after you opened this page. Nothing was saved. Their value is shown under your entry: keep yours or use theirs, then save again.',
@@ -330,7 +331,10 @@ export const enStaff = {
   'marks.title': 'Marks',
   'marks.badNumber': 'Enter a number such as 72 or 72.5.',
   'marks.tooHigh': 'The mark cannot be more than {max}.',
-  'marks.summary': '{marked} of {total} students have a mark. Marks are out of {max}. Leave a mark empty to remove it.',
+  'marks.summary':
+    '{marked} of {total} students have a result. Marks are out of {max}. Leave a mark empty to remove it. Tick “Not assessed” for a student who did not take this assessment: a zero is a score.',
+  'marks.notAssessed': 'Not assessed',
+  'marks.notAssessedAria': '{name} was not assessed',
   'marks.locked':
     'Some reports have been submitted or published, so those marks are locked. An administrator can return a submitted report for correction.',
   'marks.markHeader': 'Mark (out of {max})',
@@ -347,7 +351,7 @@ export const enStaff = {
   'reportList.needs.other': 'Each report needs a mark in {count} subjects.',
   'reportList.waiting': '{count} awaiting approval.',
   'reportList.marks': 'Marks',
-  'reportList.marksCell': '{entered} of {required}',
+  'reportList.marksCell': '{entered} of {required} recorded',
   'reportList.open': 'Open',
   'reportList.openAria': 'Open report for {name}',
   'reportList.noMarks': 'No marks yet',

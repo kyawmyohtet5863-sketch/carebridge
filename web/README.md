@@ -73,6 +73,7 @@ Planning report v1.1, section 5 (`src/features/corrections/`):
 - If someone else saved one of those rows in between, the API answers `409 record_changed` and nothing is saved. Each affected row shows what is saved now, by whom and when, with **Use this** to take it instead; saving again keeps the user's own entry on purpose.
 - Changing a value saved on an earlier day asks for a reason, which is kept in the row's history.
 - Rows with past changes have a **History** link listing every change, newest first.
+- **Not assessed** on the mark sheet records that a student did not take the assessment. It clears the mark: zero is a score, and an empty mark means nothing recorded yet. Reports and the parent view show "Not assessed".
 
 ## Language (English and Myanmar)
 

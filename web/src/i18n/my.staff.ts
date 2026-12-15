@@ -307,6 +307,7 @@ export const myStaff: Partial<Record<keyof typeof enStaff, string>> = {
 
   // Corrections: conflicts, reasons and history (attendance and marks)
   'error.record_changed': 'သင် ဖွင့်ပြီးနောက် အခြားသူတစ်ဦးက ဤမှတ်တမ်းများကို ပြောင်းထားသည်။ ပြောင်းလဲမှုများကို စစ်ဆေးပြီး ထပ်မံ သိမ်းပါ။',
+  'validation.not_assessed_with_mark': 'အကဲဖြတ်ခြင်း မပြုလုပ်ရသော ကျောင်းသားတွင် အမှတ် မထားနိုင်ပါ။',
   'validation.correction_reason_required': 'ယခင်ရက်က သိမ်းထားသော တန်ဖိုးများကို အဘယ်ကြောင့် ပြောင်းသည်ကို ဖော်ပြပါ။',
   'corrections.conflict.one':
     'သင် ဤစာမျက်နှာကို ဖွင့်ပြီးနောက် အခြားသူတစ်ဦးက ကျောင်းသား ၁ ဦးအတွက် ပြောင်းလဲမှုကို သိမ်းထားသည်။ မည်သည့်အရာမျှ မသိမ်းရသေးပါ။ ၎င်းတို့၏ တန်ဖိုးကို သင့်ထည့်သွင်းချက်အောက်တွင် ပြထားသည်- သင့်ဟာကို ထားပါ သို့မဟုတ် ၎င်းတို့ဟာကို သုံးပါ၊ ထို့နောက် ထပ်မံ သိမ်းပါ။',
@@ -335,7 +336,10 @@ export const myStaff: Partial<Record<keyof typeof enStaff, string>> = {
   'marks.title': 'အမှတ်များ',
   'marks.badNumber': '72 သို့မဟုတ် 72.5 ကဲ့သို့ ဂဏန်း ထည့်ပါ။',
   'marks.tooHigh': 'အမှတ်သည် {max} ထက် မများရပါ။',
-  'marks.summary': 'ကျောင်းသား {total} ဦးအနက် {marked} ဦးတွင် အမှတ်ရှိသည်။ အမှတ်ပြည့် {max}။ အမှတ်ကို ဖယ်ရှားရန် အကွက်ကို ဗလာထားပါ။',
+  'marks.summary':
+    'ကျောင်းသား {total} ဦးအနက် {marked} ဦးအတွက် ရလဒ် ထည့်ပြီးပါပြီ။ အမှတ်ပြည့် {max}။ အမှတ်ကို ဖယ်ရှားရန် အကွက်ကို ဗလာထားပါ။ ဤအကဲဖြတ်မှုကို မဖြေဆိုခဲ့သော ကျောင်းသားအတွက် “အကဲဖြတ်ခြင်း မပြုလုပ်ရ” ကို ရွေးပါ။ သုည သည် အမှတ်တစ်ခု ဖြစ်သည်။',
+  'marks.notAssessed': 'အကဲဖြတ်ခြင်း မပြုလုပ်ရ',
+  'marks.notAssessedAria': '{name} ကို အကဲဖြတ်ခြင်း မပြုလုပ်ရ',
   'marks.locked':
     'အစီရင်ခံစာအချို့ကို တင်သွင်းပြီး သို့မဟုတ် ထုတ်ပြန်ပြီးဖြစ်၍ ထိုအမှတ်များကို ပိတ်ထားသည်။ တင်သွင်းထားသော အစီရင်ခံစာကို စီမံခန့်ခွဲသူက ပြင်ဆင်ရန် ပြန်ပို့နိုင်သည်။',
   'marks.markHeader': 'အမှတ် ({max} မှတ်ပြည့်)',
@@ -352,7 +356,7 @@ export const myStaff: Partial<Record<keyof typeof enStaff, string>> = {
   'reportList.needs.other': 'အစီရင်ခံစာတိုင်းတွင် ဘာသာရပ် {count} ခုအတွက် အမှတ် လိုအပ်သည်။',
   'reportList.waiting': '{count} စောင် အတည်ပြုချက် စောင့်နေသည်။',
   'reportList.marks': 'အမှတ်များ',
-  'reportList.marksCell': '{required} အနက် {entered}',
+  'reportList.marksCell': '{required} အနက် {entered} ထည့်ပြီး',
   'reportList.open': 'ဖွင့်ရန်',
   'reportList.openAria': '{name} ၏ အစီရင်ခံစာကို ဖွင့်ရန်',
   'reportList.noMarks': 'အမှတ် မရှိသေးပါ',

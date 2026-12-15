@@ -9,6 +9,8 @@ import { ReportStatusBadge } from './ReportStatusBadge'
 
 interface Entry {
   mark: string
+  /** Not assessed: no mark, and not a zero. */
+  notAssessed: boolean
   comment: string
 }
 
@@ -35,7 +37,10 @@ function savedRows(students: MarkSheetStudent[]): Record<string, SavedRow<MarkVa
       s.id,
       {
         version: s.version,
-        values: s.mark === null && s.comment === null ? null : { mark: s.mark, comment: s.comment },
+        values:
+          s.mark === null && !s.not_assessed && s.comment === null
+            ? null
+            : { mark: s.mark, not_assessed: s.not_assessed, comment: s.comment },
         needsReason: s.needs_reason,
       },
     ]),
@@ -44,10 +49,12 @@ function savedRows(students: MarkSheetStudent[]): Record<string, SavedRow<MarkVa
 
 const asEntry = (values: MarkValues | null): Entry => ({
   mark: values?.mark == null ? '' : String(values.mark),
+  notAssessed: values?.not_assessed ?? false,
   comment: values?.comment ?? '',
 })
 
-const markOf = (entry: Entry) => (entry.mark.trim() === '' ? null : Number(entry.mark.trim()))
+const markOf = (entry: Entry) =>
+  entry.notAssessed || entry.mark.trim() === '' ? null : Number(entry.mark.trim())
 
 export function MarkSheetForm({ sheet, onSaved }: MarkSheetFormProps) {
   const { t } = useI18n()
@@ -63,14 +70,18 @@ export function MarkSheetForm({ sheet, onSaved }: MarkSheetFormProps) {
 
   const max = sheet.exam_period.max_mark
   const editable = sheet.students.filter((s) => s.editable)
-  const problems = Object.fromEntries(sheet.students.map((s) => [s.id, markProblem(entries[s.id].mark, max, t)]))
+  const problems = Object.fromEntries(
+    sheet.students.map((s) => [s.id, entries[s.id].notAssessed ? null : markProblem(entries[s.id].mark, max, t)]),
+  )
   const hasProblems = editable.some((s) => problems[s.id])
-  const marked = sheet.students.filter((s) => entries[s.id].mark.trim() !== '').length
+  const marked = sheet.students.filter((s) => entries[s.id].notAssessed || entries[s.id].mark.trim() !== '').length
 
   const changed = (id: string) => {
     const saved = corrections.saved[id].values
     return (
-      markOf(entries[id]) !== (saved?.mark ?? null) || (entries[id].comment.trim() || null) !== (saved?.comment ?? null)
+      markOf(entries[id]) !== (saved?.mark ?? null) ||
+      entries[id].notAssessed !== (saved?.not_assessed ?? false) ||
+      (entries[id].comment.trim() || null) !== (saved?.comment ?? null)
     )
   }
   // Locked students are left out, and so are rows the user did not change:
@@ -81,7 +92,11 @@ export function MarkSheetForm({ sheet, onSaved }: MarkSheetFormProps) {
 
   const describe: Describe<MarkValues> = (values) => {
     if (!values) return t('corrections.value.none')
-    const mark = values.mark === null ? t('corrections.value.noMark') : String(values.mark)
+    const mark = values.not_assessed
+      ? t('report.notAssessed')
+      : values.mark === null
+        ? t('corrections.value.noMark')
+        : String(values.mark)
     return values.comment ? t('corrections.value.withNote', { value: mark, note: values.comment }) : mark
   }
 
@@ -112,6 +127,7 @@ export function MarkSheetForm({ sheet, onSaved }: MarkSheetFormProps) {
         records: toSend.map((s) => ({
           student_id: s.id,
           mark: markOf(entries[s.id]),
+          not_assessed: entries[s.id].notAssessed,
           comment: entries[s.id].comment.trim() || null,
           version: corrections.saved[s.id].version,
         })),
@@ -198,10 +214,22 @@ export function MarkSheetForm({ sheet, onSaved }: MarkSheetFormProps) {
                         aria-invalid={error ? true : undefined}
                         aria-describedby={error ? errorId : undefined}
                         value={entry.mark}
-                        disabled={!student.editable}
+                        disabled={!student.editable || entry.notAssessed}
                         onChange={(e) => update(student.id, { mark: e.target.value })}
                         className="w-24 rounded-md border border-slate-300 px-2 py-1 focus:border-teal-600 focus:outline-none disabled:bg-slate-50 aria-invalid:border-red-600"
                       />
+                      <label className="mt-1 flex items-center gap-1.5 text-xs text-slate-700">
+                        <input
+                          type="checkbox"
+                          aria-label={t('marks.notAssessedAria', { name: student.name })}
+                          checked={entry.notAssessed}
+                          disabled={!student.editable}
+                          // Ticking clears the mark: a student is either marked or not assessed.
+                          onChange={(e) => update(student.id, { notAssessed: e.target.checked, mark: '' })}
+                          className="h-3.5 w-3.5 rounded border-slate-300 text-teal-700 focus:ring-teal-600"
+                        />
+                        {t('marks.notAssessed')}
+                      </label>
                       {error && (
                         <p id={errorId} className="mt-1 text-xs text-red-700">
                           {error}

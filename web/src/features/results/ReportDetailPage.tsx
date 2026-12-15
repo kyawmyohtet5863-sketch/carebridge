@@ -123,7 +123,9 @@ function ReportView({ report, reload }: { report: ReportDetail; reload: () => Pr
                   {row.subject.name}
                 </th>
                 <td className="px-4 py-2 text-slate-800">
-                  {row.mark === null ? (
+                  {row.not_assessed ? (
+                    <span className="text-slate-600 italic">{t('report.notAssessed')}</span>
+                  ) : row.mark === null ? (
                     <span className="text-amber-800">{t('review.notEntered')}</span>
                   ) : (
                     `${row.mark} / ${row.max_mark}`

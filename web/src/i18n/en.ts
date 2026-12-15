@@ -136,6 +136,7 @@ export const en = {
   'report.caption': 'Marks and teacher comments',
   'report.subject': 'Subject',
   'report.mark': 'Mark',
+  'report.notAssessed': 'Not assessed',
   'report.teacherComment': "Teacher's comment",
   'report.attendance': 'Attendance ({range})',
   'report.generalComment': 'General comment',

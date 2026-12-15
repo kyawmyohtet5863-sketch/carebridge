@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\Capability;
 use App\Enums\UserRole;
+use App\Exceptions\CodedValidationException;
 use App\Exceptions\RecordChangedException;
 use App\Models\AssessmentResult;
 use App\Models\ExamPeriod;
@@ -24,7 +25,8 @@ use Illuminate\Validation\ValidationException;
  * - Administrators with `assessments.edit` for the section (a Main Admin: any).
  * - Teachers only for a section and subject they have an active assignment for.
  * - The exam period must belong to the section's academic year.
- * - Marks are between 0 and the exam period's maximum.
+ * - Marks are between 0 and the exam period's maximum. A student may instead
+ *   be recorded as not assessed (no mark): zero is a score, not missing data.
  * - Once a student's report is submitted or published, their marks and
  *   comments for that exam period are locked.
  * - Saves are checked against the version each row was loaded with, and
@@ -117,7 +119,7 @@ class ResultsService
     /**
      * One student's mark and subject comment, as compared and versioned.
      *
-     * @return array{mark: float|null, comment: string|null}|null
+     * @return array{mark: float|null, not_assessed: bool, comment: string|null}|null
      */
     public function values(?AssessmentResult $result, ?ReportComment $comment): ?array
     {
@@ -125,7 +127,11 @@ class ResultsService
             return null;
         }
 
-        return ['mark' => $result ? (float) $result->mark : null, 'comment' => $comment?->body];
+        return [
+            'mark' => $result?->markValue(),
+            'not_assessed' => (bool) $result?->not_assessed,
+            'comment' => $comment?->body,
+        ];
     }
 
     public function version(?AssessmentResult $result, ?ReportComment $comment): ?string
@@ -142,18 +148,29 @@ class ResultsService
 
     /**
      * Save marks and subject comments for many students at once. Either every
-     * entry is saved or none is. A null mark or empty comment removes it.
+     * entry is saved or none is. A null mark or empty comment removes it;
+     * `not_assessed` records the student as not assessed (and needs a null mark).
      *
      * Each entry carries the `version` it was loaded with (null for a student
      * with nothing saved). If anyone saved in between, nothing is saved and
      * the changed students are returned for review (409).
      *
-     * @param  list<array{student_id: string, mark: float|int|string|null, comment?: string|null, version: string|null}>  $entries
+     * @param  list<array{student_id: string, mark: float|int|string|null, not_assessed?: bool, comment?: string|null, version: string|null}>  $entries
      */
     public function saveMany(User $user, Section $section, Subject $subject, ExamPeriod $period, array $entries, ?string $reason = null): void
     {
         $enrolled = $this->students($section)->keyBy('public_id');
         $max = (float) $period->max_mark;
+
+        $notAssessedWithMark = [];
+        foreach ($entries as $index => $entry) {
+            if (($entry['not_assessed'] ?? false) && $entry['mark'] !== null) {
+                $notAssessedWithMark["records.{$index}.mark"] = ['not_assessed_with_mark', 'A student who was not assessed cannot also have a mark.'];
+            }
+        }
+        if ($notAssessedWithMark) {
+            throw CodedValidationException::withCodes($notAssessedWithMark);
+        }
 
         $errors = [];
         foreach ($entries as $index => $entry) {
@@ -217,11 +234,12 @@ class ResultsService
 
                     $new = [
                         'mark' => $entry['mark'] === null ? null : (float) $entry['mark'],
+                        'not_assessed' => (bool) ($entry['not_assessed'] ?? false),
                         'comment' => array_key_exists('comment', $entry)
                             ? (trim((string) $entry['comment']) ?: null)
                             : $comment?->body,
                     ];
-                    if ($new === ['mark' => null, 'comment' => null]) {
+                    if ($new === ['mark' => null, 'not_assessed' => false, 'comment' => null]) {
                         $new = null;
                     }
                     if ($old !== $new) {
@@ -239,7 +257,7 @@ class ResultsService
                 foreach ($planned as [$entry, $student, $result, $old, $new]) {
                     $report = $reports->get($student->id) ?? $this->createReport($student, $section, $period);
 
-                    $this->saveMark($user, $student, $subject, $period, $result, $entry['mark']);
+                    $this->saveMark($user, $student, $subject, $period, $result, $new['mark'] ?? null, $new['not_assessed'] ?? false);
                     if (array_key_exists('comment', $entry)) {
                         $this->saveComment($user, $report, $subject->id, $entry['comment']);
                     }
@@ -313,9 +331,9 @@ class ResultsService
         return $report;
     }
 
-    private function saveMark(User $user, Student $student, Subject $subject, ExamPeriod $period, ?AssessmentResult $result, mixed $mark): void
+    private function saveMark(User $user, Student $student, Subject $subject, ExamPeriod $period, ?AssessmentResult $result, ?float $mark, bool $notAssessed): void
     {
-        if ($mark === null) {
+        if ($mark === null && ! $notAssessed) {
             if ($result) {
                 $result->delete();
                 $this->audit->deleted('assessment_result', $result);
@@ -326,6 +344,7 @@ class ResultsService
 
         if ($result) {
             $result->mark = $mark;
+            $result->not_assessed = $notAssessed;
             if ($result->isDirty()) {
                 $result->entered_by = $user->id;
                 $result->save();
@@ -340,6 +359,7 @@ class ResultsService
             'exam_period_id' => $period->id,
             'subject_id' => $subject->id,
             'mark' => $mark,
+            'not_assessed' => $notAssessed,
             'max_mark' => $period->max_mark,
             'entered_by' => $user->id,
         ]);

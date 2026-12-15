@@ -102,6 +102,11 @@ class ParentPortalController extends Controller
             'data' => [
                 'id' => $monthly->public_id,
                 ...$publication->snapshot,
+                // Snapshots published before "not assessed" existed lack the flag.
+                'subjects' => array_map(
+                    fn (array $row) => ['not_assessed' => false, ...$row],
+                    $publication->snapshot['subjects'] ?? [],
+                ),
                 // Earlier versions exist when a report was corrected and published again.
                 'revisions' => $monthly->publications()->orderByDesc('revision')->get()
                     ->map(fn (ReportPublication $p) => [
