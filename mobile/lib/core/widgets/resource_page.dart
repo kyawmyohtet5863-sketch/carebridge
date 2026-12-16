@@ -12,6 +12,7 @@ class ResourcePage<T> extends StatefulWidget {
     required this.path,
     required this.parse,
     required this.children,
+    this.header,
     this.notFound,
     this.onSignOut,
     super.key,
@@ -29,6 +30,10 @@ class ResourcePage<T> extends StatefulWidget {
     Future<void> Function() reload,
   )
   children;
+
+  /// What stays on the screen above the page while it loads, such as the
+  /// choice of a month. The data is null until there is an answer.
+  final Widget Function(BuildContext context, T? data)? header;
 
   /// What to say instead of "Not found".
   final String? notFound;
@@ -95,6 +100,10 @@ class _ResourcePageState<T> extends State<ResourcePage<T>> {
     return _load();
   }
 
+  Widget _waiting(String? message) => message == null
+      ? const LoadingMessage()
+      : RetryMessage(message: message, onRetry: _retry);
+
   @override
   Widget build(BuildContext context) {
     final data = _data;
@@ -104,12 +113,24 @@ class _ResourcePageState<T> extends State<ResourcePage<T>> {
       final failure => context.i18n.error(failure),
     };
 
+    final header = widget.header?.call(context, data);
+
     return PageFrame(
       onSignOut: widget.onSignOut,
-      child: data == null
-          ? message == null
-                ? const LoadingMessage()
-                : RetryMessage(message: message, onRetry: _retry)
+      child: data == null && header == null
+          ? _waiting(message)
+          : data == null
+          ? SingleChildScrollView(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  header!,
+                  const SizedBox(height: 24),
+                  _waiting(message),
+                ],
+              ),
+            )
           : RefreshIndicator(
               onRefresh: _load,
               // Not a ListView: that forgets what is off the screen, such as a
@@ -121,6 +142,7 @@ class _ResourcePageState<T> extends State<ResourcePage<T>> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    ?header,
                     if (message != null) ...[
                       // What was loaded before stays; it may be a little old.
                       MessageBox(message, tone: MessageTone.error),

@@ -5,6 +5,7 @@ import '../../app/theme.dart';
 import '../../core/widgets/message_box.dart';
 import '../../core/widgets/panel.dart';
 import '../../core/widgets/resource_page.dart';
+import '../attendance/attendance_counts.dart';
 import 'receipt_panel.dart';
 import 'report.dart';
 
@@ -244,17 +245,9 @@ class _Attendance extends StatelessWidget {
 
   final PublishedReport report;
 
-  static const _labels = {
-    'present': 'attendance.status.present',
-    'absent': 'attendance.status.absent',
-    'late': 'attendance.status.late',
-    'leave': 'attendance.status.leave',
-  };
-
   @override
   Widget build(BuildContext context) {
     final i18n = context.i18n;
-    final text = Theme.of(context).textTheme;
     final ExamPeriod(:startsOn, :endsOn) = report.period;
     return Panel(
       children: [
@@ -264,22 +257,7 @@ class _Attendance extends StatelessWidget {
           }),
         ),
         const SizedBox(height: 12),
-        Wrap(
-          spacing: 24,
-          runSpacing: 8,
-          children: [
-            for (final MapEntry(:key, :value) in report.attendance.entries)
-              MergeSemantics(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(i18n.t(_labels[key]!), style: text.bodySmall),
-                    Text('$value', style: text.titleMedium),
-                  ],
-                ),
-              ),
-          ],
-        ),
+        AttendanceCounts(report.attendance),
       ],
     );
   }
