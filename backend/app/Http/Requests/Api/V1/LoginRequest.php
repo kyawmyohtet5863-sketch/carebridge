@@ -21,6 +21,8 @@ class LoginRequest extends FormRequest
             'password' => ['required', 'string', 'max:255'],
             // Shown in the account's list of signed-in devices, e.g. "Chrome, Android".
             'device_name' => ['sometimes', 'string', 'max:100'],
+            // "Keep me signed in", for the person's own device (config/sign_in.php).
+            'remember' => ['sometimes', 'boolean'],
         ];
     }
 }

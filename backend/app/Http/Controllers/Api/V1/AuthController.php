@@ -9,17 +9,22 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\LoginRequest;
 use App\Http\Resources\UserResource;
 use App\Models\User;
+use App\Services\SignInLimit;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
+use Laravel\Sanctum\PersonalAccessToken;
 
 class AuthController extends Controller
 {
+    public function __construct(private readonly SignInLimit $limit) {}
+
     /**
      * POST /api/v1/auth/login
-     * Exchange email and password for a Sanctum bearer token.
+     * Exchange email and password for a Sanctum bearer token. `remember` is
+     * for the person's own device; without it the sign-in ends sooner.
      */
     public function login(LoginRequest $request): JsonResponse
     {
@@ -33,13 +38,16 @@ class AuthController extends Controller
             ]);
         }
 
-        $token = $user->createToken($request->input('device_name', 'web'))->plainTextToken;
+        $this->limit->forgetEnded($user);
+        $token = $user->createToken($request->input('device_name', 'web'));
+        $token->accessToken->forceFill(['remembered' => $request->boolean('remember')])->save();
 
         return response()->json([
             'data' => [
-                'token' => $token,
+                'token' => $token->plainTextToken,
                 'user' => new UserResource($user),
             ],
+            'session' => $this->session($token->accessToken),
         ]);
     }
 
@@ -59,7 +67,20 @@ class AuthController extends Controller
      */
     public function me(Request $request): UserResource
     {
-        return new UserResource($request->user());
+        return (new UserResource($request->user()))
+            ->additional(['session' => $this->session($request->user()->currentAccessToken())]);
+    }
+
+    /**
+     * Only a bearer token has a time limit; Sanctum::actingAs in tests gives none.
+     *
+     * @return array{idle_minutes: int}|null
+     */
+    private function session(mixed $token): ?array
+    {
+        return $token instanceof PersonalAccessToken
+            ? ['idle_minutes' => $this->limit->idleMinutes($token)]
+            : null;
     }
 
     /**

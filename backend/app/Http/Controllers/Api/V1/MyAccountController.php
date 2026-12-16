@@ -6,6 +6,7 @@ use App\Exceptions\CodedValidationException;
 use App\Http\Controllers\Controller;
 use App\Services\AccountService;
 use App\Services\AuditLogger;
+use App\Services\SignInLimit;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -25,6 +26,7 @@ class MyAccountController extends Controller
     public function __construct(
         private readonly AccountService $accounts,
         private readonly AuditLogger $audit,
+        private readonly SignInLimit $limit,
     ) {}
 
     /**
@@ -63,6 +65,7 @@ class MyAccountController extends Controller
     {
         $current = $request->user()->currentAccessToken()->getKey();
         $sessions = $request->user()->tokens()->get()
+            ->reject(fn (PersonalAccessToken $token) => $this->limit->ended($token))
             ->map(fn (PersonalAccessToken $token) => [
                 'id' => $token->id,
                 'device' => $token->name,
