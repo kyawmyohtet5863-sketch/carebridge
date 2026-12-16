@@ -8,6 +8,7 @@ import { MONTHS } from './myanmarMonths'
  * the app. Like the rest of the Myanmar text, a draft until a Myanmar speaker
  * has reviewed it.
  */
+
 /** Only for a month on its own, such as under a chart: in a sentence "ဒီ" also reads as "this". */
 const SHORT_MONTHS = ['ဇန်', 'ဖေ', 'မတ်', 'ဧ', 'မေ', 'ဇွန်', 'ဇူ', 'ဩ', 'စက်', 'အောက်', 'နို', 'ဒီ']
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
