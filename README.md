@@ -83,7 +83,7 @@ The repository structure and documentation are initialized first. Application fr
 2. Start PostgreSQL with `docker compose up -d database` (and the PDF service for report exports with `docker compose up -d pdf`).
 3. Follow [backend/README.md](backend/README.md) to initialize Laravel.
 4. Follow [web/README.md](web/README.md) to initialize React and TypeScript.
-5. Follow [mobile/README.md](mobile/README.md) to initialize Flutter.
+5. Follow [mobile/README.md](mobile/README.md) to run the mobile app.
 6. Develop new work from `develop` using `feature/<issue>-<short-name>` branches.
 
 ## Initial delivery order

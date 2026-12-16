@@ -7,7 +7,7 @@ import type { MessageKey } from './en'
  * the app. Like the rest of the Myanmar text, a draft until a Myanmar speaker
  * has reviewed it.
  */
-const MONTHS = [
+export const MONTHS = [
   'ဇန်နဝါရီ',
   'ဖေဖော်ဝါရီ',
   'မတ်',
