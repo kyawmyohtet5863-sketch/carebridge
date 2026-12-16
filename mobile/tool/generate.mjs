@@ -27,7 +27,7 @@ const mobile = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const repo = resolve(mobile, '..')
 const { en: webEn } = await import('../../web/src/i18n/en.ts')
 const { my: webMy } = await import('../../web/src/i18n/my.ts')
-const { MONTHS } = await import('../../web/src/i18n/myanmarDates.ts')
+const { MONTHS } = await import('../../web/src/i18n/myanmarMonths.ts')
 const tokens = JSON.parse(readFileSync(join(repo, 'design/tokens.json'), 'utf8'))
 const { $description: _, ...own } = JSON.parse(readFileSync(join(mobile, 'i18n/mobile.json'), 'utf8'))
 

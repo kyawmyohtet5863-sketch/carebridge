@@ -1,5 +1,6 @@
 import { translate } from './I18nContext'
 import type { MessageKey } from './en'
+import { MONTHS } from './myanmarMonths'
 
 /**
  * Dates in Burmese, written here because most browsers bring no Burmese date
@@ -7,20 +8,6 @@ import type { MessageKey } from './en'
  * the app. Like the rest of the Myanmar text, a draft until a Myanmar speaker
  * has reviewed it.
  */
-export const MONTHS = [
-  'ဇန်နဝါရီ',
-  'ဖေဖော်ဝါရီ',
-  'မတ်',
-  'ဧပြီ',
-  'မေ',
-  'ဇွန်',
-  'ဇူလိုင်',
-  'ဩဂုတ်',
-  'စက်တင်ဘာ',
-  'အောက်တိုဘာ',
-  'နိုဝင်ဘာ',
-  'ဒီဇင်ဘာ',
-]
 /** Only for a month on its own, such as under a chart: in a sentence "ဒီ" also reads as "this". */
 const SHORT_MONTHS = ['ဇန်', 'ဖေ', 'မတ်', 'ဧ', 'မေ', 'ဇွန်', 'ဇူ', 'ဩ', 'စက်', 'အောက်', 'နို', 'ဒီ']
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
