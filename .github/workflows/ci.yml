@@ -49,21 +49,6 @@ jobs:
       fail-fast: false
       matrix:
         database: [sqlite, pgsql]
-    services:
-      # Same version as docker-compose.yml. Used by the pgsql run only.
-      postgres:
-        image: postgres:17-alpine
-        env:
-          POSTGRES_DB: carebridge_test
-          POSTGRES_USER: carebridge
-          POSTGRES_PASSWORD: ci-only-password
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U carebridge -d carebridge_test"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
     defaults:
       run:
         working-directory: backend
@@ -76,6 +61,23 @@ jobs:
           php-version: '8.4'
           extensions: intl, pdo_pgsql, pdo_sqlite
           coverage: none
+      # Same version as docker-compose.yml, from PostgreSQL's own package site.
+      # Not a service container: those need Docker Hub, which can refuse GitHub.
+      - name: Start PostgreSQL 17
+        if: matrix.database == 'pgsql'
+        working-directory: .
+        run: |
+          sudo systemctl stop postgresql || true
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-common
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y -qq postgresql-17
+          sudo pg_dropcluster --stop 17 main || true
+          sudo pg_createcluster 17 ci --port 5432 --start -- --encoding=UTF8 --locale=C.UTF-8
+          sudo -u postgres psql -v ON_ERROR_STOP=1 -p 5432 \
+            -c "CREATE ROLE carebridge LOGIN PASSWORD 'ci-only-password'" \
+            -c "CREATE DATABASE carebridge_test OWNER carebridge"
+          psql "postgresql://carebridge:ci-only-password@127.0.0.1:5432/carebridge_test" -c "SELECT version()"
       - name: Install dependencies
         run: composer install --no-interaction --no-progress --prefer-dist
       - name: Prepare environment
