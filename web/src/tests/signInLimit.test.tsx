@@ -37,6 +37,8 @@ describe('the sign-in time limit', () => {
     })
     renderAt('/parent')
     expect(await screen.findByRole('heading', { name: 'My children' })).toBeInTheDocument()
+    // Counting has started; moving the clock before that would not count as time without use.
+    await waitFor(() => expect(localStorage.getItem('carebridge.lastActive')).toBe(String(clock)))
     const calls = (path: string) => fetchMock.mock.calls.filter(([url]) => url.endsWith(path)).length
     return { calls }
   }
