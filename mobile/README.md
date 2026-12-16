@@ -2,7 +2,7 @@
 
 The Flutter app for parents and guardians, on Android and iPhone. It uses the same API as the web app, and the API decides what each account may see. Teachers and the school office use the website.
 
-**Built so far:** signing in, choosing your own password, signing out, English and Burmese, and My children. Reports, attendance, the timetable, the portfolio, goals and requests are still on the website only, and the app says so.
+**Built so far:** signing in, choosing your own password, signing out, English and Burmese, My children, and published reports with their corrections and "I have received this report". Attendance, the timetable, the portfolio, goals, requests, the marks chart and report PDFs are still on the website only, and the app says so.
 
 ## Run it
 
@@ -51,6 +51,9 @@ lib/generated/  texts and colours (tool/generate.mjs)
 - The sign-in token is kept only in Android Keystore or iOS Keychain storage, and not in backups. Signing out removes it at once, also without a connection.
 - "Keep me signed in" is ticked at first, because a phone usually has one owner. The server sets the time limits (`config/sign_in.php` in the backend).
 - Without a connection the sign-in is kept, and the page offers to try again.
+- A page that shows something from the API uses `ResourcePage` (loading, trying again, pulling down to refresh). It clears what it shows when the API says the person may no longer see it.
+- Signing out, or a sign-in that ended, also closes every open page.
+- A report shows the published version, never live marks. Days are written as on the phone's clock; the website uses the school's time zone.
 
 ## Before the app goes to families
 

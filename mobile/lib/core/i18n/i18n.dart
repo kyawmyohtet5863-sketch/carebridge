@@ -43,6 +43,21 @@ class I18n {
     return locale == AppLocale.my ? '$name $day' : '$day $name';
   }
 
+  /// "17 December 2026" from "2026-12-17", or from a moment such as
+  /// "2026-12-17T02:30:00+00:00": the day it was where the phone is.
+  String date(String iso) {
+    final day = iso.length == 10
+        ? iso
+        : DateTime.parse(iso).toLocal().toIso8601String().substring(0, 10);
+    final year = day.substring(0, 4);
+    return locale == AppLocale.my
+        ? '$year ${dayAndMonth(day)}'
+        : '${dayAndMonth(day)} $year';
+  }
+
+  String dateRange(String from, String to) =>
+      t('common.dateRange', {'from': date(from), 'to': date(to)});
+
   /// The server's message in English; in Burmese, the text for its stable
   /// code, as the web app does.
   String error(Object error) => switch (error) {

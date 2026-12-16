@@ -89,6 +89,14 @@ ThemeData carebridgeTheme(Brightness brightness, AppLocale locale) {
         shape: rounded,
       ),
     ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size(48, 48),
+        textStyle: button,
+        shape: rounded,
+        side: BorderSide(color: c('neutral-300')),
+      ),
+    ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
         minimumSize: const Size(48, 48),
