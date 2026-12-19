@@ -38,7 +38,7 @@ php artisan carebridge:first-main-admin   # asks for the name and email, shows a
 
 They choose their own password at the first sign-in, then set the time zone and add a second Main Admin in the app. The command refuses once the school has a Main Admin.
 
-On the real server, also set `APP_DEBUG=false` (error answers then show no code or settings), `LOG_LEVEL=warning`, `CORS_ALLOWED_ORIGINS` to the website's own address, and serve everything over https only. Run `composer audit` before each update.
+On the real server, also set `APP_DEBUG=false` (error answers then show no code or settings), `LOG_LEVEL=warning`, `CORS_ALLOWED_ORIGINS` to the website's own address, and serve everything over https only. Run `composer audit` before each update. Set up the nightly backup from [Backup and restore](../docs/BACKUP_AND_RESTORE.md) before the first real data goes in.
 
 ### Security on every answer
 
