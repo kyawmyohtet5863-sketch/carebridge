@@ -2,4 +2,5 @@
 *.ttf binary
 *.woff2 binary
 *.png binary
+*.webp binary
 *.pdf binary

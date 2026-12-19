@@ -29,7 +29,7 @@ Flutter Mobile ─┘                         │
 
 The Laravel API is the only application layer allowed to access PostgreSQL. Web and mobile clients must not connect directly to the database. Authentication, validation, authorization, report publishing, and other business rules belong in Laravel.
 
-See [Architecture](docs/ARCHITECTURE.md), [Database Design](docs/DATABASE.md), and [API Conventions](docs/API_CONVENTIONS.md).
+See [Architecture](docs/ARCHITECTURE.md), [Database Design](docs/DATABASE.md), and [API Conventions](docs/API_CONVENTIONS.md). For the people who use CareBridge, there is a [user guide with pictures](docs/guide/README.md).
 
 ## Repository layout
 
