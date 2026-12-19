@@ -4,6 +4,7 @@ import 'package:carebridge/app/config.dart';
 import 'package:carebridge/core/api/api_client.dart';
 import 'package:carebridge/core/auth/session.dart';
 import 'package:carebridge/core/i18n/i18n.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -26,6 +27,11 @@ void main() {
 
     test('is this computer while developing', () {
       expect(apiUrl(chosen: '', release: false), 'http://10.0.2.2:8000/api/v1');
+      // The iPhone simulator reaches this computer at its own address.
+      expect(
+        apiUrl(chosen: '', release: false, platform: TargetPlatform.iOS),
+        'http://127.0.0.1:8000/api/v1',
+      );
     });
   });
 

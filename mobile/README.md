@@ -20,14 +20,33 @@ The emulator reaches the API on your computer at `http://10.0.2.2:8000/api/v1`. 
 flutter run --dart-define=API_URL=http://10.0.2.2:8001/api/v1
 ```
 
+## On an iPhone
+
+This needs a Mac with Xcode (and an iPhone simulator, which comes with it). Flutter cannot build for iPhone on Windows or Linux.
+
+```bash
+cd mobile
+flutter pub get
+open -a Simulator
+flutter run
+```
+
+The simulator reaches the API on the Mac at `http://127.0.0.1:8000/api/v1`. Plain http is allowed only to the Mac itself (`NSAllowsLocalNetworking` in `ios/Runner/Info.plist`); everything else must be https.
+
+On a real iPhone, open `ios/Runner.xcworkspace` in Xcode once, choose a team under *Signing & Capabilities*, and run from there or with `flutter run`. A free Apple account is enough for your own phone; TestFlight and the App Store need the school's paid Apple Developer account.
+
+CI builds the app for the simulator and starts it there on every pull request (the *iPhone* job), with the iPhone's own Keychain. It does not sign the app or test on a real phone.
+
 ## Check it
 
 ```bash
-dart format --set-exit-if-changed lib test
+dart format --set-exit-if-changed lib test integration_test
 flutter analyze
 flutter test
 node --experimental-strip-types tool/generate.mjs --check
 ```
+
+`integration_test/` runs on a phone or simulator with its own storage, for example `flutter test integration_test -d emulator-5554`. It needs no server.
 
 ## Text and colours
 
@@ -61,5 +80,6 @@ lib/generated/  texts and colours (tool/generate.mjs)
 - Sign the release with the school's own key. It uses Flutter's test key now.
 - Decide on the app's id (`com.carebridge.carebridge` now). It cannot change after the first release.
 - Replace the app icon, which is still Flutter's.
-- Build and test the iPhone version on a Mac. It has not been run yet.
+- iPhone: CI builds it and starts it on the simulator, but nobody has used it on a real iPhone yet. On a Mac, go through every page on an iPhone and an iPad (the PDF share sheet points at its button there), in both languages, with large text.
+- iPhone: the school needs its own Apple Developer account, a bundle id (`com.carebridge.carebridge` now, the same as Android), and App Store privacy answers: the app keeps the sign-in token and the chosen language on the phone, and sends nothing to anyone but the school's server.
 - Have a fluent speaker review the Burmese texts.
