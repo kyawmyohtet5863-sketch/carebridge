@@ -41,13 +41,14 @@ interface RequestOptions {
   token?: string | null
 }
 
-let unauthorizedHandler: (() => void) | null = null
+let unauthorizedHandler: ((token: string) => void) | null = null
 
 /**
  * Called whenever an authenticated request comes back 401 (token expired or revoked),
- * so the app can clear the session and send the user to the login page.
+ * so the app can clear the session and send the user to the login page. It gets the
+ * refused token: a late answer to an old one must not end a newer session.
  */
-export function setUnauthorizedHandler(handler: (() => void) | null) {
+export function setUnauthorizedHandler(handler: ((token: string) => void) | null) {
   unauthorizedHandler = handler
 }
 
@@ -97,7 +98,7 @@ interface ErrorBody {
 }
 
 function failure(response: Response, payload: ErrorBody | null, token?: string | null): ApiError {
-  if (response.status === 401 && token) unauthorizedHandler?.()
+  if (response.status === 401 && token) unauthorizedHandler?.(token)
 
   return new ApiError(
     response.status,

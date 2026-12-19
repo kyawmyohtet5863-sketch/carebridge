@@ -9,7 +9,10 @@ export interface AuthContextValue {
   token: string | null
   /** Who was last signed in on this page. Stays after their session ends, so the next person does not land on their page. */
   lastUserId: string | null
-  signIn: (email: string, password: string) => Promise<User>
+  /** The session ended without pressing Sign out: too long unused, or signed out somewhere else. */
+  sessionEnded: boolean
+  /** `remember`: the person's own device, so the sign-in lasts longer. */
+  signIn: (email: string, password: string, remember: boolean) => Promise<User>
   signOut: () => Promise<void>
   /** Show a change the server has just saved, without asking for the user again. */
   updateUser: (changes: Partial<Pick<User, 'theme' | 'must_change_password'>>) => void

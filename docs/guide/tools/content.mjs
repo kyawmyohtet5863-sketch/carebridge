@@ -20,9 +20,9 @@ export const parts = [
       {
         id: 'sign-in', title: 'Sign in',
         intro: 'The school makes your account and gives you your email and a first password. There is no “Sign up” button, because CareBridge holds information about children.',
-        steps: ['Open the CareBridge address the school gave you. Type your email.', 'Type your password.', 'Press Sign in.'],
-        note: 'Forgotten your password? Ask the school office. They can set a new one for you.',
-        pictures: [{ path: '/login', phone: true, marks: { 1: 'f:Email', 2: 'f:Password', 3: 'css:form button[type=submit]' }, to: 't:Forgotten your password' }],
+        steps: ['Open the CareBridge address the school gave you. Type your email.', 'Type your password.', 'Tick Keep me signed in only on your own phone or computer. Never tick it on a shared one.', 'Press Sign in.'],
+        note: 'Forgotten your password? Ask the school office. They can set a new one for you. CareBridge signs you out by itself after 2 hours without use, or after 30 days if you ticked Keep me signed in.',
+        pictures: [{ path: '/login', phone: true, marks: { 1: 'f:Email', 2: 'f:Password', 3: 't:Keep me signed in', 4: 'css:form button[type=submit]' }, to: 't:Forgotten your password' }],
       },
       {
         id: 'own-password', title: 'Choose your own password',

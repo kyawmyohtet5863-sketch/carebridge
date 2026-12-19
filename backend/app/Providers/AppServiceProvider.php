@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\User;
 use App\Services\SchoolClock;
+use App\Services\SignInLimit;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Sanctum\Sanctum;
@@ -26,11 +27,13 @@ class AppServiceProvider extends ServiceProvider
     {
         // A token only works while its user is active. Deactivating an account
         // also deletes its tokens (AccountService), but this check makes sure a
-        // missed token can never outlive the account.
+        // missed token can never outlive the account. A sign-in also ends by
+        // itself after a while (SignInLimit).
         Sanctum::authenticateAccessTokensUsing(
             fn ($token, bool $isValid) => $isValid
                 && $token->tokenable instanceof User
-                && $token->tokenable->is_active,
+                && $token->tokenable->is_active
+                && ! app(SignInLimit::class)->ended($token),
         );
 
         // Records addressed by UUID: anything else is a 404, never a database
