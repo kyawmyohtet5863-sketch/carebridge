@@ -258,7 +258,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('This is an earlier version'), findsOneWidget);
     // Only the current version can be confirmed.
-    await show(tester, find.textContaining('as a PDF'));
+    await show(tester, find.text('Save or share as PDF'));
     expect(find.text('I have received this report'), findsNothing);
 
     await show(tester, find.text('See the current version'));
@@ -323,7 +323,7 @@ void main() {
     tester,
   ) async {
     const i18n = I18n(AppLocale.my);
-    final text = i18n.t('mobile.pdfOnWebsite');
+    final text = i18n.t('mobile.familiesOnly');
     final at = text.indexOf('ဝ\u2060ဘ်');
     expect(at, isNonNegative);
     for (var width = 60.0; width < 600; width += 7) {

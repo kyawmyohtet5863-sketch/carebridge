@@ -163,6 +163,17 @@ class Session extends ChangeNotifier {
     }
   }
 
+  /// A file as the signed-in person, such as a report PDF.
+  Future<({Uint8List bytes, String? filename})> download(String path) async {
+    final token = _token;
+    try {
+      return await _api.download(path, token: token);
+    } on ApiException catch (error) {
+      if (error.signedOut && token == _token) await _close(SessionNotice.ended);
+      rethrow;
+    }
+  }
+
   /// Replaces the temporary password from the school.
   Future<void> choosePassword({
     required String current,

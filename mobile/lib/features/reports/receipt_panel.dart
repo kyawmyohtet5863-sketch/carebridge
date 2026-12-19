@@ -58,19 +58,11 @@ class _ReceiptPanelState extends State<ReceiptPanel> {
   Widget build(BuildContext context) {
     final i18n = context.i18n;
     final text = Theme.of(context).textTheme;
-    final more = Text(i18n.t('mobile.pdfOnWebsite'), style: text.bodySmall);
 
     if (widget.report.receivedAt case final date?) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          MessageBox(i18n.t('receipt.confirmed', {'date': i18n.date(date)})),
-          const SizedBox(height: 16),
-          more,
-        ],
-      );
+      return MessageBox(i18n.t('receipt.confirmed', {'date': i18n.date(date)}));
     }
-    if (widget.report.isEarlierVersion) return more;
+    if (widget.report.isEarlierVersion) return const SizedBox.shrink();
 
     return Panel(
       children: [
@@ -84,8 +76,6 @@ class _ReceiptPanelState extends State<ReceiptPanel> {
           onPressed: _sending ? null : _confirm,
           child: Text(i18n.t('receipt.confirm'), textAlign: TextAlign.center),
         ),
-        const SizedBox(height: 12),
-        more,
       ],
     );
   }
