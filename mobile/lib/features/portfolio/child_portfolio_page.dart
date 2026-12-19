@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/scope.dart';
 import '../../app/theme.dart';
 import '../../core/i18n/i18n.dart';
+import '../../core/widgets/mark_seen.dart';
 import '../../core/widgets/message_box.dart';
 import '../../core/widgets/note_field.dart';
 import '../../core/widgets/panel.dart';
@@ -31,7 +32,10 @@ class ChildPortfolioPage extends StatelessWidget {
         final year = data.schoolYear;
         final yearCounts = _counts(i18n, data.thisYear);
         return [
-          _MarkSeen(childId: childId, asOf: data.seenAsOf),
+          MarkSeen({
+            'topic': 'portfolio',
+            'student': childId,
+          }, asOf: data.seenAsOf),
           Semantics(
             header: true,
             child: Text(i18n.t('portfolio.title'), style: text.headlineSmall),
@@ -127,54 +131,6 @@ class _MonthCounts extends StatelessWidget {
       style: Theme.of(context).textTheme.bodySmall,
     );
   }
-}
-
-/// Tells the server the guardian has seen the list as it was at `asOf`, so
-/// "new" marks clear next time. Nothing on the screen changes; a failure
-/// only leaves the marks on.
-class _MarkSeen extends StatefulWidget {
-  const _MarkSeen({required this.childId, required this.asOf});
-
-  final String childId;
-  final String asOf;
-
-  @override
-  State<_MarkSeen> createState() => _MarkSeenState();
-}
-
-class _MarkSeenState extends State<_MarkSeen> {
-  @override
-  void initState() {
-    super.initState();
-    _send();
-  }
-
-  @override
-  void didUpdateWidget(_MarkSeen old) {
-    super.didUpdateWidget(old);
-    if (old.asOf != widget.asOf) _send();
-  }
-
-  void _send() => WidgetsBinding.instance.addPostFrameCallback((_) {
-    if (mounted) _tell();
-  });
-
-  void _tell() {
-    context.session
-        .send(
-          'POST',
-          '/seen',
-          body: {
-            'topic': 'portfolio',
-            'student': widget.childId,
-            'as_of': widget.asOf,
-          },
-        )
-        .ignore();
-  }
-
-  @override
-  Widget build(BuildContext context) => const SizedBox.shrink();
 }
 
 class _EntryCard extends StatefulWidget {

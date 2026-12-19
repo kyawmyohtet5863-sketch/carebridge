@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/scope.dart';
 import '../../core/api/api_client.dart';
+import '../../core/widgets/choice_field.dart';
 import '../../core/widgets/message_box.dart';
 import '../../core/widgets/note_field.dart';
 import '../../core/widgets/page_frame.dart';
@@ -144,7 +145,7 @@ class _EntryFormPageState extends State<EntryFormPage> {
             Text(i18n.t('portfolio.form.draftNote'), style: text.bodySmall),
           ],
           const SizedBox(height: 20),
-          _Choice(
+          ChoiceField(
             label: i18n.t('portfolio.field.kind'),
             options: kindLabels,
             value: _kind,
@@ -152,7 +153,7 @@ class _EntryFormPageState extends State<EntryFormPage> {
             onChanged: (kind) => setState(() => _kind = kind),
           ),
           const SizedBox(height: 16),
-          _Choice(
+          ChoiceField(
             label: i18n.t('portfolio.field.context'),
             options: contextLabels,
             value: _context,
@@ -176,7 +177,7 @@ class _EntryFormPageState extends State<EntryFormPage> {
               ),
             ),
           ),
-          if (error('occurred_on') case final message?) _ErrorText(message),
+          if (error('occurred_on') case final message?) ErrorLine(message),
           const SizedBox(height: 16),
           NoteField(
             label: i18n.t('portfolio.field.title'),
@@ -256,76 +257,6 @@ class _EntryFormPageState extends State<EntryFormPage> {
             child: Text(i18n.t('common.cancel')),
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// One of a few choices, such as the kind of entry.
-class _Choice extends StatelessWidget {
-  const _Choice({
-    required this.label,
-    required this.options,
-    required this.value,
-    required this.onChanged,
-    this.error,
-  });
-
-  final String label;
-
-  /// Value to text key.
-  final Map<String, String> options;
-  final String value;
-  final ValueChanged<String> onChanged;
-  final String? error;
-
-  @override
-  Widget build(BuildContext context) {
-    final i18n = context.i18n;
-    return Semantics(
-      container: true,
-      label: label,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ExcludeSemantics(
-            child: Text(label, style: Theme.of(context).textTheme.titleSmall),
-          ),
-          const SizedBox(height: 4),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final MapEntry(key: option, value: key) in options.entries)
-                ChoiceChip(
-                  label: Text(i18n.t(key)),
-                  selected: option == value,
-                  onSelected: (_) => onChanged(option),
-                ),
-            ],
-          ),
-          if (error case final message?) _ErrorText(message),
-        ],
-      ),
-    );
-  }
-}
-
-class _ErrorText extends StatelessWidget {
-  const _ErrorText(this.message);
-
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    return Padding(
-      padding: const EdgeInsets.only(top: 4),
-      child: Text(
-        message,
-        style: text.bodySmall!.copyWith(
-          color: Theme.of(context).colorScheme.error,
-        ),
       ),
     );
   }

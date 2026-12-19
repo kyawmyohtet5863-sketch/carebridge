@@ -58,7 +58,7 @@ class _ReceiptPanelState extends State<ReceiptPanel> {
   Widget build(BuildContext context) {
     final i18n = context.i18n;
     final text = Theme.of(context).textTheme;
-    final more = Text(i18n.t('mobile.reportOnWebsite'), style: text.bodySmall);
+    final more = Text(i18n.t('mobile.pdfOnWebsite'), style: text.bodySmall);
 
     if (widget.report.receivedAt case final date?) {
       return Column(

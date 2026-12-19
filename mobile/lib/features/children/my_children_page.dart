@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/scope.dart';
 import '../../core/widgets/message_box.dart';
 import '../../core/widgets/resource_page.dart';
+import '../requests/my_requests_page.dart';
 import 'child.dart';
 import 'child_card.dart';
 
@@ -53,7 +54,25 @@ class MyChildrenPage extends StatelessWidget {
               ),
               const SizedBox(height: 16),
             ],
-            Text(i18n.t('mobile.moreOnWebsite'), style: text.bodySmall),
+            OutlinedButton.icon(
+              onPressed: () async {
+                await Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => MyRequestsPage(
+                      children: [
+                        for (final child in children)
+                          // A request is about a child still at the school.
+                          if (child.isActive) (id: child.id, name: child.name),
+                      ],
+                    ),
+                  ),
+                );
+                // Answers read there are no longer new here.
+                await reload();
+              },
+              icon: const Icon(Icons.forum_outlined),
+              label: Text(i18n.t('myRequests.title')),
+            ),
           ],
         ];
       },
