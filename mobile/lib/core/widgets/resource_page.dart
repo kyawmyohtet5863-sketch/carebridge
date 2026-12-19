@@ -13,6 +13,7 @@ class ResourcePage<T> extends StatefulWidget {
     required this.parse,
     required this.children,
     this.header,
+    this.wholeAnswer = false,
     this.notFound,
     this.onSignOut,
     super.key,
@@ -20,8 +21,12 @@ class ResourcePage<T> extends StatefulWidget {
 
   final String path;
 
-  /// Reads the `data` of the answer.
+  /// Reads the `data` of the answer, or all of it with [wholeAnswer].
   final T Function(Object? data) parse;
+
+  /// Give [parse] the whole answer, for what comes beside `data`, such as
+  /// the page numbers of a long list.
+  final bool wholeAnswer;
 
   /// The page itself. `reload` asks the API again, without a loading screen.
   final List<Widget> Function(
@@ -78,7 +83,9 @@ class _ResourcePageState<T> extends State<ResourcePage<T>> {
     try {
       final response = await context.session.send('GET', widget.path);
       if (!mounted || asked != _asked) return;
-      final data = widget.parse(response['data']);
+      final data = widget.parse(
+        widget.wholeAnswer ? response : response['data'],
+      );
       setState(() {
         _data = data;
         _failure = null;

@@ -6,6 +6,7 @@ import '../../core/widgets/message_box.dart';
 import '../../core/widgets/panel.dart';
 import '../../core/widgets/resource_page.dart';
 import '../children/child.dart';
+import '../requests/new_request_page.dart';
 import 'attendance.dart';
 import 'attendance_counts.dart';
 
@@ -46,7 +47,6 @@ class _ChildAttendancePageState extends State<ChildAttendancePage> {
         );
       },
       children: (context, data, reload) {
-        final text = Theme.of(context).textTheme;
         return [
           Panel(children: [AttendanceCounts(data.totals)]),
           for (final closure in data.closures) ...[
@@ -74,7 +74,17 @@ class _ChildAttendancePageState extends State<ChildAttendancePage> {
               ],
             ),
           const SizedBox(height: 16),
-          Text(i18n.t('mobile.attendanceOnWebsite'), style: text.bodySmall),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: OutlinedButton(
+              onPressed: () => askSchool(
+                context,
+                child: (id: widget.child.id, name: widget.child.name),
+                topic: 'attendance',
+              ),
+              child: Text(i18n.t('childAttendance.reportError')),
+            ),
+          ),
         ];
       },
     );

@@ -6,6 +6,7 @@ import '../../core/widgets/message_box.dart';
 import '../../core/widgets/panel.dart';
 import '../../core/widgets/resource_page.dart';
 import '../attendance/attendance_counts.dart';
+import '../requests/new_request_page.dart';
 import 'receipt_panel.dart';
 import 'report.dart';
 
@@ -93,6 +94,19 @@ class _PublishedReportPageState extends State<PublishedReportPage> {
             report: report,
             path: path,
             reload: reload,
+          ),
+          const SizedBox(height: 8),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: OutlinedButton(
+              onPressed: () => askSchool(
+                context,
+                child: (id: widget.childId, name: report.childName),
+                topic: 'report',
+                about: report.period.name,
+              ),
+              child: Text(i18n.t('report.ask')),
+            ),
           ),
         ];
       },
