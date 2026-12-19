@@ -138,6 +138,20 @@ Colours, fonts, type sizes, spacing and radius come from [design/tokens.json](..
 
 The Main Admin opens "Set a new password" from a teacher's or guardian's row, or a Sub-admin's page, and writes how they checked who is asking. The temporary password is shown once, in that panel only. Someone signed in with one, or with the first password an administrator typed for a new account (`must_change_password`), sees `ChooseOwnPassword` in place of every page, from `RequireAuth`, until they have chosen their own.
 
+## Before going live
+
+`npm run build` puts a Content-Security-Policy in `index.html` (`vite.config.ts`): only the app's own scripts and the theme script above run, and the page talks only to itself and `VITE_API_URL`. Build with the real https address of the API. A `<meta>` tag cannot forbid framing, so the web server must also send these headers with every file:
+
+```
+Content-Security-Policy: frame-ancestors 'none'
+X-Frame-Options: DENY
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+```
+
+The sign-in token is kept in `localStorage` (`tokenStorage.ts`), so no script from another site may ever be added to the page.
+
 ## Language (English and Myanmar)
 
 Planning report v1.1, section 7. No i18n library: `src/i18n/` holds typed message tables.

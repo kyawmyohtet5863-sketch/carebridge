@@ -67,7 +67,7 @@ lib/features/   one folder per part of the app
 lib/generated/  texts and colours (tool/generate.mjs)
 ```
 
-- The sign-in token is kept only in Android Keystore or iOS Keychain storage, and not in backups. Signing out removes it at once, also without a connection.
+- The sign-in token is kept only in Android Keystore or iOS Keychain storage, and not in backups. Signing out removes it at once, also without a connection. Report PDFs the guardian shared from the app are deleted then too.
 - "Keep me signed in" is ticked at first, because a phone usually has one owner. The server sets the time limits (`config/sign_in.php` in the backend).
 - Without a connection the sign-in is kept, and the page offers to try again.
 - A page that shows something from the API uses `ResourcePage` (loading, trying again, pulling down to refresh). It clears what it shows when the API says the person may no longer see it.

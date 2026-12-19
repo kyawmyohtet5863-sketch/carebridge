@@ -2,10 +2,10 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../app/scope.dart';
+import '../../core/storage/device_store.dart';
 import '../../core/widgets/message_box.dart';
 
 /// Hands a file to the phone: its share sheet, where the guardian can open,
@@ -24,9 +24,8 @@ Future<void> _shareWithPhone(
   String filename,
   Rect? origin,
 ) async {
-  // The app's own cache: the phone clears it, and no other app can read it
-  // until the guardian chooses one.
-  final folder = await getTemporaryDirectory();
+  // Deleted when the guardian signs out (DeviceStore.clearSharedFiles).
+  final folder = await sharedFilesFolder();
   final file = File('${folder.path}/$filename');
   await file.writeAsBytes(bytes, flush: true);
   await SharePlus.instance.share(

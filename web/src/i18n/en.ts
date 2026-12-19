@@ -130,6 +130,7 @@ export const en = {
   'validation.portfolio_policy_unchanged': 'This is already the rule.',
   'validation.portfolio_preselect_not_allowed': 'The family cannot be ticked in advance while sharing with the family is not allowed.',
   'validation.auth.failed': 'These credentials do not match our records.',
+  'validation.auth.locked': 'Too many wrong passwords for this account. Please wait 15 minutes and try again. If you forgot your password, ask the school office for a new one.',
 
   // Administration menu
   'nav.administration': 'Administration',

@@ -75,7 +75,9 @@ class BrandingTest extends TestCase
         $this->assertSame($path, '/api/v1'.$branding['logo']);
         $this->get($path)->assertOk()
             ->assertHeader('Content-Type', 'image/png')
-            ->assertHeader('X-Content-Type-Options', 'nosniff');
+            ->assertHeader('X-Content-Type-Options', 'nosniff')
+            // Public, unlike answers about people (SecurityHeaders): the same for everyone, and never changes.
+            ->assertHeader('Cache-Control', 'immutable, max-age=31536000, public');
 
         $this->assertSame(
             ['branding.draft_updated', 'branding.draft_updated', 'branding.published'],

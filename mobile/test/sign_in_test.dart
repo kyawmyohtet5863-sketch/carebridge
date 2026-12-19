@@ -98,6 +98,31 @@ void main() {
     expect(store.locale, 'my');
   });
 
+  testWidgets('too many wrong passwords say how long to wait', (tester) async {
+    const locked =
+        'Too many wrong passwords for this account. Please wait 15 minutes and try again. If you forgot your password, ask the school office for a new one.';
+    final fake = FakeApi({
+      'POST /auth/login': (_) async => json(422, {
+        'message': locked,
+        'code': 'validation_failed',
+        'errors': {
+          'email': [locked],
+        },
+        'error_codes': {
+          'email': ['auth.locked'],
+        },
+      }),
+    });
+    await openApp(tester, fake, store: MemoryStore());
+
+    await signIn(tester);
+    expect(find.textContaining('Please wait 15 minutes'), findsOneWidget);
+
+    await tester.tap(find.text('မြန်မာ'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('15 မိနစ် စောင့်ပြီး'), findsOneWidget);
+  });
+
   testWidgets('a teacher is sent to the website and signed out', (
     tester,
   ) async {
@@ -173,6 +198,8 @@ void main() {
     expect(find.widgetWithText(FilledButton, 'Sign in'), findsOneWidget);
     expect(find.text(ended), findsNothing);
     expect(store.token, isNull);
+    // Report PDFs shared from this phone are deleted too.
+    expect(store.filesCleared, 1);
   });
 
   testWidgets('a late refusal of an old sign-in does not end the new one', (

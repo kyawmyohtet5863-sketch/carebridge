@@ -134,6 +134,7 @@ export const my: Partial<Record<MessageKey, string>> = {
   'validation.portfolio_policy_unchanged': 'ဤအတိုင်း စည်းမျဉ်း ရှိပြီးသား ဖြစ်သည်။',
   'validation.portfolio_preselect_not_allowed': 'မိသားစုနှင့် မျှဝေခွင့် မပြုထားစဉ် မိသားစုကို ကြိုတင် အမှန်ခြစ်၍ မရပါ။',
   'validation.auth.failed': 'အီးမေးလ် သို့မဟုတ် စကားဝှက် မှားနေပါသည်။',
+  'validation.auth.locked': 'ဤအကောင့်အတွက် စကားဝှက် မှားသည်မှာ အကြိမ်များလွန်းနေပါသည်။ 15 မိနစ် စောင့်ပြီး ထပ်ကြိုးစားပါ။ စကားဝှက် မေ့နေပါက ကျောင်းရုံးထံ စကားဝှက်အသစ် တောင်းပါ။',
 
   // Administration menu
   'nav.administration': 'စီမံခန့်ခွဲမှု',

@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\LoginRequest;
 use App\Http\Resources\UserResource;
 use App\Models\User;
+use App\Services\PasswordGuessing;
 use App\Services\SignInLimit;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -19,7 +20,10 @@ use Laravel\Sanctum\PersonalAccessToken;
 
 class AuthController extends Controller
 {
-    public function __construct(private readonly SignInLimit $limit) {}
+    public function __construct(
+        private readonly SignInLimit $limit,
+        private readonly PasswordGuessing $guessing,
+    ) {}
 
     /**
      * POST /api/v1/auth/login
@@ -28,16 +32,27 @@ class AuthController extends Controller
      */
     public function login(LoginRequest $request): JsonResponse
     {
-        $user = User::where('email', $request->string('email'))->first();
+        $email = (string) $request->string('email');
+        $password = (string) $request->string('password');
+        $this->guessing->ensureAllowed($email, $request->ip());
+
+        $user = User::where('email', $email)->first();
 
         // One generic message for every failure, so the response does not reveal
-        // which emails have accounts.
-        if (! $user || ! $user->is_active || ! Hash::check($request->string('password'), $user->password)) {
+        // which emails have accounts. The password is hashed in every case, so
+        // the time of the answer does not reveal it either.
+        if ($user === null) {
+            Hash::make($password); // as much work as checking a password
+        }
+        $matches = $user !== null && Hash::check($password, $user->password);
+        if (! $matches || ! $user->is_active) {
+            $this->guessing->failed($email, $request->ip());
             throw CodedValidationException::withCodes([
                 'email' => ['auth.failed', 'These credentials do not match our records.'],
             ]);
         }
 
+        $this->guessing->succeeded($email, $request->ip());
         $this->limit->forgetEnded($user);
         $token = $user->createToken($request->input('device_name', 'web'));
         $token->accessToken->forceFill(['remembered' => $request->boolean('remember')])->save();
