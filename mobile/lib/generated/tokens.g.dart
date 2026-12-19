@@ -73,6 +73,14 @@ const Map<String, Color> lightColors = {
   'danger-950': Color(0xFF450A0A),
   'white': Color(0xFFFFFFFF),
   'black': Color(0xFF000000),
+  'chart-1': Color(0xFF257DE0),
+  'chart-2': Color(0xFFF47230),
+  'chart-3': Color(0xFF00B894),
+  'chart-4': Color(0xFFF2A600),
+  'chart-5': Color(0xFFEE7FAC),
+  'chart-6': Color(0xFF008A17),
+  'chart-7': Color(0xFF6A4CE2),
+  'chart-8': Color(0xFFEC4647),
 };
 
 const Map<String, Color> darkColors = {
@@ -144,6 +152,14 @@ const Map<String, Color> darkColors = {
   'danger-950': Color(0xFFFEF2F2),
   'white': Color(0xFF0F172A),
   'black': Color(0xFFFFFFFF),
+  'chart-1': Color(0xFF338CED),
+  'chart-2': Color(0xFFE76624),
+  'chart-3': Color(0xFF00A888),
+  'chart-4': Color(0xFFD28E05),
+  'chart-5': Color(0xFFE24D8B),
+  'chart-6': Color(0xFF0AAC23),
+  'chart-7': Color(0xFF9887EF),
+  'chart-8': Color(0xFFEB6263),
 };
 
 const Map<String, ({double size, double height, double heightMyanmar})> textSizes = {

@@ -26,6 +26,8 @@ Map<String, Object?> summary({
   'published_at': '2026-12-01T12:00:00+00:00',
   'received_at': receivedAt,
   'archived': archived,
+  'academic_year': '2026-2027',
+  'subjects': <Object?>[],
 };
 
 Map<String, Object?> report({

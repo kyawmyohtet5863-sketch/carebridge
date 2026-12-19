@@ -4,6 +4,7 @@
 //   node --experimental-strip-types mobile/tool/generate.mjs --check   fails if lib/generated is out of date (CI)
 //
 // - design/tokens.json: colours and text sizes.
+// - web/src/index.css: the chart line colours.
 // - web/src/i18n and mobile/i18n/mobile.json: text, only the keys the app
 //   uses, so a reviewed translation reaches both apps.
 // Needs Node 22.15 or newer, and no installed packages.
@@ -29,6 +30,14 @@ const { en: webEn } = await import('../../web/src/i18n/en.ts')
 const { my: webMy } = await import('../../web/src/i18n/my.ts')
 const { MONTHS } = await import('../../web/src/i18n/myanmarMonths.ts')
 const tokens = JSON.parse(readFileSync(join(repo, 'design/tokens.json'), 'utf8'))
+const css = readFileSync(join(repo, 'web/src/index.css'), 'utf8')
+// --chart-1 … --chart-8 in the [data-theme='light'] and [data-theme='dark'] blocks.
+const chart = (theme) => {
+  const block = css.slice(css.indexOf(`[data-theme='${theme}'] {`)).split('}')[0]
+  const found = [...block.matchAll(/--(chart-\d+):\s*(#[0-9a-fA-F]{6})/g)]
+  if (found.length !== 8) throw new Error(`Expected 8 chart colours for ${theme} in web/src/index.css`)
+  return found.map(([, name, hex]) => [name, hex])
+}
 const { $description: _, ...own } = JSON.parse(readFileSync(join(mobile, 'i18n/mobile.json'), 'utf8'))
 
 const en = { ...webEn, ...Object.fromEntries(Object.entries(own).map(([key, text]) => [key, text.en])) }
@@ -87,6 +96,7 @@ const palette = (dark) =>
       }),
     ),
     ...['white', 'black'].map((name) => `  '${name}': ${colour((dark ? tokens.dark : tokens.color)[name])},`),
+    ...chart(dark ? 'dark' : 'light').map(([name, hex]) => `  '${name}': ${colour(hex)},`),
   ].join('\n')
 const rem = (value) => (parseFloat(value) * 16).toFixed(1)
 const design = `${header}

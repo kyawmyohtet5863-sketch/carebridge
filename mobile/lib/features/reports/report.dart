@@ -40,6 +40,8 @@ class ReportSummary {
     required this.revision,
     required this.receivedAt,
     required this.archived,
+    required this.academicYear,
+    required this.subjects,
   });
 
   factory ReportSummary.fromJson(Map<String, dynamic> json) => ReportSummary(
@@ -48,6 +50,11 @@ class ReportSummary {
     revision: json['revision'] as int,
     receivedAt: json['received_at'] as String?,
     archived: json['archived'] as bool,
+    academicYear: json['academic_year'] as String,
+    subjects: [
+      for (final subject in json['subjects'] as List)
+        SubjectResult.fromJson(subject as Map<String, dynamic>),
+    ],
   );
 
   final String id;
@@ -59,6 +66,12 @@ class ReportSummary {
 
   /// From an earlier school year.
   final bool archived;
+
+  /// Such as "2026-2027".
+  final String academicYear;
+
+  /// The marks as published in the latest version, for the chart.
+  final List<SubjectResult> subjects;
 }
 
 /// GET /my/children/{id}/reports/{id}: one version, exactly as published.
@@ -143,6 +156,7 @@ class PublishedReport {
 
 class SubjectResult {
   const SubjectResult({
+    required this.code,
     required this.name,
     required this.mark,
     required this.maxMark,
@@ -152,6 +166,7 @@ class SubjectResult {
   });
 
   factory SubjectResult.fromJson(Map<String, dynamic> json) => SubjectResult(
+    code: json['code'] as String,
     name: json['name'] as String,
     mark: _number(json['mark']),
     maxMark: _number(json['max_mark']),
@@ -160,6 +175,8 @@ class SubjectResult {
     comment: json['comment'] as String?,
   );
 
+  /// The same subject in every report, also when its name changes.
+  final String code;
   final String name;
 
   /// As people write it: "72" or "72.5".
@@ -168,6 +185,13 @@ class SubjectResult {
   final bool notAssessed;
   final String? grade;
   final String? comment;
+
+  /// The part of full marks, from 0 to 1; null without a mark.
+  double? get share {
+    final mark = this.mark, max = maxMark;
+    if (mark == null || max == null || num.parse(max) == 0) return null;
+    return num.parse(mark) / num.parse(max);
+  }
 }
 
 class GradeBand {

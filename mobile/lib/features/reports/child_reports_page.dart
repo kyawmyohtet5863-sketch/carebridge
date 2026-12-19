@@ -5,6 +5,7 @@ import '../../app/theme.dart';
 import '../../core/widgets/message_box.dart';
 import '../../core/widgets/panel.dart';
 import '../../core/widgets/resource_page.dart';
+import 'marks_chart.dart';
 import 'published_report_page.dart';
 import 'report.dart';
 
@@ -50,6 +51,10 @@ class ChildReportsPage extends StatelessWidget {
               },
             ),
             const SizedBox(height: 12),
+          ],
+          if (data.reports.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            MarksByMonth(data.reports),
           ],
         ];
       },
