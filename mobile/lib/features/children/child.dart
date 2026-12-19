@@ -17,7 +17,7 @@ class Child {
     id: json['id'] as String,
     name: json['name'] as String,
     isActive: json['is_active'] as bool,
-    section: _section(json['section']),
+    section: sectionLabel(json['section']),
     publishedReports: json['published_reports_count'] as int,
     newReports: json['new_reports_count'] as int,
     goalsToAnswer: json['goals_to_answer'] as int,
@@ -28,17 +28,6 @@ class Child {
         NextStep.fromJson(step as Map<String, dynamic>),
     ],
   );
-
-  /// "Grade 7 A (2026-2027)"
-  static String? _section(Object? json) => switch (json) {
-    {
-      'name': final String name,
-      'class': {'name': final String grade},
-      'academic_year': {'name': final String year},
-    } =>
-      '$grade $name ($year)',
-    _ => null,
-  };
 
   final String id;
   final String name;
@@ -78,3 +67,14 @@ class NextStep {
   final bool responsibleIsYou;
   final String? followUpOn;
 }
+
+/// "Grade 7 A (2026-2027)"
+String? sectionLabel(Object? json) => switch (json) {
+  {
+    'name': final String name,
+    'class': {'name': final String grade},
+    'academic_year': {'name': final String year},
+  } =>
+    '$grade $name ($year)',
+  _ => null,
+};
