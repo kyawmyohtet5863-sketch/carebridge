@@ -65,7 +65,8 @@ export function SubAdminsPage() {
             {t('subAdmins.add')}
           </PrimaryButton>
         </div>
-        <div className="sm:col-span-4">
+        <div className="sm:col-span-4 space-y-3">
+          <p className="text-sm text-neutral-600">{t('common.firstPasswordHint')}</p>
           <ErrorBanner message={save.error} />
         </div>
       </form>

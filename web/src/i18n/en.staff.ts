@@ -38,6 +38,7 @@ export const enStaff = {
   'common.endsOn': 'Ends on',
   'common.endsAfter': 'Ends after (optional)',
   'common.firstPassword': 'First password',
+  'common.firstPasswordHint': 'The first password only opens the account: the person chooses their own when they first sign in.',
   'passwordReset.open': 'Set a new password',
   'passwordReset.openAria': 'Set a new password for {name}',
   'passwordReset.title': 'Set a new password for {name}',

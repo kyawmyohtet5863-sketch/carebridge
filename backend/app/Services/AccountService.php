@@ -19,16 +19,23 @@ class AccountService
     public function __construct(private readonly AuditLogger $audit) {}
 
     /**
+     * The administrator knows the first password, so the person must choose
+     * their own when they first sign in (EnsureOwnPassword).
+     *
      * @param  array{name: string, email: string, password: string}  $data
      */
     public function create(UserRole $role, array $data): User
     {
-        return User::create([
+        $user = new User([
             'name' => $data['name'],
             'email' => $data['email'],
             'password' => $data['password'],
             'role' => $role,
         ]);
+        $user->must_change_password = true;
+        $user->save();
+
+        return $user;
     }
 
     /**

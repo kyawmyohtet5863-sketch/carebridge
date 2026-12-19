@@ -91,6 +91,42 @@ class PasswordResetTest extends TestCase
         $this->login('my own password')->assertOk();
     }
 
+    #[DataProvider('newAccounts')]
+    public function test_a_new_account_chooses_its_own_password_at_the_first_sign_in(string $path, string $home): void
+    {
+        $this->actingAs($this->admin)->postJson("/api/v1{$path}", [
+            'name' => 'New Person', 'email' => 'new@example.test', 'password' => 'first-password',
+        ])->assertCreated();
+
+        $login = fn (string $password) => $this->send('', 'POST', '/auth/login', ['email' => 'new@example.test', 'password' => $password]);
+        $token = $login('first-password')->assertOk()->assertJsonPath('data.user.must_change_password', true)->json('data.token');
+        $this->send($token, 'GET', $home)->assertForbidden()->assertJsonPath('code', 'password_change_required');
+
+        $this->send($token, 'PUT', '/me/password', [
+            'current_password' => 'first-password', 'password' => 'my own password', 'password_confirmation' => 'my own password',
+        ])->assertNoContent();
+        $this->send($token, 'GET', $home)->assertOk();
+        $login('first-password')->assertUnprocessable();
+        $login('my own password')->assertOk()->assertJsonPath('data.user.must_change_password', false);
+    }
+
+    /** @return array<string, array{string, string}> */
+    public static function newAccounts(): array
+    {
+        return [
+            'teacher' => ['/teachers', '/my/today'],
+            'guardian' => ['/guardians', '/my/children'],
+            'sub-admin' => ['/sub-admins', '/overview'],
+        ];
+    }
+
+    public function test_changing_other_details_does_not_ask_for_a_new_password(): void
+    {
+        $this->parent->guardian()->create();
+        $this->actingAs($this->admin)->patchJson("/api/v1/guardians/{$this->parent->public_id}", ['name' => 'New Name'])->assertOk();
+        $this->login('password')->assertOk()->assertJsonPath('data.user.must_change_password', false);
+    }
+
     public function test_someone_with_a_temporary_password_can_sign_out(): void
     {
         $token = $this->login($this->reset($this->parent)->json('data.password'))->json('data.token');
