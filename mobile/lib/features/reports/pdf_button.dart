@@ -9,19 +9,31 @@ import '../../app/scope.dart';
 import '../../core/widgets/message_box.dart';
 
 /// Hands a file to the phone: its share sheet, where the guardian can open,
-/// save, print or send it. Tests replace it.
-typedef ShareFile = Future<void> Function(Uint8List bytes, String filename);
+/// save, print or send it. `origin` is the button on the screen, where an
+/// iPad points its share sheet (it needs one). Tests replace it.
+typedef ShareFile = Future<void> Function(
+  Uint8List bytes,
+  String filename,
+  Rect? origin,
+);
 
 ShareFile shareFile = _shareWithPhone;
 
-Future<void> _shareWithPhone(Uint8List bytes, String filename) async {
+Future<void> _shareWithPhone(
+  Uint8List bytes,
+  String filename,
+  Rect? origin,
+) async {
   // The app's own cache: the phone clears it, and no other app can read it
   // until the guardian chooses one.
   final folder = await getTemporaryDirectory();
   final file = File('${folder.path}/$filename');
   await file.writeAsBytes(bytes, flush: true);
   await SharePlus.instance.share(
-    ShareParams(files: [XFile(file.path, mimeType: 'application/pdf')]),
+    ShareParams(
+      files: [XFile(file.path, mimeType: 'application/pdf')],
+      sharePositionOrigin: origin,
+    ),
   );
 }
 
@@ -52,12 +64,20 @@ class _PdfButtonState extends State<PdfButton> {
       final file = await context.session.download(
         '${widget.path}${widget.path.contains('?') ? '&' : '?'}lang=$locale',
       );
-      await shareFile(file.bytes, _safe(file.filename));
+      await shareFile(file.bytes, _safe(file.filename), _origin());
     } on Exception catch (error) {
       if (mounted) setState(() => _failure = error);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  /// Where the button is on the screen.
+  Rect? _origin() {
+    if (!mounted) return null;
+    final box = context.findRenderObject();
+    if (box is! RenderBox || !box.hasSize) return null;
+    return box.localToGlobal(Offset.zero) & box.size;
   }
 
   /// Only a plain name ending in .pdf, never a path.

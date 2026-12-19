@@ -1,4 +1,5 @@
 import 'dart:typed_data';
+import 'dart:ui';
 
 import 'package:carebridge/features/reports/pdf_button.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -20,13 +21,13 @@ http.Response pdf({String filename = 'report-S-1-november-2026.pdf'}) =>
     );
 
 /// What was handed to the phone.
-final shared = <({Uint8List bytes, String filename})>[];
+final shared = <({Uint8List bytes, String filename, Rect? origin})>[];
 
 void main() {
   setUp(() {
     shared.clear();
-    shareFile = (bytes, filename) async =>
-        shared.add((bytes: bytes, filename: filename));
+    shareFile = (bytes, filename, origin) async =>
+        shared.add((bytes: bytes, filename: filename, origin: origin));
   });
 
   Future<void> tapPdf(WidgetTester tester, String label) async {
@@ -55,6 +56,12 @@ void main() {
     );
     expect(shared.single.bytes, pdfBytes);
     expect(shared.single.filename, 'report-S-1-november-2026.pdf');
+    // Where an iPad points its share sheet: the button, on the screen.
+    final origin = shared.single.origin!;
+    expect(origin.isEmpty, isFalse);
+    final screen =
+        Offset.zero & tester.view.physicalSize / tester.view.devicePixelRatio;
+    expect(screen.contains(origin.center), isTrue);
   });
 
   testWidgets('in Burmese, the PDF is in Burmese', (tester) async {

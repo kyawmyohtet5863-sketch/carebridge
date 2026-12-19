@@ -29,6 +29,14 @@
 		<string>en</string>
 		<string>my</string>
 	</array>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<!-- Plain http only to this computer while developing (the simulator).
+		     Everything on the internet stays https; a release build refuses
+		     an API address that is not https (lib/app/config.dart). -->
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>
