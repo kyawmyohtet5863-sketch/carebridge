@@ -13,10 +13,6 @@
   },
   "mobile.previousMonth": { "en": "Previous month", "my": "ယခင်လ" },
   "mobile.nextMonth": { "en": "Next month", "my": "နောက်လ" },
-  "mobile.askSchool": {
-    "en": "Ask the school office to link your child to your account.",
-    "my": "သင့်ကလေးကို သင့်အကောင့်နှင့် ချိတ်ဆက်ပေးရန် ကျောင်းရုံးခန်းကို ပြောပါ။"
-  },
   "mobile.showPassword": { "en": "Show password", "my": "စကားဝှက် ပြရန်" },
   "mobile.hidePassword": { "en": "Hide password", "my": "စကားဝှက် ဖျောက်ရန်" }
 }

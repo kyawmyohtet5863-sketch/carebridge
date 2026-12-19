@@ -87,10 +87,15 @@ void main() {
     expect(find.text('No published reports yet.'), findsOneWidget);
   });
 
-  testWidgets('without linked children, says whom to ask', (tester) async {
+  testWidgets('without linked children, offers to ask for one', (tester) async {
     await openApp(tester, withChildren([]), store: MemoryStore(token: 'x'));
 
-    expect(find.textContaining('Ask the school office'), findsOneWidget);
+    expect(
+      find.text('No children are linked to your account yet.'),
+      findsOneWidget,
+    );
+    expect(find.text('Ask the school to add your child'), findsOneWidget);
+    expect(find.text('Add a child'), findsNothing);
   });
 
   testWidgets(

@@ -5,8 +5,19 @@ import '../../core/widgets/message_box.dart';
 import '../../core/widgets/resource_page.dart';
 import '../account/account_page.dart';
 import '../requests/my_requests_page.dart';
+import 'add_child_page.dart';
 import 'child.dart';
 import 'child_card.dart';
+
+/// Opens Add a child. A request approved meanwhile shows the child here.
+Future<void> addChild(
+  BuildContext context,
+  Future<void> Function() reload,
+) async {
+  await Navigator.of(context)
+      .push(MaterialPageRoute<void>(builder: (_) => const AddChildPage()));
+  await reload();
+}
 
 /// The first page after signing in: the guardian's linked children.
 class MyChildrenPage extends StatelessWidget {
@@ -48,11 +59,15 @@ class MyChildrenPage extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          if (children.isEmpty)
-            MessageBox(
-              '${i18n.t('parent.empty')} ${i18n.t('mobile.askSchool')}',
-            )
-          else ...[
+          if (children.isEmpty) ...[
+            MessageBox(i18n.t('parent.empty')),
+            const SizedBox(height: 16),
+            FilledButton.icon(
+              onPressed: () => addChild(context, reload),
+              icon: const Icon(Icons.person_add_alt_1_outlined),
+              label: Text(i18n.t('parent.emptyLink')),
+            ),
+          ] else ...[
             for (final child in children) ...[
               ChildCard(
                 child,
@@ -83,6 +98,12 @@ class MyChildrenPage extends StatelessWidget {
               },
               icon: const Icon(Icons.forum_outlined),
               label: Text(i18n.t('myRequests.title')),
+            ),
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              onPressed: () => addChild(context, reload),
+              icon: const Icon(Icons.person_add_alt_1_outlined),
+              label: Text(i18n.t('parent.addChild')),
             ),
           ],
         ];
