@@ -6,8 +6,12 @@
     "my": "ဤအက်ပ်သည် မိဘများနှင့် အုပ်ထိန်းသူများအတွက် ဖြစ်ပါသည်။ ဆရာ/ဆရာမများနှင့် ကျောင်းရုံးခန်းသည် CareBridge ဝဘ်ဆိုက်ကို သုံးပါ။"
   },
   "mobile.moreOnWebsite": {
-    "en": "To see growth entries and support goals, or to answer the school, use the CareBridge website for now.",
-    "my": "ကြီးထွားမှု မှတ်တမ်းနှင့် ပံ့ပိုးမှု ပန်းတိုင်များ ကြည့်ရန် သို့မဟုတ် ကျောင်းကို ပြန်ဖြေရန် လောလောဆယ် CareBridge ဝဘ်ဆိုက်ကို သုံးပါ။"
+    "en": "To send a request to the school, use the CareBridge website for now.",
+    "my": "ကျောင်းသို့ တောင်းဆိုချက် ပို့ရန် လောလောဆယ် CareBridge ဝဘ်ဆိုက်ကို သုံးပါ။"
+  },
+  "mobile.portfolioOnWebsite": {
+    "en": "To write a growth entry or share one, use the CareBridge website for now.",
+    "my": "ကြီးထွားမှု မှတ်တမ်း ရေးရန် သို့မဟုတ် မျှဝေရန် လောလောဆယ် CareBridge ဝဘ်ဆိုက်ကို သုံးပါ။"
   },
   "mobile.reportOnWebsite": {
     "en": "To ask about this report, or to save it as a PDF, use the CareBridge website for now.",

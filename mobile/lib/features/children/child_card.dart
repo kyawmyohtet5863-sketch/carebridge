@@ -5,7 +5,9 @@ import '../../app/theme.dart';
 import '../../core/widgets/message_box.dart';
 import '../../core/widgets/panel.dart';
 import '../attendance/child_attendance_page.dart';
+import '../portfolio/child_portfolio_page.dart';
 import '../reports/child_reports_page.dart';
+import '../support/child_support_page.dart';
 import '../timetable/child_timetable_page.dart';
 import 'child.dart';
 
@@ -96,6 +98,19 @@ class ChildCard extends StatelessWidget {
                 i18n.t('parent.timetableFor', {'name': child.name}),
                 ChildTimetablePage(child),
               ),
+            // As on the website: only while the child is at the school.
+            if (child.isActive)
+              _link(
+                i18n.t('portfolio.title'),
+                i18n.t('parent.portfolioFor', {'name': child.name}),
+                ChildPortfolioPage(childId: child.id),
+              ),
+            if (child.isActive)
+              _link(
+                i18n.t('support.title'),
+                i18n.t('support.openFor', {'name': child.name}),
+                ChildSupportPage(childId: child.id),
+              ),
           ],
         ),
         if (child.goalsToAnswer > 0) ...[
@@ -108,6 +123,19 @@ class ChildCard extends StatelessWidget {
             ),
             tone: MessageTone.warning,
           ),
+          if (child.isActive)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton(
+                onPressed: () => onOpen(ChildSupportPage(childId: child.id)),
+                child: Text(
+                  i18n.t('parent.goalsToAnswerLink'),
+                  semanticsLabel: i18n.t('parent.goalsToAnswerFor', {
+                    'name': child.name,
+                  }),
+                ),
+              ),
+            ),
         ],
         for (final item in news) ...[
           const SizedBox(height: 8),
