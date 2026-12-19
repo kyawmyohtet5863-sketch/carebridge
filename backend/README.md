@@ -27,6 +27,17 @@ php artisan serve               # http://localhost:8000
 php artisan test                # runs on in-memory SQLite, no database needed
 ```
 
+### Starting a real school
+
+With `APP_ENV=production` no demo data is ever loaded. Create the tables, then the first Main Admin ([CreateFirstMainAdmin](app/Console/Commands/CreateFirstMainAdmin.php)):
+
+```bash
+php artisan migrate --force
+php artisan carebridge:first-main-admin   # asks for the name and email, shows a temporary password once
+```
+
+They choose their own password at the first sign-in, then set the time zone and add a second Main Admin in the app. The command refuses once the school has a Main Admin.
+
 Demo accounts (local only, password `password`):
 
 | Account | Role | Can do |
