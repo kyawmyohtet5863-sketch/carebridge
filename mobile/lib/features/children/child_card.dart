@@ -10,6 +10,7 @@ import '../reports/child_reports_page.dart';
 import '../support/child_support_page.dart';
 import '../timetable/child_timetable_page.dart';
 import 'child.dart';
+import 'child_profile_page.dart';
 
 class ChildCard extends StatelessWidget {
   const ChildCard(this.child, {required this.onOpen, super.key});
@@ -112,6 +113,18 @@ class ChildCard extends StatelessWidget {
                 ChildSupportPage(childId: child.id),
               ),
           ],
+        ),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: TextButton(
+            onPressed: () => onOpen(ChildProfilePage(childId: child.id)),
+            child: Text(
+              i18n.t('parent.detailsWrong'),
+              semanticsLabel: i18n.t('parent.detailsWrongFor', {
+                'name': child.name,
+              }),
+            ),
+          ),
         ),
         if (child.goalsToAnswer > 0) ...[
           const SizedBox(height: 12),

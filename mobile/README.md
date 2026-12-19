@@ -2,7 +2,7 @@
 
 The Flutter app for parents and guardians, on Android and iPhone. It uses the same API as the web app, and the API decides what each account may see. Teachers and the school office use the website.
 
-**Built so far:** signing in, choosing your own password, signing out, English and Burmese, My children, published reports with their corrections, "I have received this report", the marks chart and the report as a PDF (handed to the phone's share menu, to open, save, print or send), attendance by month, the timetable for this week and next week, the growth portfolio (reading entries and their earlier versions; writing, sharing, withdrawing and deleting your own), support goals (agreeing and commenting), and requests to the school (sending one, also from a report or an attendance month, reading the answers, and withdrawing).
+**Built so far:** signing in, choosing your own password, signing out, English and Burmese, My children, each child's details as the school records them (with a correction request for each fact), published reports with their corrections, "I have received this report", the marks chart and the report as a PDF (handed to the phone's share menu, to open, save, print or send), attendance by month, the timetable for this week and next week, the growth portfolio (reading entries and their earlier versions; writing, sharing, withdrawing and deleting your own), support goals (agreeing and commenting), and requests to the school (sending one, also from a report or an attendance month, reading the answers, and withdrawing).
 
 ## Run it
 
