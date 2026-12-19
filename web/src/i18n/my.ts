@@ -144,6 +144,7 @@ export const my: Partial<Record<MessageKey, string>> = {
   'nav.assignments': 'ဆရာ/ဆရာမ တာဝန်ချထားမှု',
   'nav.copyAssignments': 'တာဝန်ချထားမှု ကူးယူရန်',
   'nav.subAdmins': 'လက်ထောက် စီမံခန့်ခွဲသူ ခွင့်ပြုချက်',
+  'nav.mainAdmins': 'ပင်မ စီမံခန့်ခွဲသူများ',
   'nav.records': 'မှတ်တမ်းများ',
   'nav.attendance': 'ကျောင်းတက်ရောက်မှု',
   'nav.reports': 'လစဉ် အစီရင်ခံစာများ',

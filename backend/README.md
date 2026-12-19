@@ -140,6 +140,9 @@ Four roles ([planning report v1.1](../docs/PANELS_AND_PERMISSIONS_PLAN.md), sect
 | GET, PUT | `/api/v1/portfolio-policy` | Main Admin (`{ share_with_guardians, share_with_teachers, preselect: none\|family\|everyone, reason }`: whom growth entries may be shared with from now on, and who is ticked in advance. Every change is kept) |
 | GET | `/api/v1/access/capabilities` | Main Admin |
 | POST | `/api/v1/accounts/{uuid}/password-reset` | Main Admin (`{ reason }`: returns a temporary `password`, this once, for a teacher, guardian or Sub-admin who cannot sign in; 20 per minute) |
+| GET, POST | `/api/v1/main-admins` | Main Admin (POST `{ name, email, password, reason, current_password }`) |
+| PATCH | `/api/v1/main-admins/{uuid}` | Main Admin, not for themselves (`{ is_active, reason, current_password }`) |
+| POST | `/api/v1/main-admins/{uuid}/password-reset` | Main Admin, not for themselves (`{ reason, current_password }`: a temporary password, as for other accounts) |
 | GET, POST | `/api/v1/sub-admins` | Main Admin |
 | PATCH | `/api/v1/sub-admins/{uuid}` | Main Admin (deactivating signs them out) |
 | GET, POST | `/api/v1/sub-admins/{uuid}/grants` | Main Admin (`{ capability, section_id, expires_at?, reason }`) |
@@ -207,8 +210,9 @@ Rules:
 - Students, and teachers, with academic history cannot be deleted (`409`); deactivate them with `is_active: false`.
 - Every account changes its own password with its current one. That signs out all its other devices and is audited as `user.password_changed`, without values.
 - A session is a Sanctum token, named by the client when signing in (`device_name`). No address or location is kept. Signing out other devices is audited as `user.sessions_revoked`. Tokens do not expire by themselves.
-- A Main Admin replaces a forgotten password with a temporary one ([PasswordResetController](app/Http/Controllers/Api/V1/PasswordResetController.php)). The server makes it and returns it once; it is never stored readable. The reason (how the person was checked) is audited as `user.password_reset`, without the password. The account must be active (`409`), and a Main Admin's account is not found here (`404`). `PATCH` on an account refuses `password`.
+- A Main Admin replaces a forgotten password with a temporary one ([PasswordResetController](app/Http/Controllers/Api/V1/PasswordResetController.php)). The server makes it and returns it once; it is never stored readable. The reason (how the person was checked) is audited as `user.password_reset`, without the password. The account must be active (`409`), and a Main Admin's account is not found here (`404`): another Main Admin does that under `main-admins`. `PATCH` on an account refuses `password`.
 - An administrator types the first password of a new account, so `must_change_password` starts as true there too. Accounts made before this rule keep their password.
+- A school can have several Main Admins, and never none ([MainAdminController](app/Http/Controllers/Api/V1/MainAdminController.php)). Nobody changes their own account there (`409`), and changes are made one at a time, so two Main Admins cannot deactivate each other at once. Every change needs a reason, audited under `user.main_admin_*`, and the caller's own password (`current_password`), with the same limit of 5 a minute as changing one's password.
 - Until the person has chosen their own password, `must_change_password` is true in `GET /me` and every route answers `403` `password_change_required`, except `GET` and `PATCH /me`, `PUT /me/password` and signing out ([EnsureOwnPassword](app/Http/Middleware/EnsureOwnPassword.php)).
 - Deactivating an account or resetting its password deletes its tokens. Tokens of inactive users are also rejected on every request ([AppServiceProvider](app/Providers/AppServiceProvider.php)).
 - Account emails are stored in lower case. Passwords need at least 8 characters.

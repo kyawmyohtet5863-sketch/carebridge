@@ -40,6 +40,7 @@ import { StudentDetailPage } from '../features/people/StudentDetailPage'
 import { StudentsPage } from '../features/people/StudentsPage'
 import { MoveClassPage } from '../features/people/MoveClassPage'
 import { TeachersPage } from '../features/people/TeachersPage'
+import { MainAdminsPage } from '../features/access/MainAdminsPage'
 import { SubAdminDetailPage } from '../features/access/SubAdminDetailPage'
 import { SubAdminsPage } from '../features/access/SubAdminsPage'
 import { BrandingSettingsPage } from '../features/settings/BrandingSettingsPage'
@@ -353,6 +354,14 @@ export function AppRoutes() {
             element={
               <RequireAccess allow={(a) => a.isMainAdmin || a.can('audit.read')}>
                 <AuditLogPage />
+              </RequireAccess>
+            }
+          />
+          <Route
+            path="main-admins"
+            element={
+              <RequireAccess allow={(a) => a.isMainAdmin}>
+                <MainAdminsPage />
               </RequireAccess>
             }
           />
