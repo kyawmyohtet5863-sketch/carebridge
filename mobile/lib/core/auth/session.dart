@@ -192,6 +192,30 @@ class Session extends ChangeNotifier {
     await start();
   }
 
+  /// Replaces the person's own password. This phone stays signed in; the
+  /// server signs out every other device.
+  Future<void> changePassword({
+    required String current,
+    required String password,
+    required String confirmation,
+  }) => send(
+    'PUT',
+    '/me/password',
+    body: {
+      'current_password': current,
+      'password': password,
+      'password_confirmation': confirmation,
+    },
+  );
+
+  /// "light", "dark", or null to follow the phone. Saved to the account, so
+  /// the website looks the same. Throws when it was not saved.
+  Future<void> setTheme(String? theme) async {
+    await send('PATCH', '/me', body: {'theme': theme});
+    user = user?.withTheme(theme);
+    notifyListeners();
+  }
+
   Future<void> setLocale(AppLocale locale) async {
     _chosenLocale = locale;
     _deviceLocale = locale;
