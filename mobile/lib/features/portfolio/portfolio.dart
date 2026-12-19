@@ -37,6 +37,8 @@ const roleLabels = {
 class StudentPortfolio {
   const StudentPortfolio({
     required this.childName,
+    required this.circle,
+    required this.sharing,
     required this.schoolYear,
     required this.entries,
     required this.seenAsOf,
@@ -47,6 +49,11 @@ class StudentPortfolio {
     final year = json['school_year'] as Map<String, dynamic>?;
     return StudentPortfolio(
       childName: (json['student'] as Map<String, dynamic>)['name'] as String,
+      circle: [
+        for (final member in json['circle'] as List)
+          CircleMember.fromJson(member as Map<String, dynamic>),
+      ],
+      sharing: SharingRule.fromJson(json['sharing'] as Map<String, dynamic>),
       schoolYear: year == null
           ? null
           : (
@@ -63,6 +70,11 @@ class StudentPortfolio {
   }
 
   final String childName;
+
+  /// The child's verified guardians and current teachers, the reader left
+  /// out: the people an entry can be shared with.
+  final List<CircleMember> circle;
+  final SharingRule sharing;
   final ({String name, String startsOn, String endsOn})? schoolYear;
 
   /// Newest first.
@@ -151,9 +163,14 @@ class PortfolioEntry extends EntryContent {
       earlierVersions = json['earlier_versions'] as int,
       isNew = json['is_new'] as bool? ?? false,
       status = json['status'] as String?,
+      wasShared = json['was_shared'] as bool? ?? false,
       audience = [
         for (final person in json['audience'] as List? ?? const [])
-          (person as Map<String, dynamic>)['name'] as String,
+          (
+            id: (person as Map<String, dynamic>)['id'] as String,
+            name: person['name'] as String,
+            role: person['role'] as String,
+          ),
       ],
       withdrawnAt = json['withdrawn_at'] as String?,
       withdrawalReason = json['withdrawal_reason'] as String?,
@@ -177,7 +194,11 @@ class PortfolioEntry extends EntryContent {
 
   /// draft, shared or withdrawn: for the reader's own entries only.
   final String? status;
-  final List<String> audience;
+
+  /// Shared at some time: changing it then needs a reason, and it can no
+  /// longer be deleted.
+  final bool wasShared;
+  final List<({String id, String name, String role})> audience;
   final String? withdrawnAt;
   final String? withdrawalReason;
 
@@ -197,4 +218,43 @@ class EntryVersion extends EntryContent {
   /// Why this version was made; null for the first.
   final String? reason;
   final String replacedAt;
+}
+
+/// Someone an entry can be shared with.
+class CircleMember {
+  CircleMember.fromJson(Map<String, dynamic> json)
+    : id = json['id'] as String,
+      name = json['name'] as String,
+      role = json['role'] as String,
+      detail = json['detail'] as String? ?? '';
+
+  final String id;
+  final String name;
+
+  /// guardian or teacher
+  final String role;
+
+  /// The relationship, such as "Mother", or the subjects taught.
+  final String detail;
+}
+
+/// The school's rule for sharing growth entries: who may be chosen, and who
+/// is ticked in advance (none, family or everyone).
+class SharingRule {
+  SharingRule.fromJson(Map<String, dynamic> json)
+    : guardians = json['guardians'] as bool,
+      teachers = json['teachers'] as bool,
+      preselect = json['preselect'] as String;
+
+  final bool guardians;
+  final bool teachers;
+  final String preselect;
+
+  bool get paused => !guardians && !teachers;
+
+  bool allows(String role) => switch (role) {
+    'guardian' => guardians,
+    'teacher' => teachers,
+    _ => false,
+  };
 }

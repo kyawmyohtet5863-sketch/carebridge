@@ -4,9 +4,12 @@ import '../../app/scope.dart';
 import '../../app/theme.dart';
 import '../../core/i18n/i18n.dart';
 import '../../core/widgets/message_box.dart';
+import '../../core/widgets/note_field.dart';
 import '../../core/widgets/panel.dart';
 import '../../core/widgets/resource_page.dart';
+import 'entry_form_page.dart';
 import 'portfolio.dart';
+import 'share_page.dart';
 
 /// One child's growth timeline: entries others shared with the guardian, and
 /// the guardian's own (planning report v1.1, section 5). The server decides
@@ -34,6 +37,21 @@ class ChildPortfolioPage extends StatelessWidget {
             child: Text(i18n.t('portfolio.title'), style: text.headlineSmall),
           ),
           Text(data.childName, style: text.bodyMedium),
+          const SizedBox(height: 8),
+          Text(i18n.t('portfolio.intro'), style: text.bodySmall),
+          const SizedBox(height: 12),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: FilledButton.icon(
+              onPressed: () => _open(
+                context,
+                EntryFormPage(childId: childId, childName: data.childName),
+                reload,
+              ),
+              icon: const Icon(Icons.add),
+              label: Text(i18n.t('portfolio.new')),
+            ),
+          ),
           const SizedBox(height: 16),
           if (data.entries.isEmpty)
             MessageBox(i18n.t('portfolio.empty'))
@@ -58,18 +76,29 @@ class ChildPortfolioPage extends StatelessWidget {
             for (final entry in entries) ...[
               _EntryCard(
                 entry,
-                childName: data.childName,
+                childId: childId,
+                portfolio: data,
+                reload: reload,
                 key: ValueKey(entry.id),
               ),
               const SizedBox(height: 12),
             ],
           ],
-          const SizedBox(height: 8),
-          Text(i18n.t('mobile.portfolioOnWebsite'), style: text.bodySmall),
         ];
       },
     );
   }
+}
+
+/// Opens a form; when it saved something, shows the portfolio as it is now.
+Future<void> _open(
+  BuildContext context,
+  Widget page,
+  Future<void> Function() reload,
+) async {
+  final saved = await Navigator.of(context)
+      .push<bool>(MaterialPageRoute(builder: (_) => page));
+  if (saved == true) await reload();
 }
 
 /// "5 activities, 3 interests"
@@ -148,16 +177,102 @@ class _MarkSeenState extends State<_MarkSeen> {
   Widget build(BuildContext context) => const SizedBox.shrink();
 }
 
-class _EntryCard extends StatelessWidget {
-  const _EntryCard(this.entry, {required this.childName, super.key});
+class _EntryCard extends StatefulWidget {
+  const _EntryCard(
+    this.entry, {
+    required this.childId,
+    required this.portfolio,
+    required this.reload,
+    super.key,
+  });
 
   final PortfolioEntry entry;
-  final String childName;
+  final String childId;
+  final StudentPortfolio portfolio;
+  final Future<void> Function() reload;
+
+  @override
+  State<_EntryCard> createState() => _EntryCardState();
+}
+
+class _EntryCardState extends State<_EntryCard> {
+  /// Whether the form to withdraw it is open.
+  bool _withdrawing = false;
+  final _reason = TextEditingController();
+  bool _sending = false;
+  Object? _failure;
+
+  @override
+  void dispose() {
+    _reason.dispose();
+    super.dispose();
+  }
+
+  Future<void> _send(String method, String path, [Object? body]) async {
+    setState(() {
+      _sending = true;
+      _failure = null;
+    });
+    Object? failure;
+    try {
+      await context.session.send(
+        method,
+        path,
+        body: body as Map<String, Object?>?,
+      );
+    } on Exception catch (error) {
+      failure = error;
+    }
+    if (failure == null && mounted) await widget.reload();
+    if (!mounted) return;
+    setState(() {
+      _sending = false;
+      _failure = failure;
+      if (failure == null) {
+        _withdrawing = false;
+        _reason.clear();
+      }
+    });
+  }
+
+  Future<void> _withdraw() {
+    final reason = _reason.text.trim();
+    return _send('POST', '/portfolio/entries/${widget.entry.id}/withdraw', {
+      'reason': reason.isEmpty ? null : reason,
+    });
+  }
+
+  Future<void> _delete() async {
+    final i18n = context.i18n;
+    final sure = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        content: Text(
+          i18n.t('portfolio.deleteConfirm', {'title': widget.entry.title}),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(i18n.t('common.cancel')),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(i18n.t('common.delete')),
+          ),
+        ],
+      ),
+    );
+    if (sure == true && mounted) {
+      await _send('DELETE', '/portfolio/entries/${widget.entry.id}');
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final i18n = context.i18n;
     final text = Theme.of(context).textTheme;
+    final entry = widget.entry;
+    final childName = widget.portfolio.childName;
     return Panel(
       highlighted: entry.isNew,
       children: [
@@ -226,7 +341,140 @@ class _EntryCard extends StatelessWidget {
         ],
         if (entry.earlierVersions > 0)
           _EarlierVersions(entry, childName: childName),
+        if (entry.isMine && !_withdrawing) ...[
+          const SizedBox(height: 12),
+          _actions(context),
+        ],
+        if (_withdrawing) ...[const SizedBox(height: 12), _withdrawForm()],
+        if (_failure case final failure? when !_withdrawing) ...[
+          const SizedBox(height: 12),
+          MessageBox(i18n.error(failure), tone: MessageTone.error),
+        ],
       ],
+    );
+  }
+
+  /// Change, share or withdraw, and delete a draft that was never shared.
+  Widget _actions(BuildContext context) {
+    final i18n = context.i18n;
+    final entry = widget.entry;
+    final shared = entry.status == 'shared';
+    String aloud(String key) => i18n.t(key, {'title': entry.title});
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        OutlinedButton(
+          onPressed: _sending
+              ? null
+              : () => _open(
+                  context,
+                  EntryFormPage(
+                    childId: widget.childId,
+                    childName: widget.portfolio.childName,
+                    entry: entry,
+                  ),
+                  widget.reload,
+                ),
+          child: Text(
+            i18n.t('portfolio.edit'),
+            semanticsLabel: aloud('portfolio.editAria'),
+          ),
+        ),
+        FilledButton(
+          onPressed: _sending
+              ? null
+              : () => _open(
+                  context,
+                  SharePage(
+                    entry: entry,
+                    circle: widget.portfolio.circle,
+                    sharing: widget.portfolio.sharing,
+                    childName: widget.portfolio.childName,
+                  ),
+                  widget.reload,
+                ),
+          child: Text(
+            i18n.t(shared ? 'portfolio.changeAudience' : 'portfolio.share'),
+            semanticsLabel: aloud(
+              shared ? 'portfolio.changeAudienceAria' : 'portfolio.shareAria',
+            ),
+          ),
+        ),
+        if (shared)
+          OutlinedButton(
+            onPressed: _sending
+                ? null
+                : () => setState(() {
+                    _withdrawing = true;
+                    _failure = null;
+                  }),
+            child: Text(
+              i18n.t('portfolio.withdraw'),
+              semanticsLabel: aloud('portfolio.withdrawAria'),
+            ),
+          ),
+        if (!entry.wasShared)
+          TextButton(
+            onPressed: _sending ? null : _delete,
+            child: Text(
+              i18n.t('common.delete'),
+              semanticsLabel: aloud('portfolio.deleteAria'),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _withdrawForm() {
+    final i18n = context.i18n;
+    final failure = _failure;
+    final reasonError = i18n.fieldError(failure, 'reason');
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: context.tokens('warning-50'),
+        border: Border.all(color: context.tokens('warning-300')),
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          NoteField(
+            label: i18n.t('portfolio.withdrawReason'),
+            hint: i18n.t('portfolio.withdrawHint'),
+            controller: _reason,
+            maxLength: 1000,
+            minLines: 2,
+            error: reasonError,
+          ),
+          if (failure != null && reasonError == null) ...[
+            const SizedBox(height: 8),
+            MessageBox(i18n.error(failure), tone: MessageTone.error),
+          ],
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              FilledButton(
+                onPressed: _sending ? null : _withdraw,
+                child: Text(i18n.t('portfolio.withdrawConfirm')),
+              ),
+              OutlinedButton(
+                onPressed: _sending
+                    ? null
+                    : () => setState(() {
+                        _withdrawing = false;
+                        _failure = null;
+                        _reason.clear();
+                      }),
+                child: Text(i18n.t('common.cancel')),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }
@@ -292,7 +540,9 @@ class _Status extends StatelessWidget {
         'draft' => i18n.t('portfolio.status.draft'),
         'withdrawn' => i18n.t('portfolio.status.withdrawn'),
         _ => i18n.t('portfolio.status.sharedWith', {
-          'names': entry.audience.join(i18n.t('common.listSeparator')),
+          'names': entry.audience
+              .map((person) => person.name)
+              .join(i18n.t('common.listSeparator')),
         }),
       }),
     );
