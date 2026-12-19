@@ -10,6 +10,7 @@ class LabeledField extends StatefulWidget {
     this.password = false,
     this.keyboardType,
     this.autofillHints,
+    this.hint,
     this.error,
     this.onSubmitted,
     super.key,
@@ -20,6 +21,9 @@ class LabeledField extends StatefulWidget {
   final bool password;
   final TextInputType? keyboardType;
   final List<String>? autofillHints;
+
+  /// A line under the label, such as where to find a number.
+  final String? hint;
   final String? error;
 
   /// Set on the last field: the keyboard's button then sends the form.
@@ -45,9 +49,14 @@ class _LabeledFieldState extends State<LabeledField> {
             style: Theme.of(context).textTheme.titleSmall,
           ),
         ),
+        if (widget.hint case final hint?)
+          ExcludeSemantics(
+            child: Text(hint, style: Theme.of(context).textTheme.bodySmall),
+          ),
         const SizedBox(height: 4),
         Semantics(
           label: widget.label,
+          hint: widget.hint,
           child: TextField(
             controller: widget.controller,
             obscureText: _hidden,
