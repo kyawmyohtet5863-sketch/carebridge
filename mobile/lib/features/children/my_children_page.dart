@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/scope.dart';
 import '../../core/widgets/message_box.dart';
 import '../../core/widgets/resource_page.dart';
-import '../reports/child_reports_page.dart';
 import 'child.dart';
 import 'child_card.dart';
 
@@ -45,12 +44,9 @@ class MyChildrenPage extends StatelessWidget {
             for (final child in children) ...[
               ChildCard(
                 child,
-                onReports: () async {
-                  await Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => ChildReportsPage(childId: child.id),
-                    ),
-                  );
+                onOpen: (page) async {
+                  await Navigator.of(context)
+                      .push(MaterialPageRoute<void>(builder: (_) => page));
                   // A report confirmed there is no longer new here.
                   await reload();
                 },

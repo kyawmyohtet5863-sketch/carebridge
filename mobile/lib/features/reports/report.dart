@@ -1,3 +1,5 @@
+import '../attendance/attendance.dart';
+
 /// The exam period a report is about. The school writes its name.
 class ExamPeriod {
   const ExamPeriod(this.name, this.startsOn, this.endsOn);
@@ -83,7 +85,6 @@ class PublishedReport {
     final json = data! as Map<String, dynamic>;
     final student = json['student'] as Map<String, dynamic>;
     final section = json['section'] as Map<String, dynamic>;
-    final attendance = json['attendance'] as Map<String, dynamic>;
     final correction = json['correction'] as Map<String, dynamic>?;
     return PublishedReport(
       revision: json['revision'] as int,
@@ -104,10 +105,7 @@ class PublishedReport {
           GradeBand.fromJson(band as Map<String, dynamic>),
       ],
       generalComment: json['general_comment'] as String?,
-      attendance: {
-        for (final status in const ['present', 'absent', 'late', 'leave'])
-          status: attendance[status] as int,
-      },
+      attendance: countsFromJson(json['attendance']),
       correction: correction == null ? null : Correction.fromJson(correction),
       receivedAt: json['received_at'] as String?,
       archived: json['archived'] as bool,

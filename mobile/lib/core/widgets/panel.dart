@@ -4,9 +4,10 @@ import '../../app/theme.dart';
 
 /// A white box with a thin border.
 class Panel extends StatelessWidget {
-  const Panel({required this.children, super.key});
+  const Panel({required this.children, this.highlighted = false, super.key});
 
   final List<Widget> children;
+  final bool highlighted;
 
   @override
   Widget build(BuildContext context) {
@@ -14,7 +15,9 @@ class Panel extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: context.tokens('white'),
-        border: Border.all(color: context.tokens('neutral-200')),
+        border: Border.all(
+          color: context.tokens(highlighted ? 'primary-600' : 'neutral-200'),
+        ),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Column(

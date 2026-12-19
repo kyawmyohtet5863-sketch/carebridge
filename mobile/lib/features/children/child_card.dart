@@ -4,13 +4,23 @@ import '../../app/scope.dart';
 import '../../app/theme.dart';
 import '../../core/widgets/message_box.dart';
 import '../../core/widgets/panel.dart';
+import '../attendance/child_attendance_page.dart';
+import '../reports/child_reports_page.dart';
+import '../timetable/child_timetable_page.dart';
 import 'child.dart';
 
 class ChildCard extends StatelessWidget {
-  const ChildCard(this.child, {required this.onReports, super.key});
+  const ChildCard(this.child, {required this.onOpen, super.key});
 
   final Child child;
-  final VoidCallback onReports;
+
+  /// Opens a page about this child.
+  final ValueChanged<Widget> onOpen;
+
+  Widget _link(String label, String readAloud, Widget page) => OutlinedButton(
+    onPressed: () => onOpen(page),
+    child: Text(label, semanticsLabel: readAloud),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -64,16 +74,30 @@ class ChildCard extends StatelessWidget {
               Tag(i18n.t('receipt.newCount', {'count': child.newReports})),
           ],
         ),
-        if (child.publishedReports > 0) ...[
-          const SizedBox(height: 12),
-          OutlinedButton(
-            onPressed: onReports,
-            child: Text(
-              i18n.t('parent.reports'),
-              semanticsLabel: i18n.t('parent.reportsFor', {'name': child.name}),
+        const SizedBox(height: 12),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            if (child.publishedReports > 0)
+              _link(
+                i18n.t('parent.reports'),
+                i18n.t('parent.reportsFor', {'name': child.name}),
+                ChildReportsPage(childId: child.id),
+              ),
+            _link(
+              i18n.t('parent.attendance'),
+              i18n.t('parent.attendanceFor', {'name': child.name}),
+              ChildAttendancePage(child),
             ),
-          ),
-        ],
+            if (child.isActive && child.section != null)
+              _link(
+                i18n.t('childTimetable.title'),
+                i18n.t('parent.timetableFor', {'name': child.name}),
+                ChildTimetablePage(child),
+              ),
+          ],
+        ),
         if (child.goalsToAnswer > 0) ...[
           const SizedBox(height: 12),
           MessageBox(

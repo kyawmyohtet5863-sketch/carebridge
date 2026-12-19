@@ -55,6 +55,30 @@ class I18n {
         : '${dayAndMonth(day)} $year';
   }
 
+  /// "November 2026" from "2026-11".
+  String month(String yearAndMonth) {
+    final [year, month] = yearAndMonth.split('-');
+    final name = monthNames[locale.name]![int.parse(month) - 1];
+    return locale == AppLocale.my ? '$year $name' : '$name $year';
+  }
+
+  /// "Monday, 7 December" from "2026-12-07".
+  String weekdayAndDate(String isoDate) {
+    final weekday = t(_weekdays[DateTime.parse(isoDate).weekday - 1]);
+    final comma = locale == AppLocale.my ? '၊' : ',';
+    return '$weekday$comma ${dayAndMonth(isoDate)}';
+  }
+
+  static const _weekdays = [
+    'weekday.1',
+    'weekday.2',
+    'weekday.3',
+    'weekday.4',
+    'weekday.5',
+    'weekday.6',
+    'weekday.7',
+  ];
+
   String dateRange(String from, String to) =>
       t('common.dateRange', {'from': date(from), 'to': date(to)});
 

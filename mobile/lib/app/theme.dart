@@ -89,8 +89,22 @@ ThemeData carebridgeTheme(Brightness brightness, AppLocale locale) {
         shape: rounded,
       ),
     ),
+    chipTheme: ChipThemeData(
+      labelStyle: text('sm', weight: FontWeight.w600, color: 'neutral-700'),
+      secondaryLabelStyle: text(
+        'sm',
+        weight: FontWeight.w600,
+        color: 'primary-900',
+      ),
+      backgroundColor: c('white'),
+      selectedColor: c('primary-50'),
+      checkmarkColor: c('primary-900'),
+      side: BorderSide(color: c('neutral-300')),
+      shape: rounded,
+    ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
+        padding: const EdgeInsets.symmetric(horizontal: 12),
         minimumSize: const Size(48, 48),
         textStyle: button,
         shape: rounded,
