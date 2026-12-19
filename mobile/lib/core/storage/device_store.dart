@@ -1,0 +1,66 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// What stays on the phone between uses: the sign-in token and the language.
+abstract interface class DeviceStore {
+  Future<String?> readToken();
+  Future<void> writeToken(String token);
+  Future<void> clearToken();
+  Future<String?> readLocale();
+  Future<void> writeLocale(String code);
+}
+
+/// The token goes only to the platform's secure storage (Android Keystore,
+/// iOS Keychain). The language is not a secret.
+class PhoneStore implements DeviceStore {
+  static const _token = 'carebridge.token';
+  static const _locale = 'carebridge.locale';
+  static const _installed = 'carebridge.installed';
+  static const _secure = FlutterSecureStorage(
+    iOptions: IOSOptions(
+      // Not copied to a new phone with a backup.
+      accessibility: KeychainAccessibility.first_unlock_this_device,
+    ),
+  );
+
+  final _preferences = SharedPreferencesAsync();
+
+  @override
+  Future<String?> readToken() async {
+    // An iPhone keeps the Keychain after the app is deleted. Whoever installs
+    // the app again must not be signed in as the person before.
+    if (await _preferences.getBool(_installed) != true) {
+      await clearToken();
+      await _preferences.setBool(_installed, true);
+      return null;
+    }
+    try {
+      return await _secure.read(key: _token);
+    } on PlatformException {
+      // Unreadable, e.g. after restoring a backup: sign in again.
+      await clearToken();
+      return null;
+    }
+  }
+
+  @override
+  Future<void> writeToken(String token) =>
+      _secure.write(key: _token, value: token);
+
+  @override
+  Future<void> clearToken() async {
+    try {
+      await _secure.delete(key: _token);
+    } on PlatformException {
+      await _secure.deleteAll();
+    }
+  }
+
+  @override
+  Future<String?> readLocale() => _preferences.getString(_locale);
+
+  @override
+  Future<void> writeLocale(String code) =>
+      _preferences.setString(_locale, code);
+}
