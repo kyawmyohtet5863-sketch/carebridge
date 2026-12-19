@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/scope.dart';
 import '../../app/theme.dart';
 import '../../core/widgets/message_box.dart';
+import '../../core/widgets/note_field.dart';
 import '../../core/widgets/panel.dart';
 import '../../core/widgets/resource_page.dart';
 import '../portfolio/portfolio.dart' show roleLabels;
@@ -223,7 +224,6 @@ class _GoalCardState extends State<_GoalCard> {
 
   Widget _form(_Step step) {
     final i18n = context.i18n;
-    final text = Theme.of(context).textTheme;
     final (label, hint, submit) = switch (step) {
       _Step.agree => (
         'support.step.agreeGuardian',
@@ -248,23 +248,12 @@ class _GoalCardState extends State<_GoalCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          ExcludeSemantics(child: Text(i18n.t(label), style: text.titleSmall)),
-          Text(i18n.t(hint), style: text.bodySmall),
-          const SizedBox(height: 8),
-          Semantics(
+          NoteField(
             label: i18n.t(label),
-            child: TextField(
-              controller: _note,
-              minLines: 3,
-              maxLines: 8,
-              maxLength: 2000,
-              keyboardType: TextInputType.multiline,
-              decoration: InputDecoration(
-                errorText: fieldError,
-                filled: true,
-                fillColor: context.tokens('white'),
-              ),
-            ),
+            hint: i18n.t(hint),
+            controller: _note,
+            maxLength: 2000,
+            error: fieldError,
           ),
           if (_failure != null && fieldError == null) ...[
             const SizedBox(height: 8),
