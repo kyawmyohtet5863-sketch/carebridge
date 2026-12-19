@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
@@ -83,15 +84,53 @@ class ApiClient {
     }
     if (payload is! Map<String, dynamic>) throw const NetworkException();
     if (response.statusCode >= 200 && response.statusCode < 300) return payload;
-
-    throw ApiException(
-      response.statusCode,
-      payload['message'] as String? ?? 'Request failed.',
-      code: payload['code'] as String?,
-      errors: _lists(payload['errors']),
-      errorCodes: _lists(payload['error_codes']),
-    );
+    throw _refused(response.statusCode, payload);
   }
+
+  /// A file, such as a report PDF, with the name the server gives it. A
+  /// refusal comes as JSON, as for [send].
+  Future<({Uint8List bytes, String? filename})> download(
+    String path, {
+    String? token,
+  }) async {
+    final request = http.Request('GET', Uri.parse('$baseUrl$path'));
+    request.headers['Accept'] = 'application/pdf, application/json';
+    if (token != null) request.headers['Authorization'] = 'Bearer $token';
+
+    final http.Response response;
+    try {
+      response = await _client
+          .send(request)
+          .then(http.Response.fromStream)
+          .timeout(timeout);
+    } on Exception {
+      throw const NetworkException();
+    }
+    if (response.statusCode >= 200 && response.statusCode < 300) {
+      final disposition = response.headers['content-disposition'] ?? '';
+      return (
+        bytes: response.bodyBytes,
+        filename: RegExp('filename="([^"]+)"').firstMatch(disposition)?[1],
+      );
+    }
+    final Object? payload;
+    try {
+      payload = jsonDecode(utf8.decode(response.bodyBytes));
+    } on FormatException {
+      throw const NetworkException();
+    }
+    if (payload is! Map<String, dynamic>) throw const NetworkException();
+    throw _refused(response.statusCode, payload);
+  }
+
+  static ApiException _refused(int status, Map<String, dynamic> payload) =>
+      ApiException(
+        status,
+        payload['message'] as String? ?? 'Request failed.',
+        code: payload['code'] as String?,
+        errors: _lists(payload['errors']),
+        errorCodes: _lists(payload['error_codes']),
+      );
 
   static Map<String, List<String>> _lists(Object? value) => {
     if (value is Map)

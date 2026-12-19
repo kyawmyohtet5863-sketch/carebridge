@@ -7,6 +7,7 @@ import '../../core/widgets/panel.dart';
 import '../../core/widgets/resource_page.dart';
 import '../attendance/attendance_counts.dart';
 import '../requests/new_request_page.dart';
+import 'pdf_button.dart';
 import 'receipt_panel.dart';
 import 'report.dart';
 
@@ -95,6 +96,9 @@ class _PublishedReportPageState extends State<PublishedReportPage> {
             path: path,
             reload: reload,
           ),
+          const SizedBox(height: 16),
+          // The version on the screen, also an earlier one.
+          PdfButton(path: '$path/pdf?revision=${report.revision}'),
           const SizedBox(height: 8),
           Align(
             alignment: AlignmentDirectional.centerStart,
