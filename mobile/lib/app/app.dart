@@ -22,6 +22,11 @@ class CareBridgeApp extends StatefulWidget {
 class _CareBridgeAppState extends State<CareBridgeApp> {
   late final AppLifecycleListener _lifecycle;
 
+  /// A new one for every person, so signing out, or a sign-in that ended,
+  /// also closes the pages that were open on top of the first one.
+  var _navigator = GlobalKey<NavigatorState>();
+  String? _navigatorOf;
+
   @override
   void initState() {
     super.initState();
@@ -45,7 +50,12 @@ class _CareBridgeAppState extends State<CareBridgeApp> {
       child: Builder(
         builder: (context) {
           final session = context.session;
+          if (_navigatorOf != session.user?.id) {
+            _navigatorOf = session.user?.id;
+            _navigator = GlobalKey<NavigatorState>();
+          }
           return MaterialApp(
+            navigatorKey: _navigator,
             title: context.i18n.t('app.name'),
             debugShowCheckedModeBanner: false,
             locale: Locale(session.locale.name),

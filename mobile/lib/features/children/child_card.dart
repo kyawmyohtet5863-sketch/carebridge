@@ -3,12 +3,14 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/scope.dart';
 import '../../app/theme.dart';
 import '../../core/widgets/message_box.dart';
+import '../../core/widgets/panel.dart';
 import 'child.dart';
 
 class ChildCard extends StatelessWidget {
-  const ChildCard(this.child, {super.key});
+  const ChildCard(this.child, {required this.onReports, super.key});
 
   final Child child;
+  final VoidCallback onReports;
 
   @override
   Widget build(BuildContext context) {
@@ -29,104 +31,79 @@ class ChildCard extends StatelessWidget {
         ),
     ];
 
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: context.tokens('white'),
-        border: Border.all(color: context.tokens('neutral-200')),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Semantics(
-            header: true,
-            child: Text(child.name, style: text.titleMedium),
-          ),
-          Text(
-            [
-              child.section ?? i18n.t('parent.notEnrolled'),
-              if (!child.isActive) i18n.t('parent.noLongerEnrolled'),
-            ].join(' · '),
-            style: text.bodySmall,
-          ),
+    return Panel(
+      children: [
+        Semantics(
+          header: true,
+          child: Text(child.name, style: text.titleMedium),
+        ),
+        Text(
+          [
+            child.section ?? i18n.t('parent.notEnrolled'),
+            if (!child.isActive) i18n.t('parent.noLongerEnrolled'),
+          ].join(' · '),
+          style: text.bodySmall,
+        ),
+        const SizedBox(height: 12),
+        Wrap(
+          spacing: 8,
+          runSpacing: 4,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Text(
+              child.publishedReports == 0
+                  ? i18n.t('parent.noReports')
+                  : i18n.count(
+                      'parent.reportCount.one',
+                      'parent.reportCount.other',
+                      child.publishedReports,
+                    ),
+              style: text.bodySmall,
+            ),
+            if (child.newReports > 0)
+              Tag(i18n.t('receipt.newCount', {'count': child.newReports})),
+          ],
+        ),
+        if (child.publishedReports > 0) ...[
           const SizedBox(height: 12),
-          Wrap(
-            spacing: 8,
-            runSpacing: 4,
-            crossAxisAlignment: WrapCrossAlignment.center,
+          OutlinedButton(
+            onPressed: onReports,
+            child: Text(
+              i18n.t('parent.reports'),
+              semanticsLabel: i18n.t('parent.reportsFor', {'name': child.name}),
+            ),
+          ),
+        ],
+        if (child.goalsToAnswer > 0) ...[
+          const SizedBox(height: 12),
+          MessageBox(
+            i18n.count(
+              'parent.goalsToAnswer.one',
+              'parent.goalsToAnswer.other',
+              child.goalsToAnswer,
+            ),
+            tone: MessageTone.warning,
+          ),
+        ],
+        for (final item in news) ...[
+          const SizedBox(height: 8),
+          Row(
             children: [
-              Text(
-                child.publishedReports == 0
-                    ? i18n.t('parent.noReports')
-                    : i18n.count(
-                        'parent.reportCount.one',
-                        'parent.reportCount.other',
-                        child.publishedReports,
-                      ),
-                style: text.bodySmall,
-              ),
-              if (child.newReports > 0)
-                _Badge(i18n.t('receipt.newCount', {'count': child.newReports})),
+              Icon(Icons.circle, size: 8, color: context.tokens('accent-700')),
+              const SizedBox(width: 8),
+              Expanded(child: Text(item, style: text.titleSmall)),
             ],
           ),
-          if (child.goalsToAnswer > 0) ...[
-            const SizedBox(height: 12),
-            MessageBox(
-              i18n.count(
-                'parent.goalsToAnswer.one',
-                'parent.goalsToAnswer.other',
-                child.goalsToAnswer,
-              ),
-              tone: MessageTone.warning,
-            ),
-          ],
-          for (final item in news) ...[
+        ],
+        if (child.nextSteps.isNotEmpty) ...[
+          const SizedBox(height: 16),
+          Text(i18n.t('parent.nextSteps'), style: text.titleSmall),
+          for (final step in child.nextSteps) ...[
             const SizedBox(height: 8),
-            Row(
-              children: [
-                Icon(
-                  Icons.circle,
-                  size: 8,
-                  color: context.tokens('accent-700'),
-                ),
-                const SizedBox(width: 8),
-                Expanded(child: Text(item, style: text.titleSmall)),
-              ],
-            ),
-          ],
-          if (child.nextSteps.isNotEmpty) ...[
-            const SizedBox(height: 16),
-            Text(i18n.t('parent.nextSteps'), style: text.titleSmall),
-            for (final step in child.nextSteps) ...[
-              const SizedBox(height: 8),
-              _NextStepBox(step),
-            ],
+            _NextStepBox(step),
           ],
         ],
-      ),
-    );
-  }
-}
-
-class _Badge extends StatelessWidget {
-  const _Badge(this.label);
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      decoration: BoxDecoration(
-        color: context.tokens('accent-50'),
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Text(
-        label,
-        style: Theme.of(context).textTheme.labelSmall!
-            .copyWith(color: context.tokens('accent-900')),
-      ),
+      ],
     );
   }
 }
