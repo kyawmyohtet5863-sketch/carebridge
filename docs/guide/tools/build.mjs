@@ -19,13 +19,13 @@ function size(file) {
 }
 
 function task(task) {
-  const phone = task.pictures[0].phone
+  const phone = task.pictures[0].phone || task.pictures[0].app
   const marked = new Set(task.pictures.flatMap((p) => Object.keys(p.marks).map(Number)))
   const pictures = task.pictures.map((picture, i) => {
     const file = `images/${task.id}${task.pictures.length > 1 ? `-${i + 1}` : ''}.webp`
     const [width, height] = size(file)
     const steps = Object.keys(picture.marks)
-    const alt = `${task.title}: the CareBridge page${steps.length ? `, with step ${steps.join(', ')} marked` : ''}.`
+    const alt = `${task.title}: the CareBridge ${picture.app ? 'app' : 'page'}${steps.length ? `, with step ${steps.join(', ')} marked` : ''}.`
     return `<a href="${file}" title="Open the picture in full size"><img src="${file}" width="${width}" height="${height}" loading="lazy" alt="${html(alt)}"></a>`
   })
   return `
