@@ -6,6 +6,10 @@
 //          'f:Email' the field with that label; 't:…' text; 'css:…' a selector.
 //          'b:View#1' is the second one on the page.
 // A picture: { as, path, phone, do, marks: { step: finder }, from, to, height }.
+//
+// The phone app's pictures are screenshots of the Android app, not of the web:
+// { app: 'screenshot', top, bottom, marks: { step: [left, top, right, bottom] } },
+// in pixels of a 1080 x 2400 screenshot. See tools/app-shots.mjs.
 
 const parent = { as: 'guardian.one', phone: true }
 const teacher = { as: 'math.teacher' }
@@ -45,7 +49,7 @@ export const parts = [
   },
   {
     id: 'parents', title: 'Parents and guardians', who: 'Reports, attendance and talking with the school',
-    intro: 'The pictures show a phone. On a computer, the pages have the same words and buttons.',
+    intro: 'The pictures show the website on a phone. On a computer, the pages have the same words and buttons. For the CareBridge app, see The phone app below.',
     tasks: [
       {
         id: 'my-children', title: 'See your children',
@@ -103,6 +107,60 @@ export const parts = [
         intro: 'The school checks every request before you can see anything about the child. This can take a few days.',
         steps: ['On My children, press Add a child. Type the student number from a school letter or report.', 'Type the child’s full name.', 'Write who you are to the child, for example mother or grandfather.', 'Press Send request.', 'Under Your requests, you can see whether the school has answered.'],
         pictures: [{ ...parent, path: '/parent/add-child', marks: { 1: 'f:Student number', 2: "f:Child's full name", 3: "f:You are the child's…", 4: 'b:Send request', 5: 't:Your requests' } }],
+      },
+    ],
+  },
+  {
+    id: 'app', title: 'The phone app', who: 'For parents: CareBridge on an Android phone',
+    intro: 'Parents and guardians can also use the CareBridge app on an Android phone. It shows the same information as the website. Ask the school how to get the app. An iPhone version is being prepared.',
+    tasks: [
+      {
+        id: 'app-sign-in', title: 'Sign in to the app',
+        intro: 'Use the same email and password as on the website.',
+        steps: ['Type your email.', 'Type your password.', 'Tick Keep me signed in only on your own phone. Never tick it on a shared phone.', 'Press Sign in.'],
+        note: 'To change the language, press English or မြန်မာ at the top. To sign out, press the door button at the top of My children.',
+        pictures: [{ app: 'sign-in', top: 130, bottom: 1560, marks: { 1: [53, 577, 1028, 724], 2: [53, 829, 1028, 976], 3: [53, 997, 1028, 1207], 4: [53, 1249, 1028, 1375] } }],
+      },
+      {
+        id: 'app-children', title: 'Your children in the app',
+        intro: 'My children is the first page after you sign in. There is one box for each child.',
+        steps: ['A new report is marked “new”.', 'Press a button to open your child’s reports, attendance, timetable, growth portfolio or support goals.', 'Press Check details to see what the school has written down about your child.'],
+        note: 'Requests to the school is at the end of the page.',
+        pictures: [{ app: 'children', top: 282, bottom: 1225, marks: { 1: [465, 732, 556, 774], 2: [87, 811, 920, 1084], 3: [87, 1094, 418, 1210] } }],
+      },
+      {
+        id: 'app-report', title: 'Read a report and keep a copy',
+        intro: 'On My children, press Reports. Then press the month.',
+        steps: ['Read the mark and the grade for each subject. Not assessed means your child did not take that exam.', 'Press I have received this report. This tells the school you have it. It does not mean you agree with everything.', 'To keep a copy, press Save or share as PDF. Your phone asks where to save or send the file.', 'If something is wrong, or you want to talk about it, press Ask about this report.'],
+        pictures: [{ app: 'report', top: 282, bottom: 2310, marks: { 1: [87, 549, 993, 1022], 2: [87, 1809, 993, 1935], 3: [42, 2022, 595, 2148], 4: [42, 2169, 538, 2295] } }],
+      },
+      {
+        id: 'app-marks-chart', title: 'See marks month by month in the app',
+        intro: 'The chart appears after two reports of the same school year have been published.',
+        steps: ['Open Reports and go down to Marks by month. Each line is one subject. Touch the chart to read one month below it.', 'Press a subject to see its line alone.', 'Press Show as a table to see the numbers.'],
+        note: 'A gap in a line means the subject was not assessed that month. A small change up or down is normal, because exams are different every month.',
+        pictures: [{ app: 'marks-chart', top: 770, bottom: 2300, marks: { 1: [87, 1258, 993, 1836], 2: [376, 1124, 749, 1224], 3: [87, 2124, 538, 2250] } }],
+      },
+      {
+        id: 'app-requests', title: 'Send a request to the school from the app',
+        intro: 'Press Ask about this report on a report, Report an error on the attendance page, or New request on Requests to the school. The form already knows the child and the topic.',
+        steps: ['Choose what you need: a correction or a conversation.', 'Choose what it is about.', 'If it is about one day, choose the date. You can leave it empty.', 'Write what is wrong, or what you would like to talk about.', 'Press Send request.', 'Requests to the school is at the end of My children. Press New request to ask about something else.', 'Each request shows whether it is Waiting, Being handled or Answered.', 'If you no longer need it, press Withdraw request.', 'The school’s answer appears under your request. You will not get a message, so please check back.'],
+        note: 'If a child is in danger or it is urgent, do not use this form. Contact the school directly.',
+        pictures: [
+          { app: 'request-form', top: 420, bottom: 2120, marks: { 1: [53, 500, 726, 626], 2: [53, 731, 979, 1151], 3: [53, 1256, 226, 1382], 4: [53, 1539, 1028, 1875], 5: [53, 1980, 1028, 2106] } },
+          { app: 'requests', top: 300, bottom: 1850, marks: { 6: [42, 971, 468, 1097], 7: [87, 1309, 993, 1677], 8: [87, 1708, 517, 1834] } },
+          { app: 'requests-answered', top: 1550, bottom: 2200, marks: { 9: [121, 1933, 959, 2174] } },
+        ],
+      },
+      {
+        id: 'app-details', title: 'Check your child’s details',
+        intro: 'On My children, press Check details.',
+        steps: ['Read what the school has written down: name, student number, date of birth, class and status.', 'If something is wrong, press Ask for a correction under it.', 'Your link to this child shows how you are related to the child, and when the school checked it.', 'Write what it should say. The form already says which detail it is about.', 'Press Send request.'],
+        note: 'The corrections you asked for are listed at the top of the page until the school answers. The page also shows your child’s teachers this year.',
+        pictures: [
+          { app: 'details', top: 610, bottom: 2270, marks: { 1: [87, 639, 993, 755], 2: [87, 755, 488, 881], 3: [87, 1605, 993, 2114] } },
+          { app: 'correction-form', top: 470, bottom: 2120, marks: { 4: [53, 1539, 1028, 1875], 5: [53, 1980, 1028, 2106] } },
+        ],
       },
     ],
   },
@@ -279,6 +337,10 @@ export const parts = [
 ]
 
 /** Every picture with its file name, in the order of the guide. */
-export const pictures = parts.flatMap((part) => part.tasks.flatMap((task) => task.pictures.map((picture, i) => ({
+export const allPictures = parts.flatMap((part) => part.tasks.flatMap((task) => task.pictures.map((picture, i) => ({
   ...picture, name: task.pictures.length > 1 ? `${task.id}-${i + 1}` : task.id,
 }))))
+/** The pictures of the website, which shots.mjs takes. */
+export const pictures = allPictures.filter((picture) => !picture.app)
+/** The pictures of the phone app, which app-shots.mjs makes from screenshots. */
+export const appPictures = allPictures.filter((picture) => picture.app)
