@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:carebridge/app/app.dart';
 import 'package:carebridge/core/api/api_client.dart';
@@ -7,8 +8,74 @@ import 'package:carebridge/core/storage/device_store.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:flutter/semantics.dart';
+import 'package:material_ui/material_ui.dart';
 
 const api = 'http://api.test/api/v1';
+
+/// Scrolls the page down by [by] pixels, for the small-phone checks.
+///
+/// A line left half under the top bar is then scrolled out of sight. The
+/// contrast check measures a line by its whole box, so it would compare the
+/// hidden half with the bar and the school logo, which no reader sees.
+Future<void> scrollPage(WidgetTester tester, double by, {Finder? view}) async {
+  final scrollView = view ?? find.byType(SingleChildScrollView).last;
+  await tester.drag(scrollView, Offset(0, -by));
+  await tester.pumpAndSettle();
+  final semantics = tester.ensureSemantics();
+  try {
+    final position = tester
+        .state<ScrollableState>(
+          find
+              .descendant(
+                of: scrollView,
+                matching: find.byType(Scrollable),
+                matchRoot: true,
+              )
+              .first,
+        )
+        .position;
+    final top = tester.getRect(scrollView).top;
+    for (var turn = 0; turn < 10; turn++) {
+      final hidden = _hiddenPart(tester, top);
+      if (hidden <= 0 || position.pixels >= position.maxScrollExtent) break;
+      position.jumpTo(
+        (position.pixels + hidden + 1).clamp(0, position.maxScrollExtent),
+      );
+      await tester.pumpAndSettle();
+    }
+  } finally {
+    semantics.dispose();
+  }
+}
+
+/// How far the lowest box that starts at or above [top] reaches below it.
+double _hiddenPart(WidgetTester tester, double top) {
+  final ratio = tester.view.devicePixelRatio;
+  var hidden = 0.0;
+  void visit(SemanticsNode node, Matrix4 parent) {
+    final transform = node.transform == null
+        ? parent
+        : parent.multiplied(node.transform!);
+    final rect = MatrixUtils.transformRect(transform, node.rect);
+    final upper = rect.top / ratio;
+    final lower = rect.bottom / ratio;
+    // The page clips a box at its top edge, so a half-hidden box starts there.
+    if (node.label.isNotEmpty && upper < top + 0.5 && lower > top + 0.5) {
+      hidden = math.max(hidden, lower - top);
+    }
+    node.visitChildren((child) {
+      visit(child, transform);
+      return true;
+    });
+  }
+
+  for (final view in tester.binding.renderViews) {
+    final root = view.owner?.semanticsOwner?.rootSemanticsNode;
+    if (root != null) visit(root, Matrix4.identity());
+  }
+  return hidden;
+}
 
 Map<String, Object?> account({
   String id = 'u-1',
