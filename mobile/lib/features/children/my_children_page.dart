@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/scope.dart';
 import '../../core/widgets/message_box.dart';
 import '../../core/widgets/resource_page.dart';
+import '../account/account_page.dart';
 import '../requests/my_requests_page.dart';
 import 'child.dart';
 import 'child_card.dart';
@@ -36,7 +37,17 @@ class MyChildrenPage extends StatelessWidget {
             i18n.t('parent.welcome', {'name': session.user?.name ?? ''}),
             style: text.bodyMedium,
           ),
-          const SizedBox(height: 16),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton.icon(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const AccountPage()),
+              ),
+              icon: const Icon(Icons.manage_accounts_outlined),
+              label: Text(i18n.t('account.title')),
+            ),
+          ),
+          const SizedBox(height: 8),
           if (children.isEmpty)
             MessageBox(
               '${i18n.t('parent.empty')} ${i18n.t('mobile.askSchool')}',

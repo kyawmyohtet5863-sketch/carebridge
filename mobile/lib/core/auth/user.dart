@@ -43,4 +43,16 @@ class User {
   /// This app is the Family panel only. The API decides what each account may
   /// see; this only avoids showing a teacher an empty page.
   bool get isGuardian => role == 'guardian';
+
+  /// The same account with another light or dark choice; null follows the phone.
+  User withTheme(String? theme) => User(
+    id: id,
+    name: name,
+    email: email,
+    role: role,
+    mustChangePassword: mustChangePassword,
+    locale: locale,
+    schoolLocale: schoolLocale,
+    theme: theme,
+  );
 }
