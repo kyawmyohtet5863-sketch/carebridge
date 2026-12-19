@@ -1,9 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/scope.dart';
+import 'brand_mark.dart';
 import 'language_switch.dart';
 
-/// The bar every page has: the app's name, the language, and signing out.
+/// The bar every page has: the school's name and logo, the language, and
+/// signing out.
 class PageFrame extends StatelessWidget {
   const PageFrame({required this.child, this.onSignOut, super.key});
 
@@ -15,7 +17,7 @@ class PageFrame extends StatelessWidget {
     final i18n = context.i18n;
     return Scaffold(
       appBar: AppBar(
-        title: Text(i18n.t('app.name')),
+        title: const BrandMark(),
         actions: [
           const LanguageSwitch(),
           if (onSignOut != null)

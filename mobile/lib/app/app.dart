@@ -63,8 +63,16 @@ class _CareBridgeAppState extends State<CareBridgeApp> {
               for (final locale in AppLocale.values) Locale(locale.name),
             ],
             localizationsDelegates: GlobalMaterialLocalizations.delegates,
-            theme: carebridgeTheme(Brightness.light, session.locale),
-            darkTheme: carebridgeTheme(Brightness.dark, session.locale),
+            theme: carebridgeTheme(
+              Brightness.light,
+              session.locale,
+              branding: session.branding,
+            ),
+            darkTheme: carebridgeTheme(
+              Brightness.dark,
+              session.locale,
+              branding: session.branding,
+            ),
             themeMode: switch (session.user?.theme) {
               'light' => ThemeMode.light,
               'dark' => ThemeMode.dark,

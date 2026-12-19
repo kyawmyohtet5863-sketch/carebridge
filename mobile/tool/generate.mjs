@@ -110,6 +110,15 @@ const Map<String, Color> darkColors = {
 ${palette(true)}
 };
 
+/// In dark mode each shade of a school's own colours shows another shade of
+/// the same colour, as on the website (design/tokens.json, dark.shades).
+const Map<String, String> darkShades = {
+${shades.map((shade) => `  '${shade}': '${tokens.dark.shades[shade]}',`).join('\n')}
+};
+
+/// Behind a school's logo in dark mode: a logo may be dark and transparent.
+const Color logoPlate = ${colour(tokens.dark.logoPlate)};
+
 const Map<String, ({double size, double height, double heightMyanmar})> textSizes = {
 ${Object.entries(tokens.text)
   .filter(([name]) => !name.startsWith('$'))

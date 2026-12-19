@@ -121,10 +121,11 @@ class FakeApi {
 }
 
 class MemoryStore implements DeviceStore {
-  MemoryStore({this.token, this.locale});
+  MemoryStore({this.token, this.locale, this.branding});
 
   String? token;
   String? locale;
+  String? branding;
 
   @override
   Future<String?> readToken() async => token;
@@ -136,6 +137,10 @@ class MemoryStore implements DeviceStore {
   Future<String?> readLocale() async => locale;
   @override
   Future<void> writeLocale(String code) async => locale = code;
+  @override
+  Future<String?> readBranding() async => branding;
+  @override
+  Future<void> writeBranding(String json) async => branding = json;
 }
 
 Future<Session> openApp(

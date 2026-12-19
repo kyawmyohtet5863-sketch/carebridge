@@ -223,12 +223,12 @@ void main() {
         );
         await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
         // Overflowing text fails the test by itself.
-        for (var page = 0; page < 14; page++) {
+        for (var page = 0; page < 17; page++) {
           await expectLater(tester, meetsGuideline(textContrastGuideline));
           await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
           await tester.drag(
             find.byType(SingleChildScrollView).last,
-            const Offset(0, -300),
+            const Offset(0, -260),
           );
           await tester.pumpAndSettle();
         }

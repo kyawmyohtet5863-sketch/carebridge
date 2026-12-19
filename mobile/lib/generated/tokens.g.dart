@@ -162,6 +162,25 @@ const Map<String, Color> darkColors = {
   'chart-8': Color(0xFFEB6263),
 };
 
+/// In dark mode each shade of a school's own colours shows another shade of
+/// the same colour, as on the website (design/tokens.json, dark.shades).
+const Map<String, String> darkShades = {
+  '50': '950',
+  '100': '900',
+  '200': '800',
+  '300': '700',
+  '400': '600',
+  '500': '500',
+  '600': '300',
+  '700': '300',
+  '800': '200',
+  '900': '100',
+  '950': '50',
+};
+
+/// Behind a school's logo in dark mode: a logo may be dark and transparent.
+const Color logoPlate = Color(0xFFFFFFFF);
+
 const Map<String, ({double size, double height, double heightMyanmar})> textSizes = {
   'xs': (size: 12.0, height: 1.333, heightMyanmar: 1.9),
   'sm': (size: 14.0, height: 1.429, heightMyanmar: 1.9),

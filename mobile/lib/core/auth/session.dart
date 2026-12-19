@@ -1,6 +1,9 @@
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 
 import '../api/api_client.dart';
+import '../branding/branding.dart';
 import '../i18n/i18n.dart';
 import '../storage/device_store.dart';
 import 'user.dart';
@@ -32,6 +35,15 @@ class Session extends ChangeNotifier {
   SessionNotice? notice;
   User? user;
 
+  /// The school's name, colours and logo; null for the app's own.
+  Branding? branding;
+
+  /// The school's logo, or null for the CareBridge placeholder.
+  String? get logoUrl => switch (branding?.logo) {
+    final path? => '${_api.baseUrl}$path',
+    null => null,
+  };
+
   String? _token;
   Duration? _idleLimit;
   DateTime? _leftAt;
@@ -54,12 +66,17 @@ class Session extends ChangeNotifier {
     status = SessionStatus.loading;
     notifyListeners();
     _deviceLocale ??= AppLocale.parse(await _store.readLocale());
+    // The last one this phone saw, so the colours do not change while
+    // loading, and stay without a connection.
+    branding ??= Branding.parse(_decode(await _store.readBranding()));
     _token ??= await _store.readToken();
+    // Asked beside the account, not after it.
+    final school = _loadSchool();
     final token = _token;
     if (token == null) {
       status = SessionStatus.guest;
       notifyListeners();
-      return _loadSchoolLocale();
+      return school;
     }
 
     try {
@@ -73,6 +90,16 @@ class Session extends ChangeNotifier {
       }
     } on NetworkException {
       _keepForLater();
+    }
+    await school;
+  }
+
+  static Object? _decode(String? json) {
+    if (json == null) return null;
+    try {
+      return jsonDecode(json);
+    } on FormatException {
+      return null;
     }
   }
 
@@ -229,16 +256,22 @@ class Session extends ChangeNotifier {
     }
   }
 
-  Future<void> _loadSchoolLocale() async {
+  /// The school's default language and published branding. Without an
+  /// answer, English and the branding this phone already has are fine.
+  Future<void> _loadSchool() async {
     try {
       final response = await _api.send('GET', '/school');
       final data = response['data'];
-      _schoolLocale = data is Map
-          ? AppLocale.parse(data['default_locale'])
-          : null;
+      if (data is! Map) return;
+      _schoolLocale = AppLocale.parse(data['default_locale']);
+      final latest = Branding.parse(data['branding']);
+      if (latest != null) {
+        branding = latest;
+        await _store.writeBranding(latest.toJson());
+      }
       notifyListeners();
     } on Exception {
-      // English is fine.
+      // Keep what is on the screen.
     }
   }
 
