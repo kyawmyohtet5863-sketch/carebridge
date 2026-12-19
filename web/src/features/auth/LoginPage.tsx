@@ -82,6 +82,7 @@ export function LoginPage() {
           {submitting ? t('login.submitting') : t('login.submit')}
         </button>
       </form>
+      <p className="mt-6 text-sm text-neutral-600">{t('login.forgotten')}</p>
     </section>
   )
 }

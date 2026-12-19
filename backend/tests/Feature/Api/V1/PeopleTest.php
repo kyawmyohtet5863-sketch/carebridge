@@ -219,16 +219,16 @@ class PeopleTest extends TestCase
         $this->withToken($token)->getJson('/api/v1/me')->assertUnauthorized();
     }
 
-    public function test_admin_password_reset_signs_the_user_out(): void
+    public function test_a_password_is_never_changed_with_the_other_details(): void
     {
         $user = $this->guardianUser('guardian.two@carebridge.test');
         $user->createToken('phone');
 
         $this->actingAs($this->admin)->patchJson("/api/v1/guardians/{$user->public_id}", ['password' => 'a-new-password'])
-            ->assertOk();
+            ->assertUnprocessable()->assertJsonPath('error_codes.password', ['prohibited']);
 
-        $this->assertSame(0, $user->tokens()->count());
-        $this->assertTrue(Hash::check('a-new-password', $user->fresh()->password));
+        $this->assertSame(1, $user->tokens()->count());
+        $this->assertTrue(Hash::check('password', $user->fresh()->password));
     }
 
     public function test_guardian_detail_lists_linked_children(): void

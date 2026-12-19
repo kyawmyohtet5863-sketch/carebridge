@@ -38,7 +38,7 @@ class SubAdminRequest extends FormRequest
         return [
             'name' => [$required, 'string', 'max:150'],
             'email' => [$required, 'string', 'email', 'max:255', Rule::unique('users', 'email')->ignore($userId)],
-            'password' => [$required, 'string', Password::min(8)],
+            'password' => $creating ? ['required', 'string', Password::min(8)] : ['prohibited'],
             'is_active' => ['sometimes', 'boolean'],
         ];
     }

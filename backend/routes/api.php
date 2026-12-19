@@ -23,6 +23,7 @@ use App\Http\Controllers\Api\V1\MyTimetableController;
 use App\Http\Controllers\Api\V1\MyTodayController;
 use App\Http\Controllers\Api\V1\OverviewController;
 use App\Http\Controllers\Api\V1\ParentPortalController;
+use App\Http\Controllers\Api\V1\PasswordResetController;
 use App\Http\Controllers\Api\V1\PortfolioController;
 use App\Http\Controllers\Api\V1\PortfolioPolicyController;
 use App\Http\Controllers\Api\V1\PublicationPolicyController;
@@ -59,13 +60,17 @@ Route::prefix('v1')->group(function () {
     Route::get('school', [SchoolSettingsController::class, 'show']);
     Route::get('school/logo/{hash}', [SchoolSettingsController::class, 'logo'])->where('hash', '[0-9a-f]{64}');
 
-    // Everything below requires a valid bearer token.
+    // Signed in, also with a temporary password: just enough to choose one's own.
     Route::middleware('auth:sanctum')->group(function () {
         Route::post('auth/logout', [AuthController::class, 'logout']);
         Route::get('me', [AuthController::class, 'me']);
         Route::patch('me', [AuthController::class, 'updateMe']);
         // Its own limit ("password"): an open session must not help to guess the password.
         Route::put('me/password', [MyAccountController::class, 'updatePassword'])->middleware('throttle:5,1,password');
+    });
+
+    // Everything below requires a valid bearer token and a password nobody else knows.
+    Route::middleware(['auth:sanctum', 'own_password'])->group(function () {
         Route::get('me/sessions', [MyAccountController::class, 'sessions']);
         Route::delete('me/sessions', [MyAccountController::class, 'destroyOtherSessions']);
         Route::delete('me/sessions/{session}', [MyAccountController::class, 'destroySession']);
@@ -180,6 +185,8 @@ Route::prefix('v1')->group(function () {
 
             Route::apiResource('teachers', TeacherController::class)->except(['index']);
             Route::apiResource('guardians', GuardianController::class);
+            // Teachers, guardians and Sub-admins who cannot sign in.
+            Route::post('accounts/{account}/password-reset', PasswordResetController::class)->middleware('throttle:20,1');
 
             Route::get('access/capabilities', [SubAdminController::class, 'capabilities']);
             Route::get('sub-admins', [SubAdminController::class, 'index']);

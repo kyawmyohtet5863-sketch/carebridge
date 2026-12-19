@@ -133,6 +133,10 @@ Colours, fonts, type sizes, spacing and radius come from [design/tokens.json](..
 - **Writing screens:** nothing to do. In dark mode the same colour names get other values, so `bg-white` is a dark card and `text-white` on `bg-primary-700` is dark text on a light button. Do not use `dark:` classes or raw colours.
 - Printing is always light. A school's logo keeps a white background in dark mode.
 
+## Forgotten passwords
+
+The Main Admin opens "Set a new password" from a teacher's or guardian's row, or a Sub-admin's page, and writes how they checked who is asking. The temporary password is shown once, in that panel only. Someone signed in with one (`must_change_password`) sees `ChooseOwnPassword` in place of every page, from `RequireAuth`, until they have chosen their own.
+
 ## Language (English and Myanmar)
 
 Planning report v1.1, section 7. No i18n library: `src/i18n/` holds typed message tables.

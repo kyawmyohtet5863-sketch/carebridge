@@ -11,14 +11,27 @@ interface AccountActionsProps {
   account: Account
   busy: boolean
   onToggleActive: (account: Account) => void
+  /** For someone who cannot sign in. */
+  onSetPassword: () => void
   onDelete: (account: Account) => void
 }
 
-/** Activate/deactivate and delete buttons for a teacher or guardian row. */
-export function AccountActions({ account, busy, onToggleActive, onDelete }: AccountActionsProps) {
+/** Set a new password, activate/deactivate and delete buttons for a teacher or guardian row. */
+export function AccountActions({ account, busy, onToggleActive, onSetPassword, onDelete }: AccountActionsProps) {
   const { t } = useI18n()
   return (
-    <div className="flex gap-1">
+    <div className="flex flex-wrap gap-1">
+      {account.is_active && (
+        <button
+          type="button"
+          onClick={onSetPassword}
+          disabled={busy}
+          aria-label={t('passwordReset.openAria', { name: account.name })}
+          className="rounded-md px-2 py-1 text-sm font-medium text-neutral-700 hover:bg-neutral-100 disabled:opacity-60"
+        >
+          {t('passwordReset.open')}
+        </button>
+      )}
       <button
         type="button"
         onClick={() => onToggleActive(account)}

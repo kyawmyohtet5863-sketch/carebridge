@@ -47,6 +47,12 @@ export const my: Partial<Record<MessageKey, string>> = {
   'login.password': 'စကားဝှက်',
   'login.submit': 'အကောင့်ဝင်ရန်',
   'login.submitting': 'ဝင်ရောက်နေသည်…',
+  'login.forgotten': 'စကားဝှက် မေ့နေပါသလား။ စကားဝှက်အသစ် သတ်မှတ်ပေးရန် ကျောင်းရုံးခန်းကို ပြောပါ။',
+  'ownPassword.title': 'သင့်ကိုယ်ပိုင် စကားဝှက် ရွေးပါ',
+  'ownPassword.intro': 'ကျောင်းက သင့်အား ယာယီစကားဝှက် ပေးထားပါသည်။ သင်တစ်ဦးတည်းသာ သိသော စကားဝှက်ကို ရွေးပါ။ ထို့နောက် ဆက်လက် အသုံးပြုနိုင်ပါသည်။',
+  'ownPassword.advice': 'အနည်းဆုံး စာလုံး 8 လုံး သုံးပါ။ အခြားနေရာတွင် မသုံးသော စကားဝှက် ဖြစ်ပါစေ။ ကျောင်းက ၎င်းကို မမြင်နိုင်ပါ။',
+  'ownPassword.temporary': 'ကျောင်းမှ ပေးထားသော ယာယီစကားဝှက်',
+  'ownPassword.save': 'စကားဝှက် သိမ်းရန်',
 
   // My account
   'account.title': 'ကျွန်ုပ်၏ အကောင့်',
@@ -82,6 +88,7 @@ export const my: Partial<Record<MessageKey, string>> = {
   'error.bad_request': 'တောင်းဆိုချက်ကို နားမလည်နိုင်ပါ။',
   'error.unauthenticated': 'ကျေးဇူးပြု၍ အကောင့် ပြန်ဝင်ပါ။',
   'error.forbidden': 'ဤလုပ်ဆောင်ချက်ကို ပြုလုပ်ခွင့် မရှိပါ။',
+  'error.password_change_required': 'ဦးစွာ သင့်ကိုယ်ပိုင် စကားဝှက် ရွေးပါ။',
   'error.not_found': 'မတွေ့ပါ။',
   'error.method_not_allowed': 'ဤလုပ်ဆောင်ချက်ကို အသုံးပြု၍ မရပါ။',
   'error.conflict': 'မှတ်တမ်း ပြောင်းလဲသွားခြင်း သို့မဟုတ် အသုံးပြုနေခြင်းကြောင့် ယခု ပြုလုပ်၍ မရပါ။',

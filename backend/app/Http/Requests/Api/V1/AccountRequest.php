@@ -11,6 +11,7 @@ use Illuminate\Validation\Rules\Password;
 /**
  * Shared rules for teacher and guardian accounts.
  * POST creates an account (password required); PUT/PATCH updates only the fields sent.
+ * A forgotten password is replaced with PasswordResetController, never here.
  */
 abstract class AccountRequest extends FormRequest
 {
@@ -41,7 +42,7 @@ abstract class AccountRequest extends FormRequest
         return [
             'name' => [$required, 'string', 'max:150'],
             'email' => [$required, 'string', 'email', 'max:255', Rule::unique('users', 'email')->ignore($this->profile()?->user_id)],
-            'password' => [$creating ? 'required' : 'sometimes', 'string', Password::min(8)],
+            'password' => $creating ? ['required', 'string', Password::min(8)] : ['prohibited'],
             'is_active' => ['sometimes', 'boolean'],
         ];
     }

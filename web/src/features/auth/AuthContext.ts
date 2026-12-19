@@ -11,8 +11,8 @@ export interface AuthContextValue {
   lastUserId: string | null
   signIn: (email: string, password: string) => Promise<User>
   signOut: () => Promise<void>
-  /** Show a preference the server has just saved, without asking for the user again. */
-  updateUser: (changes: Pick<User, 'theme'>) => void
+  /** Show a change the server has just saved, without asking for the user again. */
+  updateUser: (changes: Partial<Pick<User, 'theme' | 'must_change_password'>>) => void
 }
 
 export const AuthContext = createContext<AuthContextValue | null>(null)

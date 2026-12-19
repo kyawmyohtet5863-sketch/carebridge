@@ -29,6 +29,8 @@ export interface User {
   name: string
   email: string
   role: UserRole
+  /** Signed in with a temporary password; the API opens nothing else until they choose their own. */
+  must_change_password?: boolean
   /** The account's own display language; null follows the school default. */
   locale?: 'en' | 'my' | null
   /** The school's default display language. */
