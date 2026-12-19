@@ -1,0 +1,18 @@
+{
+  "$description": "Text only the mobile app shows. Everything else comes from web/src/i18n, so each text is translated and reviewed once. The Burmese is a draft until a Myanmar speaker has reviewed it.",
+  "mobile.tryAgain": { "en": "Try again", "my": "ထပ်ကြိုးစားရန်" },
+  "mobile.familiesOnly": {
+    "en": "This app is for parents and guardians. Teachers and the school office use the CareBridge website.",
+    "my": "ဤအက်ပ်သည် မိဘများနှင့် အုပ်ထိန်းသူများအတွက် ဖြစ်ပါသည်။ ဆရာ/ဆရာမများနှင့် ကျောင်းရုံးခန်းသည် CareBridge ဝဘ်ဆိုက်ကို သုံးပါ။"
+  },
+  "mobile.moreOnWebsite": {
+    "en": "To read reports, see attendance or answer the school, use the CareBridge website for now.",
+    "my": "အစီရင်ခံစာများ ဖတ်ရန်၊ ကျောင်းတက်ရောက်မှု ကြည့်ရန် သို့မဟုတ် ကျောင်းကို ပြန်ဖြေရန် လောလောဆယ် CareBridge ဝဘ်ဆိုက်ကို သုံးပါ။"
+  },
+  "mobile.askSchool": {
+    "en": "Ask the school office to link your child to your account.",
+    "my": "သင့်ကလေးကို သင့်အကောင့်နှင့် ချိတ်ဆက်ပေးရန် ကျောင်းရုံးခန်းကို ပြောပါ။"
+  },
+  "mobile.showPassword": { "en": "Show password", "my": "စကားဝှက် ပြရန်" },
+  "mobile.hidePassword": { "en": "Hide password", "my": "စကားဝှက် ဖျောက်ရန်" }
+}

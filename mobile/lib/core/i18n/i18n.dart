@@ -1,0 +1,63 @@
+import '../../generated/messages.g.dart';
+import '../api/api_client.dart';
+
+/// The two confirmed languages (planning report v1.1, section 6).
+enum AppLocale {
+  en('English'),
+  my('မြန်မာ');
+
+  const AppLocale(this.label);
+
+  /// Its name in its own language.
+  final String label;
+
+  static AppLocale? parse(Object? code) =>
+      values.where((locale) => locale.name == code).firstOrNull;
+}
+
+/// Interface text in one language. Text people wrote is never translated.
+class I18n {
+  const I18n(this.locale);
+
+  final AppLocale locale;
+
+  String t(String key, [Map<String, Object> values = const {}]) {
+    final text = _find(key) ?? key;
+    return text.replaceAllMapped(
+      RegExp(r'\{(\w+)\}'),
+      (m) => values.containsKey(m[1]) ? '${values[m[1]]}' : m[0]!,
+    );
+  }
+
+  String? _find(String key) =>
+      messages[locale.name]![key] ?? messages['en']![key];
+
+  /// `key.one` or `key.other`.
+  String count(String one, String other, int count) =>
+      count == 1 ? t(one) : t(other, {'count': count});
+
+  /// "17 December" from "2026-12-17", the same day wherever the phone is.
+  String dayAndMonth(String isoDate) {
+    final [_, month, day] = isoDate.split('-').map(int.parse).toList();
+    final name = monthNames[locale.name]![month - 1];
+    return locale == AppLocale.my ? '$name $day' : '$day $name';
+  }
+
+  /// The server's message in English; in Burmese, the text for its stable
+  /// code, as the web app does.
+  String error(Object error) => switch (error) {
+    ApiException(:final message) when locale == AppLocale.en => message,
+    ApiException(:final message, :final code) =>
+      _find('error.$code') ?? message,
+    _ => t('error.network'),
+  };
+
+  /// What is wrong with one field, if anything.
+  String? fieldError(Object? error, String field) {
+    if (error is! ApiException) return null;
+    final message = error.errors[field]?.firstOrNull;
+    if (message == null || locale == AppLocale.en) return message;
+    final code = error.errorCodes[field]?.firstOrNull;
+    return _find('validation.$code') ?? message;
+  }
+}

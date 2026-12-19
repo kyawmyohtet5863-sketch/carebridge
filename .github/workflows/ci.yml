@@ -17,7 +17,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # The backend and web jobs are skipped while a branch has no code for them.
+  # The backend, web and mobile jobs are skipped while a branch has no code for them.
   detect:
     name: Detect code
     runs-on: ubuntu-24.04
@@ -25,6 +25,7 @@ jobs:
     outputs:
       backend: ${{ steps.find.outputs.backend }}
       web: ${{ steps.find.outputs.web }}
+      mobile: ${{ steps.find.outputs.mobile }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -33,8 +34,10 @@ jobs:
         run: |
           [ -f backend/composer.lock ] && backend=true || backend=false
           [ -f web/package-lock.json ] && web=true || web=false
+          [ -f mobile/pubspec.lock ] && mobile=true || mobile=false
           echo "backend=$backend" >> "$GITHUB_OUTPUT"
           echo "web=$web" >> "$GITHUB_OUTPUT"
+          echo "mobile=$mobile" >> "$GITHUB_OUTPUT"
 
   backend:
     name: Backend (${{ matrix.database }})
@@ -130,3 +133,35 @@ jobs:
         run: npm test
       - name: Type check and build
         run: npm run build
+
+  mobile:
+    name: Mobile
+    needs: detect
+    if: needs.detect.outputs.mobile == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          channel: stable
+          flutter-version: '3.50.3'
+          cache: true
+      - name: Install dependencies
+        run: flutter pub get --enforce-lockfile
+      - name: Texts and colours match the web app
+        run: node --experimental-strip-types tool/generate.mjs --check
+      - name: Code style
+        run: dart format --output=none --set-exit-if-changed lib test
+      - name: Analyse
+        run: flutter analyze
+      - name: Tests
+        run: flutter test

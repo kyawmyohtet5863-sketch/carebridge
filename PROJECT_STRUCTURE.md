@@ -75,15 +75,14 @@ mobile/lib/
 ├── core/
 │   ├── api/
 │   ├── auth/
-│   ├── errors/
+│   ├── i18n/
 │   ├── storage/
 │   └── widgets/
+├── generated/                Texts and colours shared with the web app
 └── features/
     ├── authentication/
-    ├── child-profile/
-    ├── attendance/
-    ├── results/
-    └── report-history/
+    ├── children/
+    └── attendance, reports, portfolio and requests follow
 ```
 
 Flutter stores authentication credentials only in platform secure storage. It consumes the Laravel API and does not reproduce server authorization rules.

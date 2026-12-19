@@ -1,6 +1,6 @@
 # CareBridge design tokens
 
-[tokens.json](tokens.json) is the single source of colour, type, spacing and radius for every CareBridge client (planning report v1.1, section 6): the React web panels now, and the Flutter family client later. Values are plain hex and rem so any platform can read them. Keys starting with `$` are documentation.
+[tokens.json](tokens.json) is the single source of colour, type, spacing and radius for every CareBridge client (planning report v1.1, section 6): the React web panels and the Flutter family app. Values are plain hex and rem so any platform can read them. Keys starting with `$` are documentation.
 
 ## Colour roles
 
@@ -32,7 +32,7 @@ Text must reach WCAG AA contrast (4.5:1) on its background. On white and `neutra
 
 1. Edit `tokens.json`.
 2. Web: run `npm run tokens` in `web/` to regenerate `web/src/styles/tokens.css`, then `npm test` (contrast and sync checks).
-3. Flutter: generate the theme from the same file once the app exists.
+3. Mobile: run `node --experimental-strip-types mobile/tool/generate.mjs` to regenerate `mobile/lib/generated`.
 
 ## Logo
 
