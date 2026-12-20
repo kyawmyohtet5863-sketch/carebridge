@@ -105,7 +105,7 @@ export function LessonTimesPage() {
           {
             header: t('common.actions'),
             cell: (p) => (
-              <div className="flex gap-1">
+              <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
                   aria-label={t('lessonTimes.change', { name: p.name })}
@@ -114,7 +114,7 @@ export function LessonTimesPage() {
                     setEditing(p)
                     setForm({ name: p.name, starts_at: p.starts_at, ends_at: p.ends_at })
                   }}
-                  className="rounded-md px-2 py-1 text-sm font-medium text-neutral-700 hover:bg-neutral-100"
+                  className="rounded-md border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-700 hover:bg-neutral-100"
                 >
                   {t('lessonTimes.changeButton')}
                 </button>

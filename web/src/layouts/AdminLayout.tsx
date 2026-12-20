@@ -1,4 +1,5 @@
-import { NavLink, Outlet } from 'react-router'
+import { useEffect, useRef } from 'react'
+import { NavLink, Outlet, useLocation } from 'react-router'
 import { useAccess } from '../features/auth/useAccess'
 import type { MessageKey } from '../i18n/en'
 import { useI18n } from '../i18n/I18nContext'
@@ -80,14 +81,24 @@ const groups: { heading: MessageKey | null; links: NavItem[] }[] = [
 export function AdminLayout() {
   const access = useAccess()
   const { t } = useI18n()
+  const { pathname } = useLocation()
+  const strip = useRef<HTMLDivElement>(null)
   const visible = groups
     .map((group) => ({ ...group, links: group.links.filter((link) => link.show(access)) }))
     .filter((group) => group.links.length > 0)
 
+  // On a phone the menu is one line that scrolls sideways: bring the open page's link into view.
+  useEffect(() => {
+    const box = strip.current
+    const current = box?.querySelector<HTMLElement>('[aria-current="page"]')
+    if (!box || !current || box.scrollWidth <= box.clientWidth) return
+    box.scrollLeft = current.offsetLeft - (box.clientWidth - current.offsetWidth) / 2
+  }, [pathname])
+
   return (
     <div className="flex flex-col gap-6 py-8 md:flex-row">
       <nav aria-label={t('nav.administration')} className="md:w-52 md:shrink-0">
-        <div className="flex gap-4 overflow-x-auto md:flex-col md:overflow-visible">
+        <div ref={strip} className="relative flex items-end gap-4 overflow-x-auto pb-1 md:flex-col md:items-stretch md:overflow-visible md:pb-0">
           {visible.map((group) => (
             <div key={group.heading ?? 'main'}>
               {group.heading && (

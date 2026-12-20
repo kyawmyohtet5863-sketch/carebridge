@@ -100,11 +100,11 @@ export function TeachersPage() {
           {
             header: t('common.actions'),
             cell: (row) => (
-              <div className="flex flex-wrap items-center gap-1">
+              <div className="flex flex-wrap items-center gap-2">
                 <Link
                   to={`/admin/timetable?view=teacher&teacher=${row.id}`}
                   aria-label={t('timetable.weekOf', { name: row.name })}
-                  className="rounded-md px-2 py-1 text-sm font-medium text-primary-700 hover:bg-primary-50"
+                  className="rounded-md border border-primary-700 px-3 py-1.5 text-sm font-medium text-primary-800 hover:bg-primary-50"
                 >
                   {t('nav.timetable')}
                 </Link>

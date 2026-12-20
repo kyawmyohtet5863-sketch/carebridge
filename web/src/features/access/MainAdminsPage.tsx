@@ -10,7 +10,7 @@ import { useAuth } from '../auth/AuthContext'
 import { PasswordReset } from '../people/PasswordReset'
 
 const emptyForm = { name: '', email: '', password: '', reason: '', current_password: '' }
-const rowButton = 'rounded-md px-2 py-1 text-sm font-medium text-neutral-700 hover:bg-neutral-100'
+const rowButton = 'rounded-md border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-700 hover:bg-neutral-100'
 
 /**
  * /admin/main-admins: Main Admin only. Add another one, and deactivate or help
@@ -82,7 +82,7 @@ export function MainAdminsPage() {
               a.id === user?.id ? (
                 <span className="text-sm text-neutral-600">{t('mainAdmins.ownHint')}</span>
               ) : (
-                <div className="flex flex-wrap gap-1">
+                <div className="flex flex-wrap gap-2">
                   {a.is_active && (
                     <button
                       type="button"

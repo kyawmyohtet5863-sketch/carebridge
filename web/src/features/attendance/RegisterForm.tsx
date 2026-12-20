@@ -183,9 +183,10 @@ export function RegisterForm({ register, onSaved }: RegisterFormProps) {
 
       <ConflictBanner count={conflictCount} race={corrections.race} />
 
+      {/* On a phone each student is a card: name, then the four choices as large buttons, then remarks. */}
       <div className="overflow-x-auto rounded-lg border border-neutral-200 bg-white">
-        <table className="w-full text-left text-sm">
-          <thead className="border-b border-neutral-200 bg-neutral-50 text-neutral-600">
+        <table className="w-full text-left text-sm max-sm:block">
+          <thead className="border-b border-neutral-200 bg-neutral-50 text-neutral-600 max-sm:sr-only">
             <tr>
               <th scope="col" className="px-4 py-2 font-medium">
                 {t('common.student')}
@@ -198,14 +199,14 @@ export function RegisterForm({ register, onSaved }: RegisterFormProps) {
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-neutral-100">
+          <tbody className="divide-y divide-neutral-100 max-sm:block">
             {register.students.map((student) => {
               const entry = entries[student.id]
               const conflict = corrections.conflicts[student.id]
               return (
                 <Fragment key={student.id}>
-                  <tr className={conflict ? 'bg-warning-50/60' : undefined}>
-                    <td className="px-4 py-2">
+                  <tr className={`max-sm:block max-sm:px-4 max-sm:py-3 ${conflict ? 'bg-warning-50/60' : ''}`}>
+                    <td className="px-4 py-2 max-sm:block max-sm:p-0">
                       <span className="font-medium text-neutral-900">{student.name}</span>
                       <span className="block font-mono text-xs text-neutral-500">{student.student_number}</span>
                       {student.has_history && (
@@ -220,15 +221,15 @@ export function RegisterForm({ register, onSaved }: RegisterFormProps) {
                         </button>
                       )}
                     </td>
-                    <td className="px-4 py-2">
+                    <td className="px-4 py-2 max-sm:block max-sm:px-0">
                       <fieldset
                         disabled={readOnly || student.locked}
                         aria-describedby={!readOnly && student.locked ? 'register-locked' : undefined}
                       >
                         <legend className="sr-only">{t('register.legend', { name: student.name })}</legend>
-                        <div className="flex gap-1">
+                        <div className="flex gap-1 max-sm:grid max-sm:grid-cols-4 max-sm:gap-2">
                           {attendanceStatuses.map((option) => (
-                            <label key={option} className="cursor-pointer">
+                            <label key={option} className="cursor-pointer max-sm:flex">
                               <input
                                 type="radio"
                                 name={`status-${student.id}`}
@@ -238,7 +239,7 @@ export function RegisterForm({ register, onSaved }: RegisterFormProps) {
                                 className="peer sr-only"
                               />
                               <span
-                                className={`inline-block rounded-md border border-neutral-300 px-2.5 py-1 text-xs font-medium text-neutral-700 peer-focus-visible:ring-2 peer-focus-visible:ring-primary-600 peer-disabled:cursor-not-allowed peer-disabled:opacity-60 ${statusStyle[option]}`}
+                                className={`inline-block rounded-md border border-neutral-300 px-2.5 py-1 text-xs font-medium max-sm:flex max-sm:w-full max-sm:items-center max-sm:justify-center max-sm:px-1 max-sm:py-2 max-sm:text-center max-sm:text-sm text-neutral-700 peer-focus-visible:ring-2 peer-focus-visible:ring-primary-600 peer-disabled:cursor-not-allowed peer-disabled:opacity-60 ${statusStyle[option]}`}
                               >
                                 {t(`attendance.status.${option}`)}
                               </span>
@@ -250,7 +251,10 @@ export function RegisterForm({ register, onSaved }: RegisterFormProps) {
                         <ConflictNote conflict={conflict} describe={describe} onUseSaved={() => takeSaved(student.id)} />
                       )}
                     </td>
-                    <td className="px-4 py-2">
+                    <td
+                      data-label={t('common.remarks')}
+                      className="px-4 py-2 max-sm:block max-sm:px-0 max-sm:pb-0 max-sm:before:mb-1 max-sm:before:block max-sm:before:text-xs max-sm:before:text-neutral-600 max-sm:before:content-[attr(data-label)]"
+                    >
                       <input
                         type="text"
                         aria-label={t('register.remarksAria', { name: student.name })}
@@ -258,13 +262,13 @@ export function RegisterForm({ register, onSaved }: RegisterFormProps) {
                         maxLength={255}
                         disabled={readOnly || student.locked}
                         onChange={(e) => update(student.id, { remarks: e.target.value })}
-                        className="w-full min-w-40 rounded-md border border-neutral-300 px-2 py-1 focus:border-primary-600 focus:outline-none disabled:bg-neutral-50"
+                        className="w-full min-w-40 rounded-md border border-neutral-300 px-2 py-1 focus:border-primary-600 max-sm:min-w-0 max-sm:py-2 focus:outline-none disabled:bg-neutral-50"
                       />
                     </td>
                   </tr>
                   {historyFor === student.id && (
-                    <tr>
-                      <td colSpan={3} className="bg-neutral-50 px-4 py-3">
+                    <tr className="max-sm:block">
+                      <td colSpan={3} className="bg-neutral-50 px-4 py-3 max-sm:block">
                         <RecordHistory
                           path={`/attendance/history?section_id=${register.section.id}&date=${register.date}&student_id=${student.id}`}
                           describe={describe}

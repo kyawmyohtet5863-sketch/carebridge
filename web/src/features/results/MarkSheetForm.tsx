@@ -164,9 +164,10 @@ export function MarkSheetForm({ sheet, onSaved }: MarkSheetFormProps) {
 
       <ConflictBanner count={conflictCount} race={corrections.race} />
 
+      {/* On a phone each student is a card: name, mark, comment and report, one under the other. */}
       <div className="overflow-x-auto rounded-lg border border-neutral-200 bg-white">
-        <table className="w-full text-left text-sm">
-          <thead className="border-b border-neutral-200 bg-neutral-50 text-neutral-600">
+        <table className="w-full text-left text-sm max-sm:block">
+          <thead className="border-b border-neutral-200 bg-neutral-50 text-neutral-600 max-sm:sr-only">
             <tr>
               <th scope="col" className="px-4 py-2 font-medium">
                 {t('common.student')}
@@ -182,7 +183,7 @@ export function MarkSheetForm({ sheet, onSaved }: MarkSheetFormProps) {
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-neutral-100">
+          <tbody className="divide-y divide-neutral-100 max-sm:block">
             {sheet.students.map((student) => {
               const entry = entries[student.id]
               const error = problems[student.id] ?? serverRowError(student.id)
@@ -190,8 +191,8 @@ export function MarkSheetForm({ sheet, onSaved }: MarkSheetFormProps) {
               const conflict = corrections.conflicts[student.id]
               return (
                 <Fragment key={student.id}>
-                  <tr className={`align-top ${conflict ? 'bg-warning-50/60' : ''}`}>
-                    <td className="px-4 py-2">
+                  <tr className={`align-top max-sm:block max-sm:px-4 max-sm:py-3 ${conflict ? 'bg-warning-50/60' : ''}`}>
+                    <td className="px-4 py-2 max-sm:block max-sm:p-0">
                       <span className="font-medium text-neutral-900">{student.name}</span>
                       <span className="block font-mono text-xs text-neutral-500">{student.student_number}</span>
                       {student.has_history && (
@@ -206,7 +207,7 @@ export function MarkSheetForm({ sheet, onSaved }: MarkSheetFormProps) {
                         </button>
                       )}
                     </td>
-                    <td className="px-4 py-2">
+                    <td data-label={t('marks.markHeader', { max })} className="px-4 py-2 max-sm:block max-sm:px-0 max-sm:before:mb-1 max-sm:before:block max-sm:before:text-xs max-sm:before:text-neutral-600 max-sm:before:content-[attr(data-label)]">
                       <input
                         type="text"
                         inputMode="decimal"
@@ -216,7 +217,7 @@ export function MarkSheetForm({ sheet, onSaved }: MarkSheetFormProps) {
                         value={entry.mark}
                         disabled={!student.editable || entry.notAssessed}
                         onChange={(e) => update(student.id, { mark: e.target.value })}
-                        className="w-24 rounded-md border border-neutral-300 px-2 py-1 focus:border-primary-600 focus:outline-none disabled:bg-neutral-50 aria-invalid:border-danger-600"
+                        className="w-24 rounded-md border border-neutral-300 px-2 py-1 focus:border-primary-600 focus:outline-none disabled:bg-neutral-50 aria-invalid:border-danger-600 max-sm:py-2"
                       />
                       <label className="mt-1 flex items-center gap-1.5 text-xs text-neutral-700">
                         <input
@@ -239,7 +240,7 @@ export function MarkSheetForm({ sheet, onSaved }: MarkSheetFormProps) {
                         <ConflictNote conflict={conflict} describe={describe} onUseSaved={() => takeSaved(student.id)} />
                       )}
                     </td>
-                    <td className="px-4 py-2">
+                    <td data-label={t('common.comment')} className="px-4 py-2 max-sm:block max-sm:px-0 max-sm:before:mb-1 max-sm:before:block max-sm:before:text-xs max-sm:before:text-neutral-600 max-sm:before:content-[attr(data-label)]">
                       <textarea
                         aria-label={t('marks.commentAria', { name: student.name })}
                         value={entry.comment}
@@ -247,16 +248,19 @@ export function MarkSheetForm({ sheet, onSaved }: MarkSheetFormProps) {
                         rows={1}
                         disabled={!student.editable}
                         onChange={(e) => update(student.id, { comment: e.target.value })}
-                        className="w-full min-w-48 rounded-md border border-neutral-300 px-2 py-1 focus:border-primary-600 focus:outline-none disabled:bg-neutral-50"
+                        className="w-full min-w-48 rounded-md border border-neutral-300 px-2 py-1 focus:border-primary-600 focus:outline-none disabled:bg-neutral-50 max-sm:min-w-0 max-sm:py-2"
                       />
                     </td>
-                    <td className="px-4 py-2">
+                    <td
+                      data-label={t('marks.report')}
+                      className="px-4 py-2 max-sm:flex max-sm:items-center max-sm:gap-3 max-sm:px-0 max-sm:pb-0 max-sm:before:text-xs max-sm:before:text-neutral-600 max-sm:before:content-[attr(data-label)]"
+                    >
                       <ReportStatusBadge status={student.report_status} />
                     </td>
                   </tr>
                   {historyFor === student.id && (
-                    <tr>
-                      <td colSpan={4} className="bg-neutral-50 px-4 py-3">
+                    <tr className="max-sm:block">
+                      <td colSpan={4} className="bg-neutral-50 px-4 py-3 max-sm:block">
                         <RecordHistory
                           path={`/results/history?section_id=${sheet.section.id}&subject_id=${sheet.subject.id}&exam_period_id=${sheet.exam_period.id}&student_id=${student.id}`}
                           describe={describe}

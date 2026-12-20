@@ -186,7 +186,7 @@ function GuardianLinks({
                     type="button"
                     onClick={() => setRevoking({ guardianId: l.guardian.id, reason: '' })}
                     aria-label={t('links.removeAria', { name: l.guardian.name })}
-                    className="rounded-md px-2 py-1 text-sm font-medium text-danger-700 hover:bg-danger-50"
+                    className="rounded-md border border-danger-300 px-3 py-1.5 text-sm font-medium text-danger-700 hover:bg-danger-50"
                   >
                     {t('common.remove')}
                   </button>
@@ -222,7 +222,7 @@ function GuardianLinks({
 
       {past.length > 0 && (
         <details className="rounded-lg border border-neutral-200 bg-white px-4 py-3">
-          <summary className="cursor-pointer text-sm font-medium text-neutral-700">
+          <summary className="w-fit cursor-pointer py-2 text-sm font-medium text-neutral-700">
             {t('links.past', { count: past.length })}
           </summary>
           <ul className="mt-2 space-y-2 text-sm text-neutral-600">

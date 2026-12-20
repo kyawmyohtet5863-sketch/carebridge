@@ -146,7 +146,7 @@ export function SubAdminDetailPage() {
                       type="button"
                       onClick={() => setRevoking({ id: g.id, reason: '' })}
                       aria-label={t('subAdmin.removeAria', { capability: grantName(g), scope: scopeLabel(g, t) })}
-                      className="rounded-md px-2 py-1 text-sm font-medium text-danger-700 hover:bg-danger-50"
+                      className="rounded-md border border-danger-300 px-3 py-1.5 text-sm font-medium text-danger-700 hover:bg-danger-50"
                     >
                       {t('common.remove')}
                     </button>

@@ -286,7 +286,7 @@ export function GoalCard({ goal, circle, studentId, studentName, reload }: GoalC
       </div>
 
       <details className="mt-4 text-sm" open={goal.events.length <= 3}>
-        <summary className="cursor-pointer font-medium text-neutral-700">
+        <summary className="w-fit cursor-pointer py-2 font-medium text-neutral-700">
           {t('support.timeline', { count: goal.events.length })}
         </summary>
         <ol className="mt-2 space-y-2 border-l-2 border-neutral-200 pl-4">

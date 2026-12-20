@@ -213,7 +213,7 @@ function ReportView({ report, reload }: { report: ReportDetail; reload: () => Pr
                 <th scope="row" className="px-4 py-2 font-medium text-neutral-900">
                   {row.subject.name}
                 </th>
-                <td className="px-4 py-2 text-neutral-800">
+                <td className="px-4 py-2 whitespace-nowrap text-neutral-800">
                   {row.not_assessed ? (
                     <span className="text-neutral-600 italic">{t('report.notAssessed')}</span>
                   ) : row.mark === null ? (
