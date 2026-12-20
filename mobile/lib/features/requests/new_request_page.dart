@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/scope.dart';
 import '../../core/api/api_client.dart';
+import '../../core/widgets/date_field.dart';
 import '../../core/widgets/choice_field.dart';
 import '../../core/widgets/message_box.dart';
 import '../../core/widgets/note_field.dart';
@@ -80,20 +81,6 @@ class _NewRequestPageState extends State<NewRequestPage> {
   void dispose() {
     _details.dispose();
     super.dispose();
-  }
-
-  Future<void> _pickDate() async {
-    final today = DateTime.now();
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: _relatedOn == null ? today : DateTime.parse(_relatedOn!),
-      firstDate: DateTime(today.year - 20),
-      // The server checks against the school's own today.
-      lastDate: today,
-    );
-    if (picked != null) {
-      setState(() => _relatedOn = picked.toIso8601String().substring(0, 10));
-    }
   }
 
   Future<void> _send() async {
@@ -181,34 +168,15 @@ class _NewRequestPageState extends State<NewRequestPage> {
             onChanged: (topic) => setState(() => _topic = topic),
           ),
           const SizedBox(height: 16),
-          ExcludeSemantics(
-            child: Text(i18n.t('myRequests.date'), style: text.titleSmall),
+          DateField(
+            label: i18n.t('myRequests.date'),
+            value: _relatedOn,
+            onChanged: (day) => setState(() => _relatedOn = day),
+            firstDate: DateTime(DateTime.now().year - 20),
+            // The server checks against the school's own today.
+            lastDate: DateTime.now(),
+            error: error('related_on'),
           ),
-          const SizedBox(height: 4),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              OutlinedButton.icon(
-                onPressed: _pickDate,
-                icon: const Icon(Icons.calendar_today_outlined, size: 18),
-                label: Text(
-                  _relatedOn == null ? '—' : i18n.date(_relatedOn!),
-                  semanticsLabel:
-                      '${i18n.t('myRequests.date')}: '
-                      '${_relatedOn == null ? '—' : i18n.date(_relatedOn!)}',
-                ),
-              ),
-              if (_relatedOn != null)
-                IconButton(
-                  onPressed: () => setState(() => _relatedOn = null),
-                  icon: const Icon(Icons.close),
-                  tooltip: i18n.t('mobile.clearDate'),
-                ),
-            ],
-          ),
-          if (error('related_on') case final message?) ErrorLine(message),
           const SizedBox(height: 16),
           NoteField(
             label: i18n.t(
