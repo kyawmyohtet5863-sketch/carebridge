@@ -7,6 +7,7 @@
 | `backend/` | Backend and database developer | Laravel API, authorization, business rules, migrations, and backend tests |
 | `web/` | Web frontend developer | React administrator, teacher, and parent dashboards |
 | `mobile/` | Mobile developer | Flutter parent application |
+| `design/` | Web and mobile developers | Design tokens (colour, type, spacing, radius) shared by both clients |
 | `docs/` | Project lead and QA/documentation | Architecture, requirements, API, database, workflow, and test documentation |
 | `.github/` | Project lead | Pull request templates, ownership, and automation |
 
@@ -74,15 +75,14 @@ mobile/lib/
 ├── core/
 │   ├── api/
 │   ├── auth/
-│   ├── errors/
+│   ├── i18n/
 │   ├── storage/
 │   └── widgets/
+├── generated/                Texts and colours shared with the web app
 └── features/
     ├── authentication/
-    ├── child-profile/
-    ├── attendance/
-    ├── results/
-    └── report-history/
+    ├── children/
+    └── attendance, reports, portfolio and requests follow
 ```
 
 Flutter stores authentication credentials only in platform secure storage. It consumes the Laravel API and does not reproduce server authorization rules.

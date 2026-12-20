@@ -1,0 +1,212 @@
+name: CI
+
+on:
+  pull_request:
+    # `edited` so that pointing a pull request at another base runs the checks.
+    types: [opened, synchronize, reopened, edited]
+  push:
+    branches: [develop, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push to the same pull request replaces the run in progress.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # The backend, web and mobile jobs are skipped while a branch has no code for them.
+  detect:
+    name: Detect code
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      backend: ${{ steps.find.outputs.backend }}
+      web: ${{ steps.find.outputs.web }}
+      mobile: ${{ steps.find.outputs.mobile }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: find
+        run: |
+          [ -f backend/composer.lock ] && backend=true || backend=false
+          [ -f web/package-lock.json ] && web=true || web=false
+          [ -f mobile/pubspec.lock ] && mobile=true || mobile=false
+          echo "backend=$backend" >> "$GITHUB_OUTPUT"
+          echo "web=$web" >> "$GITHUB_OUTPUT"
+          echo "mobile=$mobile" >> "$GITHUB_OUTPUT"
+
+  backend:
+    name: Backend (${{ matrix.database }})
+    needs: detect
+    if: needs.detect.outputs.backend == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        database: [sqlite, pgsql]
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.4'
+          extensions: intl, pdo_pgsql, pdo_sqlite
+          coverage: none
+      # Same version as docker-compose.yml, from PostgreSQL's own package site.
+      # Not a service container: those need Docker Hub, which can refuse GitHub.
+      - name: Start PostgreSQL 17
+        if: matrix.database == 'pgsql'
+        working-directory: .
+        run: |
+          sudo systemctl stop postgresql || true
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-common
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y -qq postgresql-17
+          sudo pg_dropcluster --stop 17 main || true
+          sudo pg_createcluster 17 ci --port 5432 --start -- --encoding=UTF8 --locale=C.UTF-8
+          sudo -u postgres psql -v ON_ERROR_STOP=1 -p 5432 \
+            -c "CREATE ROLE carebridge LOGIN PASSWORD 'ci-only-password'" \
+            -c "CREATE DATABASE carebridge_test OWNER carebridge"
+          psql "postgresql://carebridge:ci-only-password@127.0.0.1:5432/carebridge_test" -c "SELECT version()"
+      - name: Install dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist
+      - name: Prepare environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+      - name: Code style
+        if: matrix.database == 'sqlite'
+        run: vendor/bin/pint --test
+      # phpunit.xml uses in-memory SQLite unless these variables say otherwise.
+      - name: Use PostgreSQL
+        if: matrix.database == 'pgsql'
+        run: |
+          {
+            echo "DB_CONNECTION=pgsql"
+            echo "DB_HOST=127.0.0.1"
+            echo "DB_PORT=5432"
+            echo "DB_DATABASE=carebridge_test"
+            echo "DB_USERNAME=carebridge"
+            echo "DB_PASSWORD=ci-only-password"
+          } >> "$GITHUB_ENV"
+      - name: Migrations run, roll back and run again
+        if: matrix.database == 'pgsql'
+        run: |
+          php artisan migrate --force
+          php artisan migrate:refresh --force
+      - name: Tests
+        run: php artisan test
+
+  web:
+    name: Web
+    needs: detect
+    if: needs.detect.outputs.web == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Tests
+        run: npm test
+      - name: Type check and build
+        run: npm run build
+
+  mobile:
+    name: Mobile
+    needs: detect
+    if: needs.detect.outputs.mobile == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          channel: stable
+          flutter-version: '3.50.3'
+          cache: true
+      - name: Install dependencies
+        run: flutter pub get --enforce-lockfile
+      - name: Texts and colours match the web app
+        run: node --experimental-strip-types tool/generate.mjs --check
+      - name: Code style
+        run: dart format --output=none --set-exit-if-changed lib test integration_test
+      - name: Analyse
+        run: flutter analyze
+      - name: Tests
+        run: flutter test
+
+  # The iPhone version: built for the simulator (no signing needed), then
+  # started there with the platform's own storage. A real iPhone and the App
+  # Store still need a Mac and an Apple developer account (mobile/README.md).
+  ios:
+    name: iPhone
+    needs: detect
+    if: needs.detect.outputs.mobile == 'true'
+    runs-on: macos-15
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          channel: stable
+          flutter-version: '3.50.3'
+          cache: true
+      - name: Install dependencies
+        run: flutter pub get --enforce-lockfile
+      - name: Build for the simulator
+        run: flutter build ios --simulator --debug
+      - name: Start an iPhone simulator
+        id: simulator
+        run: |
+          udid=$(xcrun simctl list devices available --json | python3 -c '
+          import json, sys
+          devices = json.load(sys.stdin)["devices"]
+          for runtime in sorted(devices, reverse=True):
+              if "iOS" in runtime:
+                  for device in devices[runtime]:
+                      if device["name"].startswith("iPhone"):
+                          print(device["udid"])
+                          sys.exit()
+          sys.exit("No iPhone simulator")
+          ')
+          xcrun simctl boot "$udid"
+          xcrun simctl bootstatus "$udid" -b
+          echo "udid=$udid" >> "$GITHUB_OUTPUT"
+      - name: Starts on the simulator
+        run: flutter test integration_test -d "${{ steps.simulator.outputs.udid }}"
