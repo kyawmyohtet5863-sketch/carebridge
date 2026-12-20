@@ -21,7 +21,7 @@ export function Pagination({ meta, onPageChange }: PaginationProps) {
           type="button"
           disabled={meta.current_page <= 1}
           onClick={() => onPageChange(meta.current_page - 1)}
-          className="rounded-md border border-neutral-300 px-3 py-1 hover:bg-neutral-100 disabled:opacity-50"
+          className="rounded-md border border-neutral-300 px-3 py-1.5 hover:bg-neutral-100 disabled:opacity-50"
         >
           {t('pagination.previous')}
         </button>
@@ -29,7 +29,7 @@ export function Pagination({ meta, onPageChange }: PaginationProps) {
           type="button"
           disabled={meta.current_page >= meta.last_page}
           onClick={() => onPageChange(meta.current_page + 1)}
-          className="rounded-md border border-neutral-300 px-3 py-1 hover:bg-neutral-100 disabled:opacity-50"
+          className="rounded-md border border-neutral-300 px-3 py-1.5 hover:bg-neutral-100 disabled:opacity-50"
         >
           {t('pagination.next')}
         </button>

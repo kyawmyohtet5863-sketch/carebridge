@@ -74,7 +74,7 @@ function AbsenceList({ when }: { when: 'current' | 'past' }) {
               <Link
                 to={`/admin/absences/${a.id}`}
                 aria-label={t('absences.openAria', { name: a.teacher.name, dates: dateRange(a, formatDate) })}
-                className="rounded-md px-2 py-1 text-sm font-medium text-primary-700 hover:bg-primary-50"
+                className="rounded-md border border-primary-700 px-3 py-1.5 text-sm font-medium text-primary-800 hover:bg-primary-50"
               >
                 {t(when === 'past' ? 'absences.open' : 'absences.plan')}
               </Link>

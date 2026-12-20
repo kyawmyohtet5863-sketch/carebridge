@@ -28,10 +28,12 @@ export function DataTable<T>({ rows, columns, rowKey, loading, emptyMessage }: D
     return <p className="py-6 text-neutral-600">{emptyMessage}</p>
   }
 
+  // Below the sm width each row is shown as a small card: every value on its own
+  // line after its column name, so nothing is squeezed or hidden to the side.
   return (
     <div className="overflow-x-auto rounded-lg border border-neutral-200 bg-white">
-      <table className="w-full text-left text-sm">
-        <thead className="border-b border-neutral-200 bg-neutral-50 text-neutral-600">
+      <table className="w-full text-left text-sm max-sm:block">
+        <thead className="border-b border-neutral-200 bg-neutral-50 text-neutral-600 max-sm:sr-only">
           <tr>
             {columns.map((column) => (
               <th key={column.header} scope="col" className="px-4 py-2 font-medium">
@@ -40,11 +42,15 @@ export function DataTable<T>({ rows, columns, rowKey, loading, emptyMessage }: D
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-neutral-100">
+        <tbody className="divide-y divide-neutral-100 max-sm:block">
           {rows.map((row) => (
-            <tr key={rowKey(row)}>
+            <tr key={rowKey(row)} className="max-sm:block max-sm:px-4 max-sm:py-3">
               {columns.map((column) => (
-                <td key={column.header} className="px-4 py-2 text-neutral-800">
+                <td
+                  key={column.header}
+                  data-label={column.header}
+                  className="px-4 py-2 text-neutral-800 max-sm:grid max-sm:grid-cols-[7rem_minmax(0,1fr)] max-sm:gap-x-3 max-sm:px-0 max-sm:py-1 max-sm:before:text-neutral-600 max-sm:before:content-[attr(data-label)] max-sm:*:col-start-2 max-sm:*:justify-self-start"
+                >
                   {column.cell(row)}
                 </td>
               ))}

@@ -129,7 +129,7 @@ export function PublishedReportPage() {
                   <th scope="row" className="py-2 pr-4 font-medium text-neutral-900">
                     {s.name}
                   </th>
-                  <td className="py-2 pr-4 text-neutral-800">
+                  <td className="py-2 pr-4 whitespace-nowrap text-neutral-800">
                     {s.not_assessed ? (
                       <span className="text-neutral-600 italic">{t('report.notAssessed')}</span>
                     ) : s.mark === null ? (

@@ -289,7 +289,7 @@ function EntryCard({ entry, circle, sharing, studentId, studentName, reload }: E
               onClick={remove}
               disabled={action.submitting}
               aria-label={t('portfolio.deleteAria', { title: entry.title })}
-              className="rounded-md px-3 py-1.5 text-sm font-medium text-danger-700 hover:bg-danger-50 disabled:opacity-60"
+              className="rounded-md border border-danger-300 px-3 py-1.5 text-sm font-medium text-danger-700 hover:bg-danger-50 disabled:opacity-60"
             >
               {t('common.delete')}
             </button>

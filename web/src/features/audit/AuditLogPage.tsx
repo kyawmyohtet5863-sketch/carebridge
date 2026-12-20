@@ -106,7 +106,7 @@ function Changes({ entry }: { entry: AuditEntry }) {
 
   return (
     <details>
-      <summary className="cursor-pointer text-primary-700">
+      <summary className="w-fit cursor-pointer py-1.5 text-primary-700">
         {fields.length === 1 ? t('audit.fields.one') : t('audit.fields.other', { count: fields.length })}
       </summary>
       <dl className="mt-2 space-y-1 text-xs">

@@ -69,7 +69,7 @@ export function MarksChart({ months, caption }: { months: MarksMonth[]; caption:
               type="button"
               aria-pressed={only === line.code}
               onClick={() => setOnly(only === line.code ? null : line.code)}
-              className={`flex items-center gap-2 rounded-md px-2 py-1 text-sm hover:bg-neutral-100 ${only === line.code ? 'bg-neutral-100 font-medium text-neutral-900' : 'text-neutral-700'}`}
+              className={`flex items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-neutral-100 ${only === line.code ? 'bg-neutral-100 font-medium text-neutral-900' : 'text-neutral-700'}`}
             >
               <svg width="20" height="8" aria-hidden="true">
                 <line x1="0" x2="20" y1="4" y2="4" strokeWidth="2" stroke={lineColor(i)} strokeDasharray={lineDash(i)} />
@@ -162,7 +162,7 @@ export function MarksChart({ months, caption }: { months: MarksMonth[]; caption:
       </div>
 
       <details className="text-sm">
-        <summary className="cursor-pointer font-medium text-primary-700">{t('marksChart.table')}</summary>
+        <summary className="w-fit cursor-pointer py-2 font-medium text-primary-700">{t('marksChart.table')}</summary>
         <div className="mt-2 overflow-x-auto rounded-lg border border-neutral-200 bg-white">
           <table className="w-full text-left">
             <caption className="sr-only">{caption}</caption>

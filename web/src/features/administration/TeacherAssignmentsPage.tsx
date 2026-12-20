@@ -145,13 +145,13 @@ export function TeacherAssignmentsPage() {
             cell: (a) => {
               const label = `${a.teacher?.name} ${a.subject.name} ${a.section.class.name} ${a.section.name}`
               return (
-                <div className="flex gap-1">
+                <div className="flex flex-wrap gap-2">
                   <button
                     type="button"
                     onClick={() => toggleActive(a)}
                     disabled={change.submitting}
                     aria-label={t(a.is_active ? 'common.deactivateAria' : 'common.reactivateAria', { name: label })}
-                    className="rounded-md px-2 py-1 text-sm font-medium text-neutral-700 hover:bg-neutral-100 disabled:opacity-60"
+                    className="rounded-md border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-700 hover:bg-neutral-100 disabled:opacity-60"
                   >
                     {t(a.is_active ? 'common.deactivate' : 'common.reactivate')}
                   </button>

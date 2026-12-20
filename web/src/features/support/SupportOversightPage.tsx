@@ -38,7 +38,7 @@ export function SupportOversightPage() {
         <p className="mt-1 max-w-2xl text-neutral-600">{t('oversight.intro')}</p>
       </div>
       <div className="flex flex-wrap gap-4">
-        <div className="w-full sm:w-64">
+        <div className="w-full sm:w-auto sm:min-w-64">
           <SelectField
             label={t('oversight.show')}
             value={show}

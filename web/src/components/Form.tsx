@@ -128,7 +128,7 @@ export function DangerButton({ children, ...button }: ButtonHTMLAttributes<HTMLB
     <button
       type="button"
       {...button}
-      className="rounded-md px-2 py-1 text-sm font-medium text-danger-700 hover:bg-danger-50 disabled:opacity-60"
+      className="rounded-md border border-danger-300 px-3 py-1.5 text-sm font-medium text-danger-700 hover:bg-danger-50 disabled:opacity-60"
     >
       {children}
     </button>

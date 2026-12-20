@@ -122,7 +122,7 @@ export function GradeBandsPage() {
                       type="button"
                       onClick={() => change(shown.filter((r) => r.key !== row.key))}
                       aria-label={t('grades.removeAria', { grade: row.grade || String(index + 1) })}
-                      className="self-end rounded-md px-3 py-2 text-sm font-medium text-danger-700 hover:bg-danger-50"
+                      className="self-end rounded-md border border-danger-300 px-3 py-2 text-sm font-medium text-danger-700 hover:bg-danger-50"
                     >
                       {t('common.remove')}
                     </button>

@@ -145,7 +145,7 @@ export function AddChildPage() {
                       onClick={() => handleWithdraw(r)}
                       disabled={withdraw.submitting}
                       aria-label={t('addChild.withdrawAria', { name: r.student_name })}
-                      className="rounded-md px-2 py-1 text-sm font-medium text-neutral-700 hover:bg-neutral-100"
+                      className="rounded-md border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-700 hover:bg-neutral-100"
                     >
                       {t('addChild.withdraw')}
                     </button>
