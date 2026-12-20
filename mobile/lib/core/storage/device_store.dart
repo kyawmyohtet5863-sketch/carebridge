@@ -2,13 +2,19 @@ import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// What stays on the phone between uses: the sign-in token and the language.
+/// What stays on the phone between uses: the sign-in token, the language,
+/// and the school's branding.
 abstract interface class DeviceStore {
   Future<String?> readToken();
   Future<void> writeToken(String token);
   Future<void> clearToken();
   Future<String?> readLocale();
   Future<void> writeLocale(String code);
+
+  /// The last branding the school published, as JSON: shown while the app
+  /// asks again, and when it cannot.
+  Future<String?> readBranding();
+  Future<void> writeBranding(String json);
 }
 
 /// The token goes only to the platform's secure storage (Android Keystore,
@@ -16,6 +22,7 @@ abstract interface class DeviceStore {
 class PhoneStore implements DeviceStore {
   static const _token = 'carebridge.token';
   static const _locale = 'carebridge.locale';
+  static const _branding = 'carebridge.branding';
   static const _installed = 'carebridge.installed';
   static const _secure = FlutterSecureStorage(
     iOptions: IOSOptions(
@@ -63,4 +70,11 @@ class PhoneStore implements DeviceStore {
   @override
   Future<void> writeLocale(String code) =>
       _preferences.setString(_locale, code);
+
+  @override
+  Future<String?> readBranding() => _preferences.getString(_branding);
+
+  @override
+  Future<void> writeBranding(String json) =>
+      _preferences.setString(_branding, json);
 }

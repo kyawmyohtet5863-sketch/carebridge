@@ -1,19 +1,46 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/branding/branding.dart';
 import '../core/i18n/i18n.dart';
 import '../generated/tokens.g.dart';
 
-/// The design tokens for the current brightness, e.g. `context.tokens('neutral-600')`.
+/// The design tokens for the current brightness, with the school's own
+/// colours, e.g. `context.tokens('neutral-600')`.
 extension TokenContext on BuildContext {
-  Color tokens(String name) => (Theme.of(this).brightness == Brightness.dark
-      ? darkColors
-      : lightColors)[name]!;
+  Color tokens(String name) {
+    final theme = Theme.of(this);
+    return theme.extension<Palette>()?.colors[name] ??
+        (theme.brightness == Brightness.dark ? darkColors : lightColors)[name]!;
+  }
 }
 
-/// The theme from design/tokens.json, shared with the web app. Burmese gets
+/// Every colour of the theme by its token name.
+class Palette extends ThemeExtension<Palette> {
+  const Palette(this.colors);
+
+  final Map<String, Color> colors;
+
+  @override
+  Palette copyWith({Map<String, Color>? colors}) =>
+      Palette(colors ?? this.colors);
+
+  @override
+  Palette lerp(Palette? other, double t) =>
+      t < 0.5 || other == null ? this : other;
+}
+
+/// The theme from design/tokens.json, shared with the web app, with the
+/// school's published colours in place of primary and accent. Burmese gets
 /// taller lines, because it stacks signs above and below the letters.
-ThemeData carebridgeTheme(Brightness brightness, AppLocale locale) {
-  final colors = brightness == Brightness.dark ? darkColors : lightColors;
+ThemeData carebridgeTheme(
+  Brightness brightness,
+  AppLocale locale, {
+  Branding? branding,
+}) {
+  final colors = {
+    ...(brightness == Brightness.dark ? darkColors : lightColors),
+    ...?branding?.palette(brightness),
+  };
   Color c(String name) => colors[name]!;
 
   TextStyle text(
@@ -46,6 +73,7 @@ ThemeData carebridgeTheme(Brightness brightness, AppLocale locale) {
 
   return ThemeData(
     brightness: brightness,
+    extensions: [Palette(colors)],
     colorScheme: ColorScheme(
       brightness: brightness,
       primary: c('primary-700'),

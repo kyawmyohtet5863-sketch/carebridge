@@ -383,11 +383,7 @@ void main() {
           // Overflowing text fails the test by itself.
           for (var page = 0; page < 12; page++) {
             await check();
-            await tester.drag(
-              find.byType(Scrollable).last,
-              const Offset(0, -400),
-            );
-            await tester.pumpAndSettle();
+            await scrollPage(tester, 400, view: find.byType(Scrollable).last);
           }
           expect(find.byType(FilledButton), findsOneWidget);
         },

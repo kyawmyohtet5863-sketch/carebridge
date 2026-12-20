@@ -319,11 +319,7 @@ void main() {
               tester,
               meetsGuideline(labeledTapTargetGuideline),
             );
-            await tester.drag(
-              find.byType(SingleChildScrollView).last,
-              const Offset(0, -400),
-            );
-            await tester.pumpAndSettle();
+            await scrollPage(tester, 400);
           }
         });
       }
