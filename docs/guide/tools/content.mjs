@@ -112,7 +112,7 @@ export const parts = [
   },
   {
     id: 'app', title: 'The phone app', who: 'For parents: CareBridge on an Android phone',
-    intro: 'Parents and guardians can also use the CareBridge app on an Android phone. It shows the same information as the website. Ask the school how to get the app. An iPhone version is being prepared.',
+    intro: 'Parents and guardians can also use the CareBridge app on an Android phone. It shows the same information as the website, with your school’s name and logo at the top. Ask the school how to get the app. An iPhone version is being prepared.',
     tasks: [
       {
         id: 'app-sign-in', title: 'Sign in to the app',
@@ -125,8 +125,8 @@ export const parts = [
         id: 'app-children', title: 'Your children in the app',
         intro: 'My children is the first page after you sign in. There is one box for each child.',
         steps: ['A new report is marked “new”.', 'Press a button to open your child’s reports, attendance, timetable, growth portfolio or support goals.', 'Press Check details to see what the school has written down about your child.'],
-        note: 'Requests to the school is at the end of the page.',
-        pictures: [{ app: 'children', top: 282, bottom: 1225, marks: { 1: [465, 732, 556, 774], 2: [87, 811, 920, 1084], 3: [87, 1094, 418, 1210] } }],
+        note: 'My account is under the welcome line. Requests to the school and Add a child are at the end of the page.',
+        pictures: [{ app: 'children', top: 282, bottom: 1330, marks: { 1: [465, 837, 556, 879], 2: [87, 916, 920, 1189], 3: [87, 1189, 418, 1315] } }],
       },
       {
         id: 'app-report', title: 'Read a report and keep a copy',
@@ -160,6 +160,27 @@ export const parts = [
         pictures: [
           { app: 'details', top: 610, bottom: 2270, marks: { 1: [87, 639, 993, 755], 2: [87, 755, 488, 881], 3: [87, 1605, 993, 2114] } },
           { app: 'correction-form', top: 470, bottom: 2120, marks: { 4: [53, 1539, 1028, 1875], 5: [53, 1980, 1028, 2106] } },
+        ],
+      },
+      {
+        id: 'app-account', title: 'Your account in the app',
+        intro: 'On My children, press My account.',
+        steps: ['Choose Automatic, Light or Dark. Automatic follows your phone’s setting.', 'To change your password, type your current password, then the new one twice.', 'Press Change password. This signs you out on your other devices, but not on this phone.', 'Where you are signed in lists your phones and computers. Press Sign out under one you no longer use.', 'Press Sign out all other devices if you do not recognise one, and change your password too.'],
+        note: 'Ask the school if your name or email needs to change.',
+        pictures: [
+          { app: 'account', top: 900, bottom: 2330, marks: { 1: [87, 1225, 805, 1351], 2: [87, 1830, 993, 1975] } },
+          { app: 'account-devices', top: 380, bottom: 2290, marks: { 3: [87, 660, 993, 786], 4: [87, 1568, 319, 1694], 5: [87, 2124, 993, 2250] } },
+        ],
+      },
+      {
+        id: 'app-add-child', title: 'Ask the school to add a child',
+        intro: 'If a child of yours is not on My children, ask the school to link them to your account. The school checks that you are the child’s parent or guardian first, so this can take a few days.',
+        steps: ['Press Add a child at the end of My children.', 'Type the student number. It is on school letters and reports.', 'Type the child’s full name.', 'If you like, choose the date of birth.', 'Write how you are related to the child: mother, father, grandparent, aunt…', 'Press Send request.', 'Your request shows Waiting for the school. The child appears on My children once the school approves it.', 'If you asked by mistake, press Withdraw.'],
+        note: 'The school may contact you or ask you to visit the office. If the school cannot confirm it, your request shows Not confirmed. Then please contact the school office.',
+        pictures: [
+          { app: 'children-end', top: 1990, bottom: 2330, marks: { 1: [42, 2169, 1038, 2295] } },
+          { app: 'add-child', top: 380, bottom: 2030, marks: { 2: [87, 522, 993, 669], 3: [87, 774, 993, 921], 4: [87, 1026, 260, 1152], 5: [87, 1309, 993, 1456], 6: [87, 1876, 993, 2002] } },
+          { app: 'add-child-requests', top: 1060, bottom: 1650, marks: { 7: [87, 1258, 467, 1310], 8: [87, 1479, 349, 1605] } },
         ],
       },
     ],
