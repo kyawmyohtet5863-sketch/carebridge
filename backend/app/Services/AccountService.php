@@ -16,7 +16,10 @@ class AccountService
     /** Easy to read aloud and to type on a phone: lower case, without i, l, o, 0 and 1. */
     private const READABLE = 'abcdefghjkmnpqrstuvwxyz23456789';
 
-    public function __construct(private readonly AuditLogger $audit) {}
+    public function __construct(
+        private readonly AuditLogger $audit,
+        private readonly PasswordGuessing $guessing,
+    ) {}
 
     /**
      * The administrator knows the first password, so the person must choose
@@ -73,6 +76,7 @@ class AccountService
             $user->tokens()->delete();
             $this->audit->record('user.password_reset', $user, null, ['reason' => $reason]);
         });
+        $this->guessing->forget($user->email);
 
         return $password;
     }

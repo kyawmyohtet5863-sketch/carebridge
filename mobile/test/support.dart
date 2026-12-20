@@ -208,6 +208,12 @@ class MemoryStore implements DeviceStore {
   Future<String?> readBranding() async => branding;
   @override
   Future<void> writeBranding(String json) async => branding = json;
+
+  /// How often the shared files were deleted.
+  int filesCleared = 0;
+
+  @override
+  Future<void> clearSharedFiles() async => filesCleared++;
 }
 
 Future<Session> openApp(

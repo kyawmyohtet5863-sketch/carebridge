@@ -38,6 +38,13 @@ php artisan carebridge:first-main-admin   # asks for the name and email, shows a
 
 They choose their own password at the first sign-in, then set the time zone and add a second Main Admin in the app. The command refuses once the school has a Main Admin.
 
+On the real server, also set `APP_DEBUG=false` (error answers then show no code or settings), `LOG_LEVEL=warning`, `CORS_ALLOWED_ORIGINS` to the website's own address, and serve everything over https only. Run `composer audit` before each update.
+
+### Security on every answer
+
+- **Password guessing** ([PasswordGuessing](app/Services/PasswordGuessing.php)): besides 10 sign-ins a minute per internet address, an account refuses every password, also the right one, after 5 wrong ones from one address or 20 from anywhere within 15 minutes (`auth.locked`). Unknown emails count the same, and every failed sign-in hashes a password, so neither the answer nor its time shows which emails have an account. A new password from the school lifts the block from elsewhere.
+- **Browser rules** ([SecurityHeaders](app/Http/Middleware/SecurityHeaders.php)): every answer, also an error, forbids running anything in it and showing it in a frame, sends no referrer, and over https tells the browser to keep using https. Answers about people are not cached (`no-store`); only the published logo is.
+
 Demo accounts (local only, password `password`):
 
 | Account | Role | Can do |

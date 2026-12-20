@@ -1,5 +1,8 @@
+import 'dart:io';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// What stays on the phone between uses: the sign-in token, the language,
@@ -15,6 +18,17 @@ abstract interface class DeviceStore {
   /// asks again, and when it cannot.
   Future<String?> readBranding();
   Future<void> writeBranding(String json);
+
+  /// Deletes the files the app made to share, such as report PDFs, so the
+  /// next person to sign in on this phone cannot reach them.
+  Future<void> clearSharedFiles();
+}
+
+/// Where the app puts a file it hands to the phone's share sheet: its own
+/// cache, which no other app can read until the person chooses one.
+Future<Directory> sharedFilesFolder() async {
+  final cache = await getTemporaryDirectory();
+  return Directory('${cache.path}/shared').create(recursive: true);
 }
 
 /// The token goes only to the platform's secure storage (Android Keystore,
@@ -77,4 +91,14 @@ class PhoneStore implements DeviceStore {
   @override
   Future<void> writeBranding(String json) =>
       _preferences.setString(_branding, json);
+
+  @override
+  Future<void> clearSharedFiles() async {
+    try {
+      final folder = await sharedFilesFolder();
+      await folder.delete(recursive: true);
+    } on Exception {
+      // Nothing there, or the phone clears its cache itself later.
+    }
+  }
 }

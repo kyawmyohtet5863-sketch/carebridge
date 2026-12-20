@@ -172,6 +172,7 @@ class Session extends ChangeNotifier {
     status = SessionStatus.guest;
     notifyListeners();
     await _store.clearToken();
+    await _store.clearSharedFiles();
   }
 
   /// A request as the signed-in person. A refused token ends the session.
