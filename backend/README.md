@@ -14,7 +14,7 @@ Required packages and capabilities:
 
 ## Running locally
 
-Requires PHP 8.3+ (with `pdo_pgsql`), Composer, and the PostgreSQL container from the root `docker-compose.yml`.
+Requires PHP 8.4.1 or newer (with `pdo_pgsql`), Composer, and the PostgreSQL container from the root `docker-compose.yml`.
 
 ```bash
 cp .env.example .env

@@ -1,106 +1,132 @@
 # CareBridge
 
-CareBridge connects academic reporting with student growth, school/home activities, student voice and practical family support for one school. React web serves Administration, Teacher and Family panels; Flutter provides the Family mobile client. These are confirmed planning requirements, not claims of implemented capabilities.
+A bilingual (English / မြန်မာ) school app that connects teachers, the school office and families. It covers attendance, marks and monthly reports, and it also gives families a growth portfolio, agreed support goals and a way to ask the school a question.
 
-## Confirmed planning report
+**Status:** in active development. The API, the web app and the family phone app work today with demo data. CareBridge has not been used with real students yet.
 
-[Planning report Version 1.1](docs/PANELS_AND_PERMISSIONS_PLAN.md), updated 2026-10-12, defines panel usage, scoped permissions, branding, English/Myanmar support and development exit criteria. School-specific policies require validation.
+![Administration home page showing the work that is waiting](docs/guide/images/overview.webp)
 
-## Final technology stack
+| Parent: marks by month (web) | Parent: my children (phone app) | Parent: marks chart (phone app) |
+| --- | --- | --- |
+| ![Marks by month chart on the web](docs/guide/images/marks-chart.webp) | ![My children page in the phone app](docs/guide/images/app-children.webp) | ![Marks chart in the phone app](docs/guide/images/app-marks-chart.webp) |
 
-| Layer | Technology |
+The numbers in the pictures are steps from the [user guide](docs/guide/README.md). All names in them are made up.
+
+## What works today
+
+**School office (web)**
+
+- Students, teachers, classes, subjects, school years, and moving a whole class up a year
+- Weekly timetable, teacher absences and lesson cover
+- Reviewing, returning and publishing monthly reports
+- Checking a family's link to a child before they can see anything
+- School name, logo and colours, with preview and going back to an earlier version
+- Change history: who changed what, and when
+
+**Teachers (web)**
+
+- A Today page that lists unfinished work
+- Attendance, marks and comments for their own classes only
+- Growth portfolio entries and support goals agreed with families
+- Family requests that the school office hands to them
+
+**Parents and guardians (web and phone app)**
+
+- Published reports, a marks chart, and reports as PDF with correct Burmese text
+- Attendance by month, and the timetable for this week and next week
+- Growth portfolio, support goals, and requests to the school
+
+Students have no account of their own.
+
+## How access is protected
+
+- Every permission is checked in the API, on every request. The web and phone apps never connect to the database.
+- Teachers reach only the classes and subjects they are assigned to.
+- Guardians reach only children whose link the school has verified, and only published reports.
+- Office staff can be given single permissions, for one class or the whole school, with an optional end date. They cannot give themselves more.
+- Published reports are corrected with a new version, so the earlier one is kept.
+
+## Tech stack
+
+| Part | Technology |
 | --- | --- |
-| Web frontend | React, TypeScript, Vite, Tailwind CSS |
-| Backend | PHP, Laravel, Laravel Sanctum |
-| Database | PostgreSQL |
-| Mobile | Flutter and Dart |
-| API | REST, JSON, OpenAPI |
-| Local environment | Docker Compose |
-| Version control | GitHub flow with `main`, `develop`, and feature branches |
-
-## Architecture
+| API | PHP 8.4, Laravel 13, Laravel Sanctum |
+| Database | PostgreSQL 17 |
+| Web | React 19, TypeScript, Vite, Tailwind CSS |
+| Phone app | Flutter (Android and iPhone) |
+| PDF reports | Gotenberg |
+| Checks | GitHub Actions |
 
 ```text
-React Web  ─────┐
-                ├── HTTPS / JSON ── Laravel REST API ── PostgreSQL
-Flutter Mobile ─┘                         │
-                                         └── Audit logs
+React web ───┐
+             ├── HTTPS / JSON ── Laravel API ── PostgreSQL
+Flutter app ─┘
 ```
 
-The Laravel API is the only application layer allowed to access PostgreSQL. Web and mobile clients must not connect directly to the database. Authentication, validation, authorization, report publishing, and other business rules belong in Laravel.
+## Run it on your computer
 
-See [Architecture](docs/ARCHITECTURE.md), [Database Design](docs/DATABASE.md), and [API Conventions](docs/API_CONVENTIONS.md). For the people who use CareBridge, there is a [user guide with pictures](docs/guide/README.md). For the person who runs the server: [Backup and restore](docs/BACKUP_AND_RESTORE.md).
+You need PHP 8.4.1 or newer with `pdo_pgsql`, Composer, Node.js 22 and Docker.
 
-## Repository layout
+**1. Database and API**
 
-```text
-carebridge/
-├── backend/                  Laravel REST API
-├── web/                      React and TypeScript web application
-├── mobile/                   Flutter parent mobile application
-├── design/                   Design tokens shared by web and mobile
-├── docs/                     Architecture and project documentation
-├── .github/                  Pull request and CI configuration
-├── docker-compose.yml        Local PostgreSQL environment
-├── .env.example              Shared local configuration example
-├── CONTRIBUTING.md           Team development rules
-└── PROJECT_STRUCTURE.md      Detailed ownership and folder plan
+```bash
+docker compose up -d database
+docker compose up -d pdf        # optional, for PDF reports
+cd backend
+cp .env.example .env
+composer install
+php artisan key:generate
+php artisan migrate --seed      # creates tables and demo data
+php artisan serve               # http://localhost:8000
 ```
 
-## User roles
+**2. Web app**, in a second terminal
 
-- **Main Admin:** manages accounts, students, guardians, classes, subjects, assignments, and report publication.
-- **Sub-admin:** uses the Administration panel with explicit module/action grants and class/school scope; cannot delegate or elevate permissions.
-- **Teacher:** manages attendance and results only for assigned classes and subjects.
-- **Parent / Guardian:** views linked children's published academic reports and explicitly shared growth records; contributes observations and family responses.
-- **Student:** no direct account in the prototype.
-
-## Confirmed first-release additions
-
-- Activities, interests, achievements, student reflections and agreed support goals.
-- Family acknowledgement, context, correction and conversation requests.
-- Admin-managed logo/theme with preview, publication, recovery and audited Sub-admin delegation.
-- English / မြန်မာ on web/mobile and bilingual report labels; original user-written content remains unchanged.
-- Author-private portfolio drafts, explicit audiences and versioned academic report corrections.
-
-See the planning report for deferred features and privacy boundaries.
-
-## Core report workflow
-
-```text
-Draft → Submitted → Published → Archived
-          │
-          └── Returned → Draft
+```bash
+cd web
+cp .env.example .env
+npm install
+npm run dev                     # http://localhost:5173
 ```
 
-Parents can access only `Published` and historical `Archived` reports.
+**3. Sign in** with a demo account. The password is `password`. These accounts exist only in the local demo data.
 
-## Getting started
+| Account | Role |
+| --- | --- |
+| `admin@carebridge.test` | Main Admin |
+| `math.teacher@carebridge.test` | Teacher |
+| `guardian.one@carebridge.test` | Parent / guardian |
 
-The repository structure and documentation are initialized first. Application frameworks should be generated on machines with PHP/Composer and Flutter installed.
+For the phone app, see [mobile/README.md](mobile/README.md).
 
-1. Copy `.env.example` to `.env`.
-2. Start PostgreSQL with `docker compose up -d database` (and the PDF service for report exports with `docker compose up -d pdf`).
-3. Follow [backend/README.md](backend/README.md) to initialize Laravel.
-4. Follow [web/README.md](web/README.md) to initialize React and TypeScript.
-5. Follow [mobile/README.md](mobile/README.md) to run the mobile app.
-6. Develop new work from `develop` using `feature/<issue>-<short-name>` branches.
+## Tests
 
-## Initial delivery order
+```bash
+cd backend && php artisan test
+cd web && npm test
+cd mobile && flutter test
+```
 
-1. Requirements, ER diagram, API contract, and user flows
-2. Authentication and role/relationship authorization
-3. Academic structure and guardian-student links
-4. Attendance workflow
-5. Results, comments, and report publication
-6. Parent web dashboard
-7. Flutter parent application
-8. Security, integration, acceptance testing, and deployment
+GitHub Actions is set up to run these on every pull request, with the API tested on both SQLite and PostgreSQL. It also checks code style, builds the web app, and starts the phone app on an iPhone simulator.
 
-## Project status
+## What is left
 
-Confirmed planning and repository foundation. Full implementation, runtime verification and school-policy validation remain outstanding. See [updated roadmap](docs/ROADMAP.md); the local uncommitted starter described in the report is not published by this documentation update.
+- A fluent speaker still needs to review the Burmese text
+- The phone app has not been tested on a real iPhone or released to the app stores
+- A trial with a school, after its own policies are confirmed
+
+## Documentation
+
+- [User guide with pictures](docs/guide/README.md)
+- [Architecture](docs/ARCHITECTURE.md), [Database design](docs/DATABASE.md) and [API conventions](docs/API_CONVENTIONS.md)
+- [Panels and permissions plan](docs/PANELS_AND_PERMISSIONS_PLAN.md)
+- [Backup and restore](docs/BACKUP_AND_RESTORE.md)
+- [Contributing](CONTRIBUTING.md)
+
+## How it is built
+
+CareBridge is a team project. Development is led by [Kyaw Myo Htet](https://github.com/kyawmyohtet5863-sketch), using AI-assisted coding with Claude.
 
 ## License
 
-No open-source license has been selected. All rights are reserved by the CareBridge project team until the team chooses a license.
+No open-source license has been selected. All rights are reserved by the CareBridge project team.
